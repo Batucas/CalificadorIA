@@ -1,0 +1,122 @@
+/* Escape rooms del Calificador IA: motor común + 4 escenarios (solo CSS y SVG). Diseñado por Lic. Salvador Ortega Pardo. */
+.er, .er * { box-sizing: border-box; }
+.er { position: fixed; inset: 0; color: var(--claro); font-family: var(--letra); overflow: hidden; background: var(--fondo); }
+.er button { font: inherit; cursor: pointer; }
+.er b { color: var(--acento-texto, inherit); }
+.er-pantalla { position: absolute; inset: 0; display: none; }
+.er-pantalla.activa { display: flex; }
+
+/* inicio y final */
+.er-centro { flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 30px; overflow: auto; }
+.er-centro .sobre { font-size: 15px; letter-spacing: .3em; text-transform: uppercase; color: var(--oro); }
+.er-centro h1 { font-family: var(--titulos); font-size: clamp(40px, 7vw, 88px); margin: 10px 0 6px; font-style: var(--estilo-titulo, italic); text-shadow: 0 6px 24px rgba(0,0,0,.6); }
+.er-carta { background: var(--papel); color: var(--tinta); max-width: 720px; padding: 26px 32px; border-radius: var(--radio-carta, 6px); box-shadow: 0 14px 40px rgba(0,0,0,.45);
+  font-size: 18px; line-height: 1.6; text-align: left; margin: 18px 0 24px; position: relative; font-family: var(--letra-carta, var(--letra)); border: var(--borde-carta, 0); }
+.er-carta b { color: var(--tinta-fuerte, #000); }
+.er-placa { background: var(--boton); color: var(--sobre-boton, #fff); border: var(--borde-boton, 1px solid rgba(0,0,0,.4)); border-radius: var(--radio-boton, 8px); padding: 13px 32px; font-size: 19px;
+  box-shadow: var(--sombra-boton, 0 8px 20px rgba(0,0,0,.45)); }
+.er-placa:hover { filter: brightness(1.08); }
+.er-placa:disabled { opacity: .5; cursor: default; }
+.er-reglas { color: var(--suave); font-size: 15px; max-width: 700px; margin-top: 16px; line-height: 1.6; }
+.er-espera { margin-top: 18px; color: var(--oro); font-size: 17px; }
+
+/* sala */
+.er-sala { flex-direction: column; }
+.er-barra { display: flex; align-items: center; gap: 16px; padding: 12px 22px; background: rgba(0,0,0,.35); border-bottom: 1px solid var(--linea); }
+.er-barra .titulo { font-family: var(--titulos); font-style: var(--estilo-titulo, italic); font-size: 20px; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.er-reloj { font-family: "Consolas", monospace; font-size: 26px; color: var(--oro); background: rgba(0,0,0,.4); padding: 4px 14px; border-radius: 8px; border: 1px solid var(--linea); }
+.er-reloj.urgente { color: #ff8a6a; animation: er-late 1s infinite; }
+@keyframes er-late { 50% { opacity: .55; } }
+.er-cuenta { font-size: 15px; color: var(--suave); white-space: nowrap; }
+.er-escena { flex: 1; position: relative; display: flex; align-items: center; justify-content: center; padding: 14px; min-height: 0; }
+.er-escena svg { width: 100%; height: 100%; }
+.er-obj { cursor: pointer; transition: filter .2s; }
+.er-obj:hover { filter: drop-shadow(0 0 14px var(--brillo)) brightness(1.12); }
+.er-obj.abierto { cursor: default; filter: saturate(.55) brightness(.8); }
+.er-etq { font-family: var(--letra); font-size: 16px; fill: var(--claro); text-anchor: middle; pointer-events: none; paint-order: stroke; stroke: rgba(0,0,0,.75); stroke-width: 4px; }
+.er-lista { display: none; gap: 8px; flex-wrap: wrap; justify-content: center; padding: 0 12px 12px; }
+.er-lista button { background: rgba(0,0,0,.35); color: var(--claro); border: 1px solid var(--linea); border-radius: 10px; padding: 10px 14px; font-size: 15px; }
+.er-lista button.hecho { opacity: .5; }
+.er-inventario { display: flex; gap: 12px; align-items: center; justify-content: center; padding: 12px 18px 16px; background: rgba(0,0,0,.4); border-top: 1px solid var(--linea); flex-wrap: wrap; }
+.er-inventario .lbl { color: var(--suave); font-size: 14px; }
+.er-pieza { width: 86px; height: 74px; border-radius: 10px; border: 2px dashed var(--linea); display: flex; flex-direction: column; align-items: center; justify-content: center;
+  color: var(--suave); background: rgba(0,0,0,.25); }
+.er-pieza b { font-size: 30px; color: var(--oro); font-family: "Consolas", monospace; line-height: 1; }
+.er-pieza span { font-size: 11px; text-align: center; line-height: 1.15; padding: 0 3px; }
+.er-pieza.tiene { border-style: solid; border-color: var(--oro); background: rgba(255,255,255,.06); animation: er-aparece .6s ease; }
+@keyframes er-aparece { from { transform: scale(.4) rotate(-20deg); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* candados */
+.er-velo { position: fixed; inset: 0; background: rgba(5,4,3,.72); display: flex; align-items: center; justify-content: center; z-index: 20; opacity: 0; pointer-events: none; transition: opacity .25s; padding: 16px; }
+.er-velo.abierto { opacity: 1; pointer-events: auto; }
+.er-candado { background: var(--papel); color: var(--tinta); width: min(660px, 100%); max-height: 92vh; overflow: auto; border-radius: 14px; padding: 26px 30px; box-shadow: 0 20px 60px rgba(0,0,0,.5);
+  position: relative; font-family: var(--letra-carta, var(--letra)); border: var(--borde-carta, 0); }
+.er-candado b { color: var(--tinta-fuerte, #000); }
+.er-candado.sacude { animation: er-sacude .45s; }
+@keyframes er-sacude { 20%, 60% { transform: translateX(-10px); } 40%, 80% { transform: translateX(10px); } }
+.er-candado h2 { margin: 0 0 4px; color: var(--titulo-candado); font-family: var(--titulos); font-style: var(--estilo-titulo, italic); font-size: 28px; }
+.er-candado .tipo { color: var(--tinta-suave); font-size: 13px; letter-spacing: .08em; text-transform: uppercase; }
+.er-candado .enunciado { font-size: 19px; line-height: 1.55; margin: 16px 0; }
+.er-candado .cerrar { position: absolute; right: 14px; top: 10px; border: 0; background: none; font-size: 28px; color: var(--tinta-suave); }
+.er-acciones { display: flex; gap: 10px; justify-content: space-between; align-items: center; margin-top: 18px; flex-wrap: wrap; }
+.er-btn-pista { background: none; border: 1px dashed var(--tinta-suave); color: var(--titulo-candado); border-radius: 8px; padding: 9px 14px; }
+.er-pista { background: var(--fondo-pista); border-left: 4px solid var(--oro); padding: 12px 16px; border-radius: 6px; margin-top: 12px; font-size: 16px; display: none; }
+.er-pista.ver { display: block; }
+.er-aviso { min-height: 24px; margin-top: 10px; font-weight: 700; }
+.er-aviso.mal { color: #b3261e; }
+.er-ruedas { display: flex; gap: 10px; justify-content: center; margin: 8px 0; flex-wrap: wrap; }
+.er-rueda { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.er-rueda button { width: 54px; height: 32px; border: 1px solid var(--borde-ficha); background: var(--ficha); border-radius: 6px; color: var(--tinta); font-size: 16px; }
+.er-rueda .d { width: 54px; height: 64px; display: flex; align-items: center; justify-content: center; font-family: "Consolas", monospace; font-size: 40px; font-weight: 700;
+  background: linear-gradient(#2b2b33, #111116); color: var(--oro); border-radius: 8px; box-shadow: inset 0 3px 10px rgba(0,0,0,.6); }
+.er-opciones { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.er-op, .er-ficha, .er-inter { background: var(--ficha); border: 2px solid var(--borde-ficha); border-radius: 10px; font-size: 17px; color: var(--tinta); text-align: left; }
+.er-op { padding: 14px; display: flex; gap: 10px; align-items: center; }
+.er-op .sim { font-size: 26px; }
+.er-op.elegida { border-color: var(--titulo-candado); box-shadow: 0 0 0 3px rgba(0,0,0,.08) inset; }
+.er-fichas, .er-inters { display: flex; flex-direction: column; gap: 10px; }
+.er-ficha { padding: 12px 14px; display: flex; gap: 12px; align-items: center; }
+.er-ficha .num { width: 30px; height: 30px; border-radius: 50%; background: rgba(0,0,0,.08); display: flex; align-items: center; justify-content: center; font-weight: 700; flex: none; }
+.er-ficha.puesta { border-color: var(--titulo-candado); } .er-ficha.puesta .num { background: var(--titulo-candado); color: #fff; }
+.er-casillas { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 10px 0; }
+.er-casillas input { width: 48px; height: 58px; text-align: center; font-size: 30px; font-family: "Consolas", monospace; text-transform: uppercase; border: 2px solid var(--borde-ficha);
+  border-radius: 8px; background: var(--ficha); color: var(--tinta); }
+.er-inter { display: flex; align-items: center; gap: 14px; padding: 10px 14px; font-size: 16px; }
+.er-palanca { flex: none; width: 74px; height: 34px; border-radius: 18px; background: #b9a98d; position: relative; transition: background .2s; }
+.er-palanca::after { content: "F"; position: absolute; left: 4px; top: 3px; width: 28px; height: 28px; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center;
+  font-weight: 700; color: #b3261e; transition: left .2s; font-family: Arial, sans-serif; font-size: 14px; }
+.er-inter.v .er-palanca { background: #4d7a3a; } .er-inter.v .er-palanca::after { content: "V"; left: 42px; color: #4d7a3a; }
+.er-ok { text-align: center; padding: 10px 0; }
+.er-ok .grande { font-family: "Consolas", monospace; font-size: 80px; color: var(--titulo-candado); line-height: 1; margin: 8px 0; }
+.er-resultado { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 16px 0 22px; width: min(720px, 100%); }
+.er-resultado div { background: rgba(0,0,0,.35); border: 1px solid var(--linea); border-radius: 12px; padding: 14px; }
+.er-resultado b { display: block; font-size: 34px; color: var(--oro); font-family: "Consolas", monospace; }
+.er-resultado span { font-size: 14px; color: var(--suave); }
+@media (max-width: 700px) {
+  .er-opciones { grid-template-columns: 1fr; } .er-resultado { grid-template-columns: 1fr 1fr; } .er-pieza { width: 64px; height: 66px; }
+  .er-barra .titulo { font-size: 16px; } .er-lista { display: flex; } .er-escena { flex: 0 0 auto; }
+  .er-casillas input { width: 40px; height: 50px; font-size: 24px; } .er-rueda .d, .er-rueda button { width: 46px; }
+}
+
+/* =====================================================================
+   ESCENARIOS
+   ===================================================================== */
+.esc-epoca { --fondo: radial-gradient(ellipse at 40% 20%, #5a3e26 0%, #2a1d12 60%, #150e08 100%); --claro: #f3e3c3; --suave: #d8c39b; --oro: #e2b35c; --linea: rgba(226,179,92,.35);
+  --papel: #f3e3c3; --tinta: #2b1d10; --tinta-fuerte: #6b2a0e; --tinta-suave: #6b5236; --titulo-candado: #8a3b12; --fondo-pista: #f8eccd; --ficha: #fff8e8; --borde-ficha: #d6bd8f;
+  --boton: linear-gradient(#c98a45, #8a5424); --brillo: rgba(255,214,140,.9);
+  --letra: Georgia, "Palatino Linotype", serif; --titulos: Georgia, "Palatino Linotype", serif; }
+.esc-laboratorio { --fondo: radial-gradient(ellipse at 50% 10%, #1c2a5a 0%, #0c0f26 60%, #05060f 100%); --claro: #e6f4ff; --suave: #9fb6d9; --oro: #5ef2d6; --linea: rgba(94,242,214,.35);
+  --papel: #101834; --tinta: #e6f4ff; --tinta-fuerte: #5ef2d6; --tinta-suave: #8fa7cf; --titulo-candado: #ff4f9a; --fondo-pista: #1a2550; --ficha: #182352; --borde-ficha: #2f3f80;
+  --boton: linear-gradient(#ff4f9a, #b8236a); --brillo: rgba(94,242,214,.9); --borde-carta: 2px solid #2f3f80; --radio-carta: 4px;
+  --letra: "Consolas", "Lucida Console", monospace; --titulos: "Consolas", monospace; --estilo-titulo: normal; --radio-boton: 4px; }
+.esc-laboratorio .er-candado .er-rueda .d { background: #05060f; }
+.esc-laboratorio .er-palanca { background: #2f3f80; }
+.esc-detectives { --fondo: radial-gradient(ellipse at 50% 0%, #3b3f4a 0%, #16181d 65%, #0a0b0e 100%); --claro: #ece6d8; --suave: #b8b2a3; --oro: #e7c46a; --linea: rgba(231,196,106,.3);
+  --papel: #f1ead8; --tinta: #1c1c1c; --tinta-fuerte: #8b1d1d; --tinta-suave: #5c5a55; --titulo-candado: #8b1d1d; --fondo-pista: #fff6d9; --ficha: #fffdf6; --borde-ficha: #c9bfa6;
+  --boton: linear-gradient(#a32626, #6e1414); --brillo: rgba(255,240,190,.9);
+  --letra: "Segoe UI", Arial, sans-serif; --letra-carta: "Courier New", "Consolas", monospace; --titulos: Georgia, serif; --estilo-titulo: normal; }
+.esc-control { --fondo: linear-gradient(#0b1220, #050a14); --claro: #dbe6f5; --suave: #8ea3c0; --oro: #39d98a; --linea: rgba(57,217,138,.35);
+  --papel: #111b2e; --tinta: #dbe6f5; --tinta-fuerte: #39d98a; --tinta-suave: #8ea3c0; --titulo-candado: #ffb547; --fondo-pista: #16233a; --ficha: #16233a; --borde-ficha: #22324f;
+  --boton: linear-gradient(#1e6fd9, #134a96); --brillo: rgba(57,217,138,.9); --borde-carta: 1px solid #22324f; --radio-carta: 10px;
+  --letra: "Segoe UI", system-ui, sans-serif; --titulos: "Segoe UI", system-ui, sans-serif; --estilo-titulo: normal; }
+.esc-control .er-palanca { background: #22324f; }
