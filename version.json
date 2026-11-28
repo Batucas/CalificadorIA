@@ -1,10 +1,10 @@
 {
-  "version": "2.10.0",
+  "version": "2.11.0",
   "descarga": "https://github.com/Batucas/CalificadorIA/releases/latest/download/Instalar_Calificador_IA.exe",
   "portal": "https://batucas.github.io/CalificadorIA/",
   "novedades": [
-    "Nuevo: Presentaciones interactivas, con 6 diseños para elegir",
-    "Créalas con IA desde un tema, una materia o un documento, o convierte tu PowerPoint",
-    "Descárgalas en un solo archivo o llévalas a Moodle: las preguntas de repaso dan la nota"
+    "Nuevo en Actividades interactivas: Escape rooms con 4 escenarios",
+    "Créalos con IA desde un tema, una materia o un documento",
+    "Juégalos en vivo por equipos con QR o a su ritmo en Moodle con nota"
   ]
 }
