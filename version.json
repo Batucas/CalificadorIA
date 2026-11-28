@@ -1,10 +1,10 @@
 {
-  "version": "2.11.0",
+  "version": "2.11.1",
   "descarga": "https://github.com/Batucas/CalificadorIA/releases/latest/download/Instalar_Calificador_IA.exe",
   "portal": "https://batucas.github.io/CalificadorIA/",
   "novedades": [
-    "Nuevo en Actividades interactivas: Escape rooms con 4 escenarios",
-    "Créalos con IA desde un tema, una materia o un documento",
-    "Juégalos en vivo por equipos con QR o a su ritmo en Moodle con nota"
+    "Escape room ahora es la primera opción de «Juegos en vivo (QR)»",
+    "Escape rooms: en vivo por equipos con QR o a su ritmo en Moodle con nota",
+    "Presentaciones interactivas con 6 diseños, en su propio apartado del menú"
   ]
 }
