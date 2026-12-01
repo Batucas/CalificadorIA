@@ -284,6 +284,7 @@ function jugar(paquete, clave, { alSalir = () => {}, alTerminar = () => {}, alPr
   };
   const teclas = (e) => {
     if (e.key === "Escape") { e.preventDefault(); if (document.fullscreenElement) document.exitFullscreen(); else if (!sinSalir) cerrar(); }
+    else if (def.teclado) return;   // juegos que se juegan con letras (ahorcado): P y F son letras, no atajos
     else if (e.key === "p" || e.key === "P") pausar(!st.pausado);
     else if (e.key === "f" || e.key === "F") pantalla();
   };

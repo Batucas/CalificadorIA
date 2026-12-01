@@ -1,10 +1,10 @@
 {
-  "version": "2.11.1",
+  "version": "2.12.0",
   "descarga": "https://github.com/Batucas/CalificadorIA/releases/latest/download/Instalar_Calificador_IA.exe",
   "portal": "https://batucas.github.io/CalificadorIA/",
   "novedades": [
-    "Escape room ahora es la primera opción de «Juegos en vivo (QR)»",
-    "Escape rooms: en vivo por equipos con QR o a su ritmo en Moodle con nota",
-    "Presentaciones interactivas con 6 diseños, en su propio apartado del menú"
+    "Micrositios de la materia: enseña sin Moodle, con enlace o QR, y notas en Excel",
+    "Casos con decisiones: historias ramificadas con IA, vista de flujo y modo en vivo",
+    "Juegos nuevos: Ahorcado (con globos) y Rosco del abecedario"
   ]
 }
