@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Caso con decisiones en vivo · Calificador IA</title>
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="caso.css?v=2.12.0">
+<link rel="stylesheet" href="caso.css?v=2.13.0">
 <style>
   /* Entrada de los equipos (antes de que empiece el caso) */
   html, body { margin: 0; min-height: 100%; background: #0f1a2e; color: #fff; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; }
@@ -29,7 +29,7 @@
 <body>
 <div class="entrada-eq" id="portada"><div class="caja" id="caja"></div></div>
 <div id="juego"></div>
-<script src="caso.js?v=2.12.0"></script>
+<script src="caso.js?v=2.13.0"></script>
 <script>
 /* Casos con decisiones en vivo: cada equipo entra con el código del proyector y decide desde el celular.
    Diseñado por Lic. Salvador Ortega Pardo. */
@@ -53,8 +53,10 @@ let codigo = (PARAM.get("c") || "").replace(/\D/g, "").slice(0, 6), yo = null, j
 
 function pedirCodigo() {
   $("#caja").innerHTML = `<div class="marca">🧭 Caso con decisiones en vivo</div><h1>Entra con el código</h1>
-    <p>Tu docente lo muestra en el proyector.</p><input id="codigo" inputmode="numeric" maxlength="6" placeholder="000000" value="${esc(codigo)}">
+    <p>Tu docente lo muestra en el proyector.</p><input id="codigo" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="000000" value="${esc(codigo)}">
     <button class="grande" id="ir">Continuar</button><div id="msg"></div>`;
+  /* el proyector muestra «123 456»: si escriben el espacio (o un guion) se quita solo y quedan los 6 números */
+  $("#codigo").oninput = (e) => { e.target.value = e.target.value.replace(/\D/g, "").slice(0, 6); };
   $("#ir").onclick = async () => { codigo = $("#codigo").value.replace(/\D/g, ""); await elegirEquipo(); };
 }
 

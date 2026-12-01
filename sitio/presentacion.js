@@ -67,6 +67,8 @@
     pizarra: `<svg class="deco" viewBox="0 0 100 60" preserveAspectRatio="xMidYMid slice" aria-hidden="true" fill="none" stroke="#fff" opacity=".07" stroke-width=".6" stroke-linecap="round">
       <path d="M4 8 q6 -4 12 0 t12 0"/><path d="M80 50 l6 6 m0 -6 l-6 6"/><circle cx="90" cy="10" r="4"/></svg>`,
   };
+  const FORMATOS = { diapositivas: "Diapositivas (una tras otra)", libro: "Libro (páginas que se pasan)", historia: "Historia (se baja con el dedo, como una página web)" };
+  const ACOMODOS_TEXTO = ["auto", "lista", "columnas", "numeros", "imagen-derecha", "imagen-izquierda", "fondo"];
   const TEMAS = {
     papel: "Papel (claro, para proyectar)", pizarra: "Pizarra de aula", pixel: "Arcade pixel", pegatinas: "Pegatinas",
     antiguo: "De época (pergamino)", terminal: "Terminal financiero",
@@ -192,8 +194,17 @@
     const D = P.diapositivas || [];
     const tema = TEMAS[P.tema] ? P.tema : "papel";
     const img = (n) => n ? (String(n).startsWith("data:") ? n : (opciones.baseImagen || "") + n) : "";
-    const estado = { actual: 0, vistas: new Set([0]), respuestas: {} };
-    raiz.className = `pi tema-${tema}`;
+    const estado = { actual: 0, vistas: new Set([0]), respuestas: {}, enviados: {} };
+    /* En vivo (opciones.vivo): «proyector» = la pantalla del docente, con los resultados que llegan; «alumno» = el
+       celular del estudiante, que sigue la diapositiva del docente y responde. Sin «vivo» (archivo, Moodle, micrositio)
+       las diapositivas para participar se responden igual, pero solo quedan en el dispositivo. */
+    const vivo = opciones.vivo || null, rol = vivo ? vivo.rol : "";
+    /* Formato: «diapositivas» (una tras otra), «libro» (páginas que se pasan) o «historia» (se baja con el dedo, como una
+       página web). En vivo, la historia se muestra como diapositivas, porque el docente marca el paso. */
+    let forma = FORMATOS[P.formato] ? P.formato : "diapositivas";
+    if (rol && forma === "historia") forma = "diapositivas";
+    raiz.className = `pi tema-${tema} formato-${forma}${rol ? ` vivo-${rol}` : ""}`;
+    let nTexto = 0;   // para alternar el acomodo de las diapositivas de texto
     raiz.innerHTML = `<div class="pi-barra"><button class="pi-btn" data-accion="indice">☰ Índice</button><span class="marca">${esc(P.materia || "Calificador IA")}</span>
         <span class="titulo">${esc(P.titulo || "")}</span><button class="pi-btn" data-accion="pantalla">⛶ Pantalla completa</button></div>
       <div class="pi-escenario">${FONDO[tema] || ""}</div>
@@ -211,15 +222,36 @@
     const DIBUJAR = {
       portada(d, el) {
         el.classList.add("pi-portada");
+        const fondo = d.imagen && (d.acomodo === "fondo" || (d.acomodo !== "lado" && forma === "historia"));
+        if (fondo) {
+          el.classList.add("pi-con-fondo");
+          el.style.setProperty("--foto", `url("${img(d.imagen)}")`);
+          el.innerHTML = `<div class="pi-fondo-foto"></div>${d.etiqueta ? `<span class="etiqueta">${esc(d.etiqueta)}</span>` : ""}<h1>${rico(d.titulo || P.titulo || "")}</h1>
+            ${d.subtitulo ? `<p class="sub">${rico(d.subtitulo)}</p>` : ""}${forma === "historia" ? `<div class="pi-bajar">Desliza hacia abajo ↓</div>` : `<button class="pi-boton" data-ir="1">Empezar →</button>`}
+            ${P.autor ? `<div class="autor">${esc(P.autor)}</div>` : ""}`;
+          return;
+        }
         el.innerHTML = `${d.etiqueta ? `<span class="etiqueta">${esc(d.etiqueta)}</span>` : ""}<h1>${rico(d.titulo || P.titulo || "")}</h1>
-          ${d.subtitulo ? `<p class="sub">${rico(d.subtitulo)}</p>` : ""}<button class="pi-boton" data-ir="1">Empezar →</button>
+          ${d.subtitulo ? `<p class="sub">${rico(d.subtitulo)}</p>` : ""}${forma === "historia" ? `<div class="pi-bajar">Desliza hacia abajo ↓</div>` : `<button class="pi-boton" data-ir="1">Empezar →</button>`}
           ${P.autor ? `<div class="autor">${esc(P.autor)}</div>` : ""}${d.imagen ? `<img class="ilus" src="${img(d.imagen)}" alt="" style="border-radius:var(--radio);max-height:60vh;object-fit:contain">` : ILUS[tema] || ""}`;
       },
       texto(d, el) {
-        const con = !!d.imagen;
-        el.innerHTML = cabeza(d) + `<div class="pi-texto ${con ? "con-imagen" : ""}"><ul>${(d.puntos || []).map((p, i) => {
+        const con = !!d.imagen, k = nTexto++;
+        // acomodo: el que eligió el docente o, en «auto», uno que va cambiando para que no todas se vean iguales
+        let a = ACOMODOS_TEXTO.includes(d.acomodo) ? d.acomodo : "auto";
+        if (a === "auto") a = con ? (forma === "historia" ? "fondo" : k % 2 ? "imagen-izquierda" : "imagen-derecha") : ["lista", "columnas", "numeros"][k % 3];
+        if (!con && a.startsWith("imagen")) a = "lista";
+        if (!con && a === "fondo") a = "lista";
+        const items = (d.puntos || []).map((p, i) => {
           const sub = /^\s*[-–•]\s*/.test(p);
-          return `<li class="pi-caja ${sub ? "n2" : ""}" style="animation-delay:${i * 0.12}s">${rico(String(p).replace(/^\s*[-–•]\s*/, ""))}</li>`; }).join("")}</ul>
+          return `<li class="pi-caja ${sub ? "n2" : ""}" style="animation-delay:${i * 0.12}s">${a === "numeros" && !sub ? `<span class="num">${String(i + 1).padStart(2, "0")}</span>` : ""}<span>${rico(String(p).replace(/^\s*[-–•]\s*/, ""))}</span></li>`; }).join("");
+        if (a === "fondo") {
+          el.classList.add("pi-con-fondo");
+          el.style.setProperty("--foto", `url("${img(d.imagen)}")`);
+          el.innerHTML = `<div class="pi-fondo-foto"></div><div class="pi-panel-fondo">${cabeza(d)}<div class="pi-texto"><ul>${items}</ul></div>${d.nota ? `<div class="pi-nota">${rico(d.nota)}</div>` : ""}</div>`;
+          return;
+        }
+        el.innerHTML = cabeza(d) + `<div class="pi-texto acomodo-${a} ${con ? "con-imagen" : ""}"><ul>${items}</ul>
           ${con ? `<img class="pi-foto pi-caja" src="${img(d.imagen)}" alt="">` : ""}</div>${d.nota ? `<div class="pi-nota">${rico(d.nota)}</div>` : ""}`;
       },
       tarjetas(d, el) {
@@ -290,6 +322,16 @@
         el.innerHTML = `<span class="pi-marcador">🧠 Pregunta ${n} de ${preguntas.length}</span>${cabeza({ titulo: d.titulo || "Repaso" })}
           <div class="pi-pregunta pi-caja"><div class="enunciado">${rico(d.enunciado)}</div><div class="pi-opciones">${(d.opciones || []).map((o, i) => `
           <button class="pi-opcion" data-o="${i}"><span class="letra">${"ABCDEF"[i]}</span>${rico(o)}</button>`).join("")}</div><div class="pi-retro"></div></div>`;
+        if (rol === "proyector") {
+          el.querySelectorAll(".pi-opcion").forEach((b) => { b.disabled = true; b.insertAdjacentHTML("beforeend", `<b class="pi-cuenta"></b>`); });
+          el.querySelector(".pi-pregunta").insertAdjacentHTML("beforeend", `<div class="pi-enviado proyector"></div>`);
+          return;
+        }
+        if (rol === "alumno") {
+          el.querySelector(".pi-pregunta").insertAdjacentHTML("beforeend", `<div class="pi-enviado"></div>`);
+          el.querySelectorAll(".pi-opcion").forEach((b) => b.onclick = () => enviar(idx, +b.dataset.o));
+          return;
+        }
         el.querySelectorAll(".pi-opcion").forEach((b) => b.onclick = () => {
           const i = +b.dataset.o, ok = i === +d.correcta;
           if (!(idx in estado.respuestas)) estado.respuestas[idx] = ok;   // cuenta el primer intento
@@ -300,17 +342,168 @@
           r.innerHTML = (ok ? "✅ ¡Correcto! " : "❌ No es esa. ") + rico(d.explicacion || "");
         });
       },
+      votacion(d, el, idx) {
+        const ops = d.opciones || [];
+        el.innerHTML = `<span class="pi-marcador">🗳️ Votación</span>${cabeza({ titulo: d.titulo || "¿Qué opinas?" })}
+          <div class="pi-pregunta pi-caja"><div class="enunciado">${rico(d.enunciado)}</div>
+          ${rol === "proyector" ? `<div class="pi-barras-vivo">${ops.map((o, i) => `<div class="pi-bv"><div class="nom"><span class="letra">${"ABCDEF"[i]}</span>${rico(o)}</div>
+              <div class="pista"><i style="width:0%"></i></div><b>0</b></div>`).join("")}</div>`
+            : `<div class="pi-opciones">${ops.map((o, i) => `<button class="pi-opcion" data-o="${i}"><span class="letra">${"ABCDEF"[i]}</span>${rico(o)}</button>`).join("")}</div>`}
+          <div class="pi-enviado"></div></div>`;
+        el.querySelectorAll(".pi-opcion").forEach((b) => b.onclick = () => enviar(idx, +b.dataset.o));
+      },
+      nube(d, el, idx) {
+        el.innerHTML = `<span class="pi-marcador">☁️ Nube de palabras</span>${cabeza({ titulo: d.titulo || "En una palabra…" })}
+          <div class="pi-pregunta pi-caja"><div class="enunciado">${rico(d.enunciado)}</div>
+          ${rol === "proyector" ? `<div class="pi-nube"><span class="pi-espera">Esperando palabras…</span></div>`
+            : `<div class="pi-escribir"><input class="pi-entrada" maxlength="30" placeholder="Una o dos palabras" autocomplete="off"><button class="pi-boton">Enviar</button></div>
+              <div class="pi-mias"></div><div class="pi-enviado"></div>`}</div>`;
+        const inp = el.querySelector(".pi-entrada");
+        if (inp) {
+          const mandar = () => { const v = inp.value.trim(); if (!v) return; const mias = estado.enviados[idx] || [];
+            if (mias.length >= 3) return; enviar(idx, [...mias, v.slice(0, 30)]); inp.value = ""; };
+          el.querySelector(".pi-escribir .pi-boton").onclick = mandar;
+          inp.onkeydown = (e) => { if (e.key === "Enter") mandar(); };
+        }
+      },
+      escala(d, el, idx) {
+        el.innerHTML = `<span class="pi-marcador">📊 Escala</span>${cabeza({ titulo: d.titulo || "Del 1 al 10" })}
+          <div class="pi-pregunta pi-caja"><div class="enunciado">${rico(d.enunciado)}</div>
+          ${rol === "proyector" ? `<div class="pi-escala-res"><div class="prom"><b>–</b><small>promedio</small></div><div class="hist">${Array.from({ length: 10 }, (_, k) =>
+              `<div class="col"><i style="height:0%"></i><span>${k + 1}</span></div>`).join("")}</div></div>`
+            : `<div class="pi-escala">${Array.from({ length: 10 }, (_, k) => `<button class="pi-opcion" data-o="${k + 1}">${k + 1}</button>`).join("")}</div>`}
+          <div class="pi-extremos"><span>1 · ${esc(d.min_texto || "Nada")}</span><span>${esc(d.max_texto || "Totalmente")} · 10</span></div><div class="pi-enviado"></div></div>`;
+        el.querySelectorAll(".pi-escala .pi-opcion").forEach((b) => b.onclick = () => enviar(idx, +b.dataset.o));
+      },
+      abierta(d, el, idx) {
+        el.innerHTML = `<span class="pi-marcador">💬 Pregunta abierta</span>${cabeza({ titulo: d.titulo || "Tu respuesta" })}
+          <div class="pi-pregunta pi-caja"><div class="enunciado">${rico(d.enunciado)}</div>
+          ${rol === "proyector" ? `<div class="pi-muro"><span class="pi-espera">Esperando respuestas…</span></div>`
+            : `<textarea class="pi-entrada" rows="3" maxlength="280" placeholder="Escribe tu respuesta"></textarea><button class="pi-boton pi-mandar">Enviar</button><div class="pi-enviado"></div>`}</div>`;
+        const b = el.querySelector(".pi-mandar");
+        if (b) b.onclick = () => { const v = el.querySelector(".pi-entrada").value.trim(); if (v) enviar(idx, v.slice(0, 280)); };
+      },
+      dibujo(d, el, idx) {
+        el.innerHTML = `<span class="pi-marcador">✏️ Dibuja tu respuesta</span>${cabeza({ titulo: d.titulo || "Dibuja" })}
+          <div class="pi-pregunta pi-caja" style="max-width:1100px"><div class="enunciado">${rico(d.enunciado)}</div>
+          ${rol === "proyector" ? `<div class="pi-galeria"><span class="pi-espera">Esperando dibujos…</span></div>`
+            : `<div class="pi-lamina"><canvas width="800" height="500"></canvas></div>
+              <div class="pi-escribir"><span class="pi-tintas">${["#1d2a44", "#c8553d", "#2f7d4f", "#3f7cc0", "#e0a83a"].map((c, k) => `<button class="${k ? "" : "activo"}" data-c="${c}" style="background:${c}"></button>`).join("")}</span>
+                <button class="pi-btn" data-borrar>Borrar</button><button class="pi-boton pi-mandar">Enviar dibujo</button></div><div class="pi-enviado"></div>`}</div>`;
+        const cv = el.querySelector("canvas");
+        if (!cv) return;
+        const ctx = cv.getContext("2d");
+        const limpio = () => { ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, cv.width, cv.height); };
+        limpio();
+        let color = "#1d2a44", antes = null, trazos = 0;
+        const pt = (e) => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height]; };
+        cv.style.touchAction = "none";
+        cv.onpointerdown = (e) => { try { cv.setPointerCapture(e.pointerId); } catch { /* nada */ } antes = pt(e); trazos++; };
+        cv.onpointermove = (e) => { if (!antes) return; const p2 = pt(e); ctx.strokeStyle = color; ctx.lineWidth = 5; ctx.lineCap = "round"; ctx.lineJoin = "round";
+          ctx.beginPath(); ctx.moveTo(...antes); ctx.lineTo(...p2); ctx.stroke(); antes = p2; };
+        cv.onpointerup = cv.onpointercancel = () => { antes = null; };
+        el.querySelectorAll("[data-c]").forEach((b) => b.onclick = () => { color = b.dataset.c; el.querySelectorAll("[data-c]").forEach((x) => x.classList.toggle("activo", x === b)); });
+        el.querySelector("[data-borrar]").onclick = () => { limpio(); trazos = 0; };
+        el.querySelector(".pi-mandar").onclick = () => {
+          if (!trazos) return;
+          const chico = document.createElement("canvas"); chico.width = 400; chico.height = 250;
+          chico.getContext("2d").drawImage(cv, 0, 0, 400, 250);
+          enviar(idx, chico.toDataURL("image/jpeg", 0.7));
+        };
+      },
       resumen(d, el) {
         el.innerHTML = cabeza({ titulo: d.titulo || "Para llevarse", bajada: d.bajada || "Lo esencial de hoy." }) +
           `<div class="pi-resumen">${(d.puntos || []).map((p, i) => `<div class="pi-caja" style="animation-delay:${i * 0.15}s">${rico(p)}</div>`).join("")}</div><div class="pi-puntaje-caja"></div>`;
       },
     };
 
+    const diapo = (i) => escenario.querySelector(`.pi-diapo[data-i="${i}"]`);
+    /* respuesta del estudiante en una diapositiva para participar (o en una pregunta, en vivo) */
+    function enviar(idx, valor) {
+      const d = D[idx], el = diapo(idx);
+      if (!el) return;
+      if (d.tipo === "pregunta" && idx in estado.enviados) return;
+      if (vivo && vivo.alResponder && vivo.alResponder(idx, valor) === false) return;
+      marcarEnviado(idx, valor);
+    }
+    function marcarEnviado(idx, valor) {
+      const d = D[idx], el = diapo(idx);
+      if (!el) return;
+      estado.enviados[idx] = valor;
+      const caja = el.querySelector(".pi-enviado");
+      const enVivo = rol === "alumno";
+      if (d.tipo === "votacion" || d.tipo === "pregunta" || d.tipo === "escala") {
+        el.querySelectorAll(".pi-opcion").forEach((x) => { x.classList.toggle("elegida", +x.dataset.o === +valor); if (d.tipo === "pregunta") x.disabled = true; });
+        if (caja) caja.innerHTML = d.tipo === "pregunta" ? "✅ Respuesta enviada. Espera a que el docente muestre la correcta…"
+          : enVivo ? "✅ ¡Enviado! Puedes cambiar tu respuesta mientras el docente esté en esta diapositiva." : "✅ ¡Gracias por responder!";
+      } else if (d.tipo === "nube") {
+        const mias = el.querySelector(".pi-mias");
+        if (mias) mias.innerHTML = (valor || []).map((w) => `<span>${esc(w)}</span>`).join("");
+        if (caja) caja.innerHTML = (valor || []).length >= 3 ? "✅ ¡Gracias! Ya enviaste tus 3 palabras." : `✅ Enviada. Puedes mandar ${3 - (valor || []).length} más.`;
+        if ((valor || []).length >= 3) el.querySelectorAll(".pi-escribir input, .pi-escribir button").forEach((x) => (x.disabled = true));
+      } else if (d.tipo === "abierta") {
+        const ta = el.querySelector(".pi-entrada"); if (ta && !ta.value) ta.value = valor || "";
+        if (caja) caja.innerHTML = enVivo ? "✅ ¡Enviada! Si la cambias, vuelve a tocar «Enviar»." : "✅ ¡Gracias por responder!";
+      } else if (d.tipo === "dibujo") {
+        if (caja) caja.innerHTML = enVivo ? "✅ ¡Dibujo enviado! Si lo cambias, vuelve a enviarlo." : "✅ ¡Gracias!";
+      }
+    }
+    /* el docente muestra la respuesta correcta de una pregunta (en el celular de cada estudiante) */
+    function marcar(idx, info) {
+      const d = D[idx], el = diapo(idx);
+      if (!el || d.tipo !== "pregunta") return;
+      const mia = estado.enviados[idx], ok = mia !== undefined && +mia === +d.correcta;
+      if (mia !== undefined && !(idx in estado.respuestas)) estado.respuestas[idx] = ok;
+      el.querySelectorAll(".pi-opcion").forEach((x) => { x.disabled = true; if (+x.dataset.o === +d.correcta) x.classList.add("bien"); else if (+x.dataset.o === +mia) x.classList.add("mal"); });
+      const r = el.querySelector(".pi-retro");
+      r.className = "pi-retro " + (ok ? "bien" : "mal");
+      r.innerHTML = (mia === undefined ? "⏱️ No respondiste a tiempo. " : ok ? `✅ ¡Correcto!${info && info.puntos ? ` +${info.puntos} puntos. ` : " "}` : "❌ No es esa. ") + rico(d.explicacion || "");
+      const caja = el.querySelector(".pi-enviado"); if (caja) caja.innerHTML = "";
+    }
+    /* resultados que llegan en vivo (pantalla del docente) */
+    function resultados(idx, r) {
+      const d = D[idx], el = diapo(idx);
+      if (!el || !r) return;
+      const total = r.total || 0;
+      if (d.tipo === "votacion") {
+        const max = Math.max(1, ...(r.conteos || [0]));
+        el.querySelectorAll(".pi-bv").forEach((f, i) => { const c = (r.conteos || [])[i] || 0;
+          f.querySelector("i").style.width = `${Math.round(100 * c / max)}%`; f.querySelector("b").textContent = total ? `${c} · ${Math.round(100 * c / total)}%` : "0"; });
+      } else if (d.tipo === "pregunta") {
+        el.querySelectorAll(".pi-opcion").forEach((x, i) => { const c = (r.conteos || [])[i] || 0; const k = x.querySelector(".pi-cuenta"); if (k) k.textContent = r.revelada ? `${c}` : "";
+          x.classList.toggle("bien", !!r.revelada && i === +d.correcta); });
+        const env = el.querySelector(".pi-enviado"); if (env) env.innerHTML = r.revelada ? "" : `✋ ${total} ${total === 1 ? "respuesta" : "respuestas"}`;
+        const ret = el.querySelector(".pi-retro");
+        if (r.revelada) { ret.className = "pi-retro bien"; ret.innerHTML = `✅ Respuesta correcta: <b>${"ABCDEF"[+d.correcta]}</b>. ${rico(d.explicacion || "")}`; }
+        else { ret.className = "pi-retro"; ret.innerHTML = ""; }
+      } else if (d.tipo === "escala") {
+        const max = Math.max(1, ...(r.conteos || [0]));
+        el.querySelector(".prom b").textContent = total ? fmt(r.promedio, 1) : "–";
+        el.querySelector(".prom small").textContent = total ? `promedio · ${total} ${total === 1 ? "respuesta" : "respuestas"}` : "promedio";
+        el.querySelectorAll(".hist .col i").forEach((b, k) => (b.style.height = `${Math.round(100 * ((r.conteos || [])[k] || 0) / max)}%`));
+      } else if (d.tipo === "nube") {
+        const ps = (r.palabras || []).slice(0, 60), max = Math.max(1, ...ps.map((x) => x[1]));
+        const colores = ["var(--c1)", "var(--c2)", "var(--c3)", "var(--c4)", "var(--c5)"];
+        el.querySelector(".pi-nube").innerHTML = ps.length ? ps.map(([w, n], k) => `<span style="font-size:${Math.round(18 + 46 * n / max)}px;color:${colores[k % 5]}" title="${n}">${esc(w)}</span>`).join("")
+          : `<span class="pi-espera">Esperando palabras…</span>`;
+      } else if (d.tipo === "abierta") {
+        el.querySelector(".pi-muro").innerHTML = (r.lista || []).length ? r.lista.map((x) => `<div class="pi-post">${esc(x.texto)}${vivo && vivo.alOcultar ? `<button title="Ocultar" data-ocultar="${esc(x.id)}">×</button>` : ""}</div>`).join("")
+          : `<span class="pi-espera">Esperando respuestas…</span>`;
+        el.querySelectorAll("[data-ocultar]").forEach((b) => b.onclick = () => vivo.alOcultar(idx, b.dataset.ocultar));
+      } else if (d.tipo === "dibujo") {
+        el.querySelector(".pi-galeria").innerHTML = (r.lista || []).length ? r.lista.map((x) => `<figure class="pi-cuadro"><img src="${x.img}" alt="Dibujo"><figcaption>${esc(x.nombre || "")}</figcaption></figure>`).join("")
+          : `<span class="pi-espera">Esperando dibujos…</span>`;
+      }
+    }
+
     D.forEach((d, i) => {
       const el = document.createElement("section");
       el.className = "pi-diapo"; el.dataset.i = i;
       try { (DIBUJAR[d.tipo] || DIBUJAR.texto)(d, el, i); }
       catch (e) { el.innerHTML = `<h2>${esc(d.titulo || "Diapositiva")}</h2><p class="bajada">No pude dibujar esta diapositiva (${esc(e.message)}).</p>`; }
+      if (forma === "libro" && i) el.insertAdjacentHTML("beforeend", `<span class="pi-folio">${i}</span>`);
+      if (d.imagen && d.credito && d.credito.autor)   // las fotos del banco llevan el nombre de quien la tomó
+        el.insertAdjacentHTML("beforeend", `<a class="pi-credito" ${/^https:\/\//.test(d.credito.url || "") ? `href="${esc(d.credito.url)}" target="_blank" rel="noopener"` : ""}>📷 ${esc(d.credito.autor)} · ${esc(d.credito.fuente || "Pexels")}</a>`);
       escenario.appendChild(el);
     });
 
@@ -318,8 +511,10 @@
     puntos.innerHTML = D.map((d, i) => `<button class="pi-punto" data-p="${i}" title="${esc(d.titulo || "")}"></button>`).join("");
     indice.innerHTML = `<h3>Índice</h3>` + D.map((d, i) => `<button data-p="${i}"><span>${i + 1}</span>${esc(d.tipo === "portada" ? "Portada" : d.titulo || d.enunciado || "Diapositiva")}</button>`).join("");
 
+    let porScroll = false;
     function ir(n) {
       n = Math.max(0, Math.min(D.length - 1, n));
+      if (forma === "historia" && !porScroll) { const el = diapo(n); if (el) escenario.scrollTo({ top: el.offsetTop - 10, behavior: "smooth" }); }
       estado.actual = n; estado.vistas.add(n);
       escenario.querySelectorAll(".pi-diapo").forEach((el) => { const i = +el.dataset.i; el.classList.toggle("activa", i === n); el.classList.toggle("antes", i < n); });
       puntos.querySelectorAll(".pi-punto").forEach((p) => { const i = +p.dataset.p; p.classList.toggle("activo", i === n); p.classList.toggle("hecho", estado.vistas.has(i) && i !== n); });
@@ -338,6 +533,7 @@
     raiz.addEventListener("click", (e) => {
       const b = e.target.closest("[data-ir],[data-p],[data-accion]");
       if (!b || !raiz.contains(b)) return;
+      if (rol === "alumno" && b.dataset.accion !== "pantalla") return;   // en vivo manda el docente
       if (b.dataset.ir !== undefined) ir(+b.dataset.ir);
       else if (b.dataset.p !== undefined) { ir(+b.dataset.p); indice.classList.remove("abierto"); }
       else if (b.dataset.accion === "ant") ir(estado.actual - 1);
@@ -347,7 +543,9 @@
     });
     document.addEventListener("keydown", (e) => {
       if (velo.classList.contains("abierta")) { if (e.key === "Escape") cerrarVentana(); return; }
+      if (rol === "alumno" || !raiz.isConnected) return;
       if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+      if (forma === "historia" && ["ArrowDown", "ArrowUp", "PageDown", "PageUp", " "].includes(e.key)) return;   // se baja como una página
       if (["ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); ir(estado.actual + 1); }
       if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); ir(estado.actual - 1); }
       if (e.key === "f" || e.key === "F") $('[data-accion="pantalla"]', raiz).click();
@@ -355,12 +553,32 @@
     let x0 = null;
     escenario.addEventListener("touchstart", (e) => { x0 = e.touches[0].clientX; }, { passive: true });
     escenario.addEventListener("touchend", (e) => {
-      if (x0 === null || e.target.closest("input")) { x0 = null; return; }
+      if (x0 === null || rol === "alumno" || forma === "historia" || e.target.closest("input, canvas, textarea")) { x0 = null; return; }
       const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 60) ir(estado.actual + (dx < 0 ? 1 : -1)); x0 = null;
     });
+    if (forma === "historia") {
+      // cada sección aparece al llegar a ella; la que más se ve es la «actual» (para el índice y para Moodle)
+      const vis = new Map();
+      const obs = new IntersectionObserver((ents) => {
+        ents.forEach((e) => { vis.set(+e.target.dataset.i, e.intersectionRatio); if (e.isIntersecting) e.target.classList.add("visible"); });
+        let mejor = estado.actual, max = -1;
+        vis.forEach((r, i) => { if (r > max) { max = r; mejor = i; } });
+        if (mejor !== estado.actual && max > 0) { porScroll = true; ir(mejor); porScroll = false; }
+      }, { root: escenario, threshold: [0, 0.25, 0.5, 0.75, 1] });
+      escenario.querySelectorAll(".pi-diapo").forEach((el) => obs.observe(el));
+      const barra = document.createElement("div");
+      barra.className = "pi-avance";
+      raiz.appendChild(barra);
+      escenario.addEventListener("scroll", () => {
+        const m = escenario.scrollHeight - escenario.clientHeight;
+        barra.style.width = `${m > 0 ? Math.round(100 * escenario.scrollTop / m) : 100}%`;
+        if (m > 0 && escenario.scrollTop >= m - 4 && estado.actual !== D.length - 1) { porScroll = true; ir(D.length - 1); porScroll = false; }
+      }, { passive: true });
+    }
     ir(Math.min(D.length - 1, Math.max(0, opciones.inicio || 0)));
-    return { ir, estado };
+    return { ir, estado, resultados, marcar, marcarEnviado, actual: () => estado.actual };
   }
 
-  window.Presentacion = { crear, TEMAS };
+  const PARTICIPAR = ["votacion", "nube", "escala", "abierta", "dibujo"];
+  window.Presentacion = { crear, TEMAS, PARTICIPAR, FORMATOS };
 })();

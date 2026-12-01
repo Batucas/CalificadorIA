@@ -72,7 +72,7 @@
   <div class="marca">Calificador IA · Juego en vivo</div>
   <h1>Entra al juego de tu clase</h1>
   <label for="codigo">Código del juego</label>
-  <input id="codigo" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="000000">
+  <input id="codigo" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="000000">
   <button class="grande" id="buscar">Entrar</button>
   <div id="msg"></div>
   <div class="nota">No necesitas cuenta. Tu docente ve tu puntaje en la tabla de posiciones.</div>
@@ -420,6 +420,8 @@ function empezarEquipos(yo) {
 $("#codigo").value = (PARAM.get("c") || "").replace(/\D/g, "").slice(0, 6);
 $("#buscar").onclick = buscar;
 $("#codigo").onkeydown = (e) => e.key === "Enter" && buscar();
+/* el proyector muestra «123 456»: si escriben el espacio (o un guion) se quita solo y quedan los 6 números */
+$("#codigo").oninput = (e) => { e.target.value = e.target.value.replace(/\D/g, "").slice(0, 6); };
 if ($("#codigo").value.length === 6) buscar();
 </script>
 </body>

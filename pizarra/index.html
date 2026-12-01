@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Pizarra de la clase · Calificador IA</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="pizarra.css?v=2.13.0">
+<style>
+  html, body { margin: 0; height: 100%; background: #0f1a2e; color: #fff; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; overscroll-behavior: none; }
+  .entrada { min-height: 100%; display: grid; place-items: center; padding: 16px; box-sizing: border-box; }
+  .caja { background: #16233d; border-radius: 18px; padding: 22px 20px; width: 100%; max-width: 440px; box-shadow: 0 20px 60px rgba(0,0,0,.45); box-sizing: border-box; }
+  .marca { color: #f5b942; font-weight: 800; font-size: 14px; letter-spacing: .04em; text-transform: uppercase; }
+  .caja h1 { margin: 6px 0 12px; font-size: 24px; line-height: 1.2; }
+  .caja p { color: #c4cfe6; line-height: 1.45; margin: 6px 0; }
+  .caja label { display: block; font-weight: 700; margin: 14px 0 6px; }
+  .caja input, .caja select { width: 100%; box-sizing: border-box; font: inherit; padding: 12px 14px; border-radius: 12px; border: 2px solid #26406b; background: #0f1a2e; color: #fff; font-size: 18px; }
+  .caja input.codigo { font-size: 30px; letter-spacing: .25em; text-align: center; font-weight: 800; text-transform: uppercase; }
+  button.grande { width: 100%; margin-top: 16px; background: #f5b942; color: #1b2440; border: 0; border-radius: 12px; padding: 14px; font-size: 19px; font-weight: 800; cursor: pointer; }
+  button.grande:disabled { opacity: .5; }
+  .error { background: #4a1622; border-radius: 10px; padding: 10px 12px; margin-top: 12px; }
+  .nota { font-size: 12px; color: #8ea2c9; margin-top: 14px; text-align: center; }
+  #clase { display: none; height: 100%; flex-direction: column; }
+  .cab { display: flex; align-items: center; gap: 8px; padding: 6px 10px; background: #0f1a2e; flex-wrap: wrap; }
+  .cab .t { font-weight: 700; font-size: 15px; margin-right: 4px; max-width: 40vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tabs { display: flex; gap: 4px; flex: 1; overflow-x: auto; min-width: 0; }
+  .tab { border: 1px solid #26406b; background: #16233d; color: #c4cfe6; border-radius: 9px; padding: 5px 10px; font: inherit; font-size: 13px; white-space: nowrap; cursor: pointer; }
+  .tab.activa { background: #f5b942; color: #1b2440; border-color: #f5b942; font-weight: 700; }
+  .tab.eq { border-color: #a16207; }
+  .chip { font-size: 12.5px; padding: 4px 9px; border-radius: 99px; background: #16233d; color: #c4cfe6; white-space: nowrap; }
+  .chip.si { background: #14532d; color: #bbf7d0; }
+  .cab button.b { border: 1px solid #26406b; background: #16233d; color: #fff; border-radius: 9px; padding: 5px 10px; font: inherit; font-size: 13px; cursor: pointer; white-space: nowrap; }
+  .cab button.b.on { background: #1e3a8a; border-color: #3b82f6; }
+  #lienzo { flex: 1; min-height: 0; }
+  @media (max-width: 640px) {
+    .cab { flex-wrap: nowrap; padding: 6px; gap: 5px; }
+    .cab .t { display: none; }
+    .cab .txt { display: none; }
+    .cab button.b, .chip { padding: 6px 8px; font-size: 15px; }
+  }
+  .velo { position: fixed; inset: 0; background: rgba(15,26,46,.88); display: grid; place-items: center; z-index: 20; padding: 16px; text-align: center; }
+  .velo[hidden] { display: none; }
+  .velo div { max-width: 420px; font-size: 18px; line-height: 1.45; }
+</style>
+</head>
+<body>
+<div class="entrada" id="portada"><div class="caja" id="caja"></div></div>
+<div id="clase">
+  <div class="cab"><span class="t" id="titulo">Pizarra</span><div class="tabs" id="tabs"></div>
+    <span class="chip" id="permiso">👀 Solo mirar</span>
+    <button class="b" id="elegirEq" hidden title="Elegir o cambiar de equipo">👥 <span class="txt">Elegir mi equipo</span></button>
+    <button class="b" id="seguir" hidden title="Ver lo mismo que el docente">🎯 <span class="txt">Seguir al docente</span></button>
+    <button class="b" id="bajar" title="Descargar la hoja como imagen">⬇ <span class="txt">Imagen</span></button></div>
+  <div id="lienzo"></div>
+</div>
+<div class="velo" id="velo" hidden><div id="veloTxt"></div></div>
+<script src="pizarra.js?v=2.13.0"></script>
+<script>
+/* Pizarra compartida: los estudiantes ven la pizarra del docente al instante y, si él lo permite, escriben en ella o
+   en la hoja de su equipo. Todo lo que mandan pasa primero por la pizarra del docente, que decide y lo reenvía a todos.
+   Diseñado por Lic. Salvador Ortega Pardo. */
+"use strict";
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const PARAM = new URLSearchParams(location.search);
+const leer = (k) => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch { return null; } };
+const guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* sin almacenamiento */ } };
+
+let irAlEquipo = false, terminada = false;
+let codigo = (PARAM.get("c") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8);
+let yo = null, canal = null, pz = null, conf = null, ultimaConf = 0, estado = null, cola = [], tEnvio = null, seguir = true, hojaVista = null, tHola = null;
+const TEMA = () => `pz-${codigo}`;
+
+function pedirCodigo(msg) {
+  $("#caja").innerHTML = `<div class="marca">Calificador IA</div><h1>🖍️ Pizarra de la clase</h1>
+    <p>Escribe el código que muestra tu docente.</p>
+    <label for="cod">Código</label><input id="cod" class="codigo" maxlength="8" autocomplete="off" autocapitalize="characters" value="${esc(codigo)}">
+    <button class="grande" id="ir">Entrar</button>${msg ? `<div class="error">${esc(msg)}</div>` : ""}
+    <div class="nota">Diseñado por Lic. Salvador Ortega Pardo</div>`;
+  $("#cod").focus();
+  const ir = () => { codigo = $("#cod").value.toUpperCase().replace(/[^A-Z0-9]/g, ""); if (codigo.length >= 5) conectar(); };
+  $("#ir").onclick = ir;
+  $("#cod").onkeydown = (e) => { if (e.key === "Enter") ir(); };
+}
+
+function conectar() {
+  history.replaceState(null, "", `?c=${codigo}`);
+  yo = leer(`pz.${codigo}`);
+  $("#caja").innerHTML = `<div class="marca">Calificador IA</div><h1>🖍️ Pizarra de la clase</h1><p>Buscando la pizarra <b>${esc(codigo)}</b>…</p>`;
+  if (canal) canal.cerrar();
+  canal = Pizarra.Canal([TEMA()], {
+    alEstado: (ok) => {
+      if (terminada) return;
+      if (!ok) { if (estado) velo("Se cortó la conexión. Reconectando…"); return; }
+      if (yo && yo.dentro) hola(true); else pedirConf();
+    },
+    alEvento: (tema, ev, d) => recibir(ev, d || {}),
+  });
+  setTimeout(() => { if (!conf) pedirCodigo("No encontré una pizarra abierta con ese código. Revisa el código o pídele al docente que abra el acceso."); }, 12000);
+}
+const pedirConf = () => Pizarra.enviarA(`${TEMA()}-in`, "pedir", { sid: yo ? yo.sid : "s" + Math.random().toString(36).slice(2, 10) }).catch(() => {});
+function hola(nuevo) {
+  if (!yo) return;
+  Pizarra.enviarA(`${TEMA()}-in`, "hola", { sid: yo.sid, nombre: yo.nombre, equipo: yo.equipo || "", nuevo: !!nuevo }).catch(() => {});
+  clearTimeout(tHola);
+  tHola = setTimeout(() => hola(false), 25000);
+}
+
+function pedirNombre() {
+  const eqs = (conf.hojas || []).filter((h) => h.tipo === "equipo");
+  $("#caja").innerHTML = `<div class="marca">Calificador IA</div><h1>🖍️ ${esc(conf.titulo || "Pizarra de la clase")}</h1>
+    <label for="nom">Tu nombre</label><input id="nom" maxlength="40" autocomplete="name" value="${esc(yo ? yo.nombre : "")}" placeholder="Nombre y apellido">
+    ${conf.equipos && eqs.length ? `<label for="eq">Tu equipo</label><select id="eq">${eqs.map((h) => `<option value="${esc(h.id)}" ${yo && yo.equipo === h.id ? "selected" : ""}>${esc(h.nombre)}</option>`).join("")}</select>` : ""}
+    <button class="grande" id="entrar">Entrar a la pizarra</button><div class="nota">Tu docente verá tu nombre.</div>`;
+  $("#nom").focus();
+  const entrar = () => {
+    const nombre = $("#nom").value.trim();
+    if (nombre.length < 2) { $("#nom").focus(); return; }
+    yo = { sid: (yo && yo.sid) || "s" + Math.random().toString(36).slice(2, 12), nombre, equipo: $("#eq") ? $("#eq").value : (yo && yo.equipo) || "", dentro: true };
+    guardar(`pz.${codigo}`, yo);
+    $("#caja").innerHTML = `<div class="marca">Calificador IA</div><h1>🖍️ ${esc(conf.titulo || "Pizarra")}</h1><p>Entrando…</p>`;
+    hola(true);
+    setTimeout(() => { if (!estado) hola(true); }, 6000);
+  };
+  $("#entrar").onclick = entrar;
+  $("#nom").onkeydown = (e) => { if (e.key === "Enter") entrar(); };
+}
+
+/* ---------------------------------------------------------------- mensajes del docente */
+const trozos = {};
+function recibir(ev, d) {
+  if (ev === "conf") { ponerConf(d); return; }
+  if (ev === "presentense") { if (yo && yo.dentro) setTimeout(() => hola(false), Math.random() * 3000); return; }
+  if (ev === "fin") { terminada = true; velo("La clase terminó: el docente cerró la pizarra. ¡Gracias por participar!"); canal.cerrar(); clearTimeout(tHola); return; }
+  if (ev === "estado") {
+    const t = trozos[d.ver] = trozos[d.ver] || [];
+    t[d.i] = d.parte;
+    if (t.filter((x) => x !== undefined).length === d.n) { delete trozos[d.ver]; try { cargarEstado(JSON.parse(t.join(""))); } catch (e) { console.error(e); } }
+    return;
+  }
+  if (ev === "ops" && pz && estado) {
+    const lista = (d.lista || []).filter((o) => {
+      if (o.a === "vista") { if (seguir && conf && conf.seguir) seguirVista(o); return false; }
+      return !(o.quien && yo && o.quien === yo.sid && (o.a === "add" || o.a === "upd"));   // lo mío ya está dibujado
+    });
+    if (lista.length) pz.aplicarRemotos(lista);
+  }
+}
+function ponerConf(c) {
+  conf = c; ultimaConf = Date.now();
+  $("#titulo").textContent = c.titulo || "Pizarra";
+  document.title = `${c.titulo || "Pizarra"} · Calificador IA`;
+  if (!estado) {
+    if (!yo || !yo.dentro) { if (!$("#nom")) pedirNombre(); return; }
+    return;
+  }
+  // hojas nuevas o que ya no están
+  const visibles = hojasVisibles();
+  visibles.forEach((h) => pz.asegurarHoja(h));
+  pz.hojas().filter((h) => !visibles.some((v) => v.id === h.id)).forEach((h) => pz.quitarHoja(h.id));
+  if (seguir && c.seguir && pz.hojaActual() !== c.hojaDocente && esDocente(pz.hojaActual())) pz.irHoja(c.hojaDocente);
+  if (!pz.hojaActual() || !visibles.some((h) => h.id === pz.hojaActual())) pz.irHoja(c.hojaDocente || (visibles[0] && visibles[0].id));
+  pintarCab();
+  $("#velo").hidden = true;
+}
+const esDocente = (id) => conf && conf.hojas.some((h) => h.id === id && h.tipo !== "equipo");
+function hojasVisibles() {
+  return (conf.hojas || []).filter((h) => h.tipo !== "equipo" || (conf.equipos && yo && h.id === yo.equipo));
+}
+function puedoEscribir(hid) {
+  if (!conf || !yo) return false;
+  const h = conf.hojas.find((x) => x.id === hid);
+  if (!h) return false;
+  if (h.tipo === "equipo") return conf.equipos && h.id === yo.equipo;
+  return conf.modo === "todos" || (conf.modo === "elegidos" && (conf.permitidos || []).includes(yo.sid));
+}
+function cargarEstado(s) {
+  conf = s.conf || conf;
+  const primera = !estado;
+  estado = true;
+  if (primera) iniciarPizarra();
+  const visibles = hojasVisibles().map((m) => ({ ...m, elementos: ((s.hojas || []).find((h) => h.id === m.id) || {}).elementos || [] }));
+  const actual = pz.hojaActual();
+  pz.cargar(visibles, irAlEquipo && visibles.some((h) => h.id === yo.equipo) ? yo.equipo : visibles.some((h) => h.id === actual) ? actual : conf.hojaDocente);
+  if (irAlEquipo) { irAlEquipo = false; setTimeout(() => pz.ajustar(), 50); }
+  if (primera) setTimeout(() => pz.ajustar(), 50);
+  ponerConf(conf);
+}
+
+/* ---------------------------------------------------------------- la pizarra */
+function iniciarPizarra() {
+  $("#portada").style.display = "none";
+  $("#clase").style.display = "flex";
+  pz = Pizarra.crear($("#lienzo"), {
+    autor: yo.sid, editable: false, herramienta: "lapiz",
+    herramientas: ["sel", "mano", "lapiz", "resaltador", "borrador", "formas", "flecha", "texto", "nota"],
+    puedeTocar: (e, hid) => { const h = conf.hojas.find((x) => x.id === hid); return (h && h.tipo === "equipo") || e.autor === yo.sid; },
+    alCambiar: (ops) => { ops.forEach((o) => cola.push(o)); if (!tEnvio) tEnvio = setTimeout(enviarCola, 250); },
+    alCambiarHoja: () => { pintarCab(); },
+  });
+  $("#bajar").onclick = async () => {
+    const url = await pz.png();
+    const a = document.createElement("a"); a.href = url; a.download = `Pizarra - ${conf.titulo || "clase"}.png`; document.body.appendChild(a); a.click(); a.remove();
+  };
+  $("#elegirEq").onclick = elegirEquipo;
+  $("#seguir").onclick = () => { seguir = !seguir; pintarCab(); if (seguir && conf.hojaDocente) pz.irHoja(conf.hojaDocente); };
+  setInterval(() => { if (estado && !terminada && Date.now() - ultimaConf > 50000) velo("Esperando al docente… (su pizarra no está conectada)"); }, 5000);
+}
+async function enviarCola() {
+  tEnvio = null;
+  const lista = cola.splice(0);
+  if (!lista.length) return;
+  try { await Pizarra.enviarA(`${TEMA()}-in`, "ops", { sid: yo.sid, lista }); }
+  catch { pz.aviso("No se pudo enviar. Revisa tu conexión."); }
+}
+function seguirVista(o) {
+  if (o.hoja && esDocente(o.hoja) && pz.hojaActual() !== o.hoja) pz.irHoja(o.hoja);
+  if (pz.hojaActual() === o.hoja) pz.verZona(o);
+}
+function pintarCab() {
+  const act = pz.hojaActual();
+  $("#tabs").innerHTML = hojasVisibles().map((h) => `<button class="tab ${h.tipo === "equipo" ? "eq" : ""} ${h.id === act ? "activa" : ""}" data-h="${esc(h.id)}">${h.tipo === "equipo" ? "👥 " : ""}${esc(h.nombre)}</button>`).join("");
+  $("#tabs").onclick = (e) => { const b = e.target.closest("[data-h]"); if (b) { pz.irHoja(b.dataset.h); if (esDocente(b.dataset.h) && b.dataset.h !== conf.hojaDocente) seguir = false; pintarCab(); } };
+  const puedo = puedoEscribir(act);
+  pz.ponerEditable(puedo);
+  $("#permiso").innerHTML = puedo ? '✏️ <span class="txt">Puedes escribir</span>' : '👀 <span class="txt">Solo mirar</span>';
+  $("#permiso").className = `chip ${puedo ? "si" : ""}`;
+  const eqs = (conf.hojas || []).filter((h) => h.tipo === "equipo");
+  $("#elegirEq").hidden = !(conf.equipos && eqs.length);
+  $("#elegirEq").innerHTML = `👥 <span class="txt">${yo.equipo && eqs.some((h) => h.id === yo.equipo) ? "Cambiar de equipo" : "Elegir mi equipo"}</span>`;
+  $("#elegirEq").classList.toggle("on", !!(conf.equipos && eqs.length && !eqs.some((h) => h.id === yo.equipo)));
+  $("#seguir").hidden = !conf.seguir;
+  $("#seguir").classList.toggle("on", seguir);
+}
+function elegirEquipo() {
+  const eqs = (conf.hojas || []).filter((h) => h.tipo === "equipo");
+  const v = document.createElement("div");
+  v.className = "velo";
+  v.innerHTML = `<div class="caja" style="text-align:left"><h1 style="font-size:20px">👥 ¿En qué equipo estás?</h1>
+    ${eqs.map((h) => `<button class="grande" data-eq="${esc(h.id)}" style="margin-top:8px;${h.id === yo.equipo ? "" : "background:#24406f;color:#fff"}">${esc(h.nombre)}</button>`).join("")}
+    <button class="grande" data-no style="background:transparent;color:#c4cfe6;font-size:15px">Cancelar</button></div>`;
+  document.body.appendChild(v);
+  v.onclick = (e) => {
+    const b = e.target.closest("[data-eq]");
+    if (b) {
+      yo.equipo = b.dataset.eq; guardar(`pz.${codigo}`, yo); hola(false);
+      const m = conf.hojas.find((h) => h.id === yo.equipo);
+      if (m) { pz.asegurarHoja(m); irAlEquipo = true; seguir = false; pedirEstado(); }
+    }
+    if (b || e.target.closest("[data-no]")) v.remove();
+  };
+}
+/* pide el estado completo otra vez (por ejemplo, al entrar a la hoja del equipo) */
+function pedirEstado() { Pizarra.enviarA(`${TEMA()}-in`, "hola", { sid: yo.sid, nombre: yo.nombre, equipo: yo.equipo || "", nuevo: true }).catch(() => {}); }
+function velo(txt) { $("#veloTxt").textContent = txt; $("#velo").hidden = false; }
+
+window.addEventListener("pagehide", () => { if (yo && yo.dentro && canal) navigator.sendBeacon && Pizarra.enviarA(`${TEMA()}-in`, "chau", { sid: yo.sid }).catch(() => {}); });
+if (codigo.length >= 5) conectar(); else pedirCodigo();
+</script>
+</body>
+</html>

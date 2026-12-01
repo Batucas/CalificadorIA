@@ -1,0 +1,41 @@
+/* Calificador IA — estilos del motor de la Pizarra compartida. Diseñado por Lic. Salvador Ortega Pardo. */
+.pz{position:relative;overflow:hidden;background:#fff;user-select:none;-webkit-user-select:none;touch-action:none;font-family:'Segoe UI',system-ui,-apple-system,Roboto,sans-serif}
+.pz-svg{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:crosshair;touch-action:none}
+.pz-svg[data-herr="sel"]{cursor:default}.pz-svg[data-herr="mano"],.pz-svg.mano{cursor:grab}.pz-svg.arrastrando{cursor:grabbing}
+.pz-svg[data-herr="texto"]{cursor:text}.pz-svg[data-herr="borrador"]{cursor:cell}
+.pz-asa{cursor:nwse-resize}
+.pz button{font:inherit;cursor:pointer}
+.pz-barra{position:absolute;left:12px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:2px;padding:6px;background:#fff;border-radius:14px;box-shadow:0 4px 18px rgba(15,23,42,.16);z-index:3}
+.pz-barra button{width:40px;height:40px;border:0;border-radius:10px;background:transparent;color:#334155;display:grid;place-items:center;padding:0}
+.pz-barra button:hover{background:#f1f5f9}.pz-barra button.activo{background:#dbeafe;color:#1d4ed8}
+.pz-barra svg,.pz-abajo svg,.pz-estilo svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pz-grupo{position:relative}.pz-sub{display:none;position:absolute;left:44px;top:-6px;background:#fff;border-radius:12px;box-shadow:0 4px 18px rgba(15,23,42,.16);padding:6px;gap:2px}
+.pz-grupo:hover .pz-sub,.pz-grupo:focus-within .pz-sub{display:flex}
+.pz-sub::before{content:"";position:absolute;left:-10px;top:0;width:10px;height:100%}
+.pz-estilo{position:absolute;left:50%;top:12px;transform:translateX(-50%);display:flex;align-items:center;gap:6px;padding:6px 10px;background:#fff;border-radius:14px;box-shadow:0 4px 18px rgba(15,23,42,.16);z-index:3;max-width:calc(100% - 24px);flex-wrap:wrap;justify-content:center}
+.pz-estilo[hidden]{display:none}
+.pz-colores{display:flex;gap:5px}
+.pz-color{width:24px;height:24px;border-radius:50%;border:2px solid #e2e8f0;padding:0}.pz-color.activo{box-shadow:0 0 0 2px #fff,0 0 0 4px #2563eb}
+.pz-grosor{width:32px;height:30px;border:0;border-radius:8px;background:transparent;display:grid;place-items:center}.pz-grosor i{display:block;width:20px;background:#334155;border-radius:4px}
+.pz-grosor.activo,.pz-estilo button[data-acc]:hover{background:#dbeafe}
+.pz-estilo button[data-acc]{border:0;background:transparent;border-radius:8px;height:30px;min-width:30px;color:#334155;font-size:15px;display:grid;place-items:center}
+.pz-estilo button[data-acc] svg{width:18px;height:18px}
+.pz-relleno{border:1px solid #e2e8f0;border-radius:8px;height:30px;padding:0 6px;font:inherit;font-size:13px;background:#fff}
+.pz-intel{display:flex;align-items:center;gap:5px;border:1px solid #e2e8f0;border-radius:9px;background:#fff;height:30px;padding:0 9px;font-size:13px;color:#475569}
+.pz-intel svg{width:16px;height:16px}.pz-intel.activo{background:#fef3c7;border-color:#f59e0b;color:#92400e}
+.pz-sep{width:1px;height:22px;background:#e2e8f0;margin:0 2px}
+.pz-abajo{position:absolute;bottom:12px;display:flex;align-items:center;gap:2px;padding:4px;background:#fff;border-radius:12px;box-shadow:0 4px 18px rgba(15,23,42,.14);z-index:3}
+.pz-izq{left:12px}.pz-der{right:12px}
+.pz-abajo button{width:34px;height:34px;border:0;border-radius:8px;background:transparent;color:#334155;display:grid;place-items:center;padding:0}.pz-abajo button:hover{background:#f1f5f9}
+.pz-abajo svg{width:19px;height:19px}
+.pz-zoom{min-width:46px;text-align:center;font-size:13px;color:#475569}
+.pz-aviso{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);background:#0f172a;color:#fff;border-radius:10px;padding:8px 14px;font-size:14px;z-index:4;pointer-events:none;max-width:90%;text-align:center}
+.pz-aviso[hidden]{display:none}
+.pz-editor{position:absolute;z-index:5;border:2px solid #3b82f6;border-radius:6px;padding:4px 6px;font-family:'Segoe UI',system-ui,-apple-system,Roboto,sans-serif;line-height:1.24;resize:none;outline:none;box-shadow:0 4px 18px rgba(15,23,42,.18);min-height:36px}
+@media (max-width:640px){
+  .pz-barra{left:6px;top:auto;bottom:62px;transform:none;flex-direction:row;flex-wrap:wrap;max-width:calc(100% - 12px)}
+  .pz-barra{gap:0;padding:4px}.pz-barra button{width:35px;height:36px}
+  .pz-sub{left:0;top:auto;bottom:44px}.pz-sub::before{left:0;top:auto;bottom:-10px;width:100%;height:10px}
+  .pz-estilo{top:8px;padding:4px 6px;gap:4px;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start}.pz-color{width:22px;height:22px;flex:none}.pz-colores{gap:3px}
+  .pz-grosor{width:26px;flex:none}.pz-txt{display:none}.pz-intel{padding:0 7px;flex:none}.pz-sep{flex:none}
+}

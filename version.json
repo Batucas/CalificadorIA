@@ -1,10 +1,11 @@
 {
-  "version": "2.12.0",
+  "version": "2.13.0",
   "descarga": "https://github.com/Batucas/CalificadorIA/releases/latest/download/Instalar_Calificador_IA.exe",
   "portal": "https://batucas.github.io/CalificadorIA/",
   "novedades": [
-    "Micrositios de la materia: enseña sin Moodle, con enlace o QR, y notas en Excel",
-    "Casos con decisiones: historias ramificadas con IA, vista de flujo y modo en vivo",
-    "Juegos nuevos: Ahorcado (con globos) y Rosco del abecedario"
+    "Pizarra compartida: tus estudiantes escriben desde el celular, hojas por equipo y formas que se enderezan solas",
+    "Presentaciones en vivo: votación, nube de palabras, escala, preguntas con ranking y nota en Excel o Moodle",
+    "Presentaciones como libro o historia, con fotos reales gratuitas",
+    "Arreglo: el código de los juegos en vivo se puede escribir con espacio"
   ]
 }
