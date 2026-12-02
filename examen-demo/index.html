@@ -70,6 +70,8 @@
 <div id="app"></div>
 <div class="velo aviso-salida" id="vSalida" hidden><div class="caja"><div class="ic">⚠️</div><h1>Saliste del examen</h1><p id="vSalidaTxt"></p>
   <button class="btn" id="vSalidaOk">Volver al examen</button></div></div>
+<div class="velo" id="vPantalla" hidden><div class="caja"><div class="ic">⛶</div><h1>Vuelve a la pantalla completa</h1>
+  <p>El examen se da en pantalla completa. Toca el botón para seguir.</p><button class="btn" id="vPantallaOk">Seguir en pantalla completa</button></div></div>
 <div class="velo bloqueo" id="vBloqueo" hidden><div class="caja"><div class="ic">🔒</div><h1>Tu examen está bloqueado</h1>
   <p>Saliste del examen más veces de las permitidas. Tu docente ya fue avisado y es quien puede habilitarte para seguir.</p>
   <p style="font-size:13px">En el ejemplo puedes simular que el docente te habilita:</p>
@@ -124,8 +126,7 @@ function empezar() {
   S.inicio = ahora();
   evento("inicio", "Empezó el examen");
   // pantalla completa (en Android): si sale de ella, se registra
-  const el = document.documentElement;
-  if (el.requestFullscreen) el.requestFullscreen({ navigationUI: "hide" }).then(() => evento("pantalla", "Entró en pantalla completa")).catch(() => {});
+  pantallaCompleta();
   pregunta();
 }
 function pregunta(continuar) {
@@ -204,8 +205,17 @@ function bloquear() {
   evento("bloqueo", "Examen bloqueado por exceso de salidas");
   $("#vSalida").hidden = true; $("#vBloqueo").hidden = false;
 }
-$("#vSalidaOk").onclick = () => { $("#vSalida").hidden = true; };
+/* pantalla completa: el navegador solo la permite al tocar un botón, por eso se recupera con «Volver al examen»,
+   con «Seguir» al habilitarlo o con el aviso que aparece si el estudiante la quita (por ejemplo, con el gesto de atrás) */
+function pantallaCompleta() {
+  const el = document.documentElement;
+  if (!el.requestFullscreen || document.fullscreenElement) return;
+  el.requestFullscreen({ navigationUI: "hide" }).then(() => { $("#vPantalla").hidden = true; }).catch(() => {});
+}
+$("#vSalidaOk").onclick = () => { $("#vSalida").hidden = true; pantallaCompleta(); };
+$("#vPantallaOk").onclick = () => pantallaCompleta();
 $("#vDesbloquear").onclick = () => {
+  pantallaCompleta();
   S.bloqueado = false; $("#vBloqueo").hidden = true;
   evento("habilitado", "El docente lo habilitó para seguir");
   S.inicioPregunta = ahora() - (S.pausa || 0);   // sigue con el tiempo que le quedaba
@@ -217,7 +227,12 @@ document.addEventListener("visibilitychange", () => { if (document.hidden) salio
 window.addEventListener("blur", () => setTimeout(() => { if (!document.hidden && !document.hasFocus()) salio("foco"); }, 300));
 window.addEventListener("focus", () => { if (!document.hidden) volvio(); });
 // salió de la pantalla completa
-document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && S.inicio && !S.terminado) evento("pantalla", "Salió de la pantalla completa"); });
+document.addEventListener("fullscreenchange", () => {
+  if (document.fullscreenElement || !S.inicio || S.terminado) return;
+  evento("pantalla", "Salió de la pantalla completa");
+  // si sigue en el examen (no fue a otra app), se le pide volver a la pantalla completa
+  setTimeout(() => { if (!document.hidden && !document.fullscreenElement && !S.terminado && $("#vSalida").hidden && $("#vBloqueo").hidden) $("#vPantalla").hidden = false; }, 400);
+});
 // intentos de copiar o de abrir el menú para copiar
 ["copy", "cut", "contextmenu", "selectstart"].forEach((t) => document.addEventListener(t, (e) => {
   if (!S.inicio || S.terminado || (e.target.closest && e.target.closest("textarea, input"))) return;
