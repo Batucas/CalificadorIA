@@ -1,10 +1,10 @@
 {
-  "version": "2.13.1",
+  "version": "2.14.0",
   "descarga": "https://github.com/Batucas/CalificadorIA/releases/latest/download/Instalar_Calificador_IA.exe",
   "portal": "https://batucas.github.io/CalificadorIA/",
   "novedades": [
-    "Pizarra: elige el tamaño de la letra al escribir",
-    "Pizarra: fondo de color (verde pizarra, negro, azul…) con tiza blanca automática",
-    "Pizarra: botón para agrandar el QR y proyectarlo, también en pantalla completa"
+    "Examen en línea vigilado: en el celular, todos a la vez, con aviso y bloqueo si el estudiante sale del examen",
+    "Preguntas con números distintos para cada estudiante y aviso contra las IA",
+    "Menú por grupos con botón ☰ para plegarlo, «Calificar tareas» y un Inicio con todas las herramientas"
   ]
 }
