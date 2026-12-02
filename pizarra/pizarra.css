@@ -39,3 +39,8 @@
   .pz-estilo{top:8px;padding:4px 6px;gap:4px;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start}.pz-color{width:22px;height:22px;flex:none}.pz-colores{gap:3px}
   .pz-grosor{width:26px;flex:none}.pz-txt{display:none}.pz-intel{padding:0 7px;flex:none}.pz-sep{flex:none}
 }
+
+/* tamaño de letra */
+.pz-tam{display:flex;align-items:center;gap:4px;border:1px solid #e2e8f0;border-radius:8px;height:30px;padding:0 4px 0 8px;font-size:13px;color:#475569;background:#fff}
+.pz-tam span{font-weight:700;font-family:Georgia,serif}
+.pz-tamano{border:0;background:transparent;font:inherit;font-size:13px;height:28px;cursor:pointer;outline:none}

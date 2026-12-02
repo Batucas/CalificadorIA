@@ -1,11 +1,10 @@
 {
-  "version": "2.13.0",
+  "version": "2.13.1",
   "descarga": "https://github.com/Batucas/CalificadorIA/releases/latest/download/Instalar_Calificador_IA.exe",
   "portal": "https://batucas.github.io/CalificadorIA/",
   "novedades": [
-    "Pizarra compartida: tus estudiantes escriben desde el celular, hojas por equipo y formas que se enderezan solas",
-    "Presentaciones en vivo: votación, nube de palabras, escala, preguntas con ranking y nota en Excel o Moodle",
-    "Presentaciones como libro o historia, con fotos reales gratuitas",
-    "Arreglo: el código de los juegos en vivo se puede escribir con espacio"
+    "Pizarra: elige el tamaño de la letra al escribir",
+    "Pizarra: fondo de color (verde pizarra, negro, azul…) con tiza blanca automática",
+    "Pizarra: botón para agrandar el QR y proyectarlo, también en pantalla completa"
   ]
 }

@@ -16,6 +16,13 @@
   const RELLENOS = { "": "Sin relleno", "#fef3c7": "Amarillo", "#dbeafe": "Celeste", "#dcfce7": "Verde", "#fee2e2": "Rosado", "#ede9fe": "Lila", "#f3f4f6": "Gris" };
   const NOTAS = ["#fef08a", "#bbf7d0", "#bfdbfe", "#fbcfe8", "#fed7aa"];
   const GROSORES = [2, 4, 8];
+  const TAMANOS = [14, 18, 24, 32, 40, 56, 72, 96];   // tamaños de letra (texto, notas y texto dentro de figuras)
+  /* colores de fondo de la hoja: en los oscuros (como una pizarra verde o negra) se escribe con tiza blanca */
+  const FONDOS_COLOR = { "#ffffff": "Blanco", "#fdf8ec": "Crema", "#eef1f5": "Gris claro", "#1e3b2f": "Verde pizarra", "#1b1e24": "Negro", "#13233f": "Azul noche" };
+  const esOscuro = (c) => { const m = /^#([0-9a-f]{6})$/i.exec(c || ""); if (!m) return false;
+    const n = parseInt(m[1], 16); return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) < 128; };
+  const lineaFondo = (c) => (esOscuro(c) ? "rgba(255,255,255,.16)" : "#e5e7eb");
+  const puntoFondo = (c) => (esOscuro(c) ? "rgba(255,255,255,.28)" : "#cbd5e1");
   const FORMAS = ["rect", "elipse", "rombo", "triangulo"];
   const LINEAS = ["linea", "flecha"];
   const r1 = (n) => Math.round(n * 10) / 10;
@@ -198,12 +205,12 @@
     else forma = `<polygon points="${b.x + b.w / 2},${b.y} ${b.x + b.w},${b.y + b.h} ${b.x},${b.y + b.h}"`;
     const tb = e.t === "triangulo" ? { x: b.x + b.w * 0.2, y: b.y + b.h * 0.35, w: b.w * 0.6, h: b.h * 0.6 }
       : e.t === "rombo" ? { x: b.x + b.w * 0.18, y: b.y, w: b.w * 0.64, h: b.h } : b;
-    return `${forma} fill="${rel}" stroke="${col}" stroke-width="${g}" stroke-linejoin="round"/>${textoCentrado(e.texto, tb, e.tam || 18, col === "#ffffff" ? "#1f2937" : col)}`;
+    return `${forma} fill="${rel}" stroke="${col}" stroke-width="${g}" stroke-linejoin="round"/>${textoCentrado(e.texto, tb, e.tam || 18, col === "#ffffff" && e.relleno ? "#1f2937" : col)}`;
   }
-  function fondoSVG(fondo, id) {
-    if (fondo === "cuadros") return `<pattern id="${id}" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#e5e7eb" stroke-width="1"/></pattern>`;
-    if (fondo === "puntos") return `<pattern id="${id}" width="30" height="30" patternUnits="userSpaceOnUse"><circle cx="15" cy="15" r="1.6" fill="#cbd5e1"/></pattern>`;
-    if (fondo === "lineas") return `<pattern id="${id}" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M0 39.5H40" stroke="#dbeafe" stroke-width="1.2"/></pattern>`;
+  function fondoSVG(fondo, id, color) {
+    if (fondo === "cuadros") return `<pattern id="${id}" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="${lineaFondo(color)}" stroke-width="1"/></pattern>`;
+    if (fondo === "puntos") return `<pattern id="${id}" width="30" height="30" patternUnits="userSpaceOnUse"><circle cx="15" cy="15" r="1.6" fill="${puntoFondo(color)}"/></pattern>`;
+    if (fondo === "lineas") return `<pattern id="${id}" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M0 39.5H40" stroke="${esOscuro(color) ? "rgba(255,255,255,.18)" : "#dbeafe"}" stroke-width="1.2"/></pattern>`;
     return "";
   }
 
@@ -216,11 +223,11 @@
     if (!els.length) { x1 = 0; y1 = 0; x2 = 800; y2 = 500; }
     x1 -= margen; y1 -= margen; x2 += margen; y2 += margen;
     const w = Math.max(200, x2 - x1), h = Math.max(120, y2 - y1), esc = anchoMax ? Math.min(1, anchoMax / w) : 1;
-    const pat = fondo ? fondoSVG(hoja.fondo, "f") : "";
+    const pat = fondo ? fondoSVG(hoja.fondo, "f", hoja.color) : "", base = fondo ? hoja.color || "#ffffff" : "#ffffff";
     return {
       ancho: Math.round(w * esc), alto: Math.round(h * esc),
       svg: `<svg xmlns="${NS}" width="${Math.round(w * esc)}" height="${Math.round(h * esc)}" viewBox="${r1(x1)} ${r1(y1)} ${r1(w)} ${r1(h)}">
-        ${pat ? `<defs>${pat}</defs>` : ""}<rect x="${r1(x1)}" y="${r1(y1)}" width="${r1(w)}" height="${r1(h)}" fill="#fff"/>${pat ? `<rect x="${r1(x1)}" y="${r1(y1)}" width="${r1(w)}" height="${r1(h)}" fill="url(#f)"/>` : ""}
+        ${pat ? `<defs>${pat}</defs>` : ""}<rect x="${r1(x1)}" y="${r1(y1)}" width="${r1(w)}" height="${r1(h)}" fill="${base}"/>${pat ? `<rect x="${r1(x1)}" y="${r1(y1)}" width="${r1(w)}" height="${r1(h)}" fill="url(#f)"/>` : ""}
         ${els.map((e) => svgElemento(e, porId)).join("")}</svg>`,
     };
   }
@@ -371,7 +378,7 @@
     const S = {
       hojas: [], hoja: null, vista: { x: -60, y: -60, z: 1 }, editable: op.editable !== false, herr: op.herramienta || "lapiz",
       color: COLORES[0], grosor: GROSORES[0], relleno: "", inteligente: op.inteligente !== false, sel: new Set(), deshacer: [], rehacer: [],
-      temporales: {}, forma: "rect", ultimaLinea: null,
+      temporales: {}, forma: "rect", ultimaLinea: null, tamTexto: 28, tamNota: 18, tamFigura: 18,
     };
     const porHoja = () => S.hojas.find((h) => h.id === S.hoja) || S.hojas[0];
     const els = () => (porHoja() || { elementos: [] }).elementos;
@@ -381,16 +388,16 @@
     const puede = (e) => S.editable && (!op.puedeTocar || op.puedeTocar(e, S.hoja));
 
     raiz.classList.add("pz");
-    raiz.innerHTML = `<svg class="pz-svg"><defs><pattern id="pzf-cuadros" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" stroke="#e5e7eb" stroke-width="1" vector-effect="non-scaling-stroke"/></pattern>
-        <pattern id="pzf-puntos" width="30" height="30" patternUnits="userSpaceOnUse"><circle cx="15" cy="15" r="1.6" fill="#cbd5e1"/></pattern>
-        <pattern id="pzf-lineas" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M0 39.5H40" stroke="#dbeafe" stroke-width="1.2" vector-effect="non-scaling-stroke"/></pattern></defs>
-      <g class="pz-mundo"><rect class="pz-fondo" x="-100000" y="-100000" width="200000" height="200000"/><g class="pz-capa"></g><g class="pz-temp"></g><g class="pz-vivo"></g><g class="pz-selec"></g></g></svg>
+    raiz.innerHTML = `<svg class="pz-svg"><defs><pattern id="pzf-cuadros" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" style="stroke:var(--pz-linea,#e5e7eb)" stroke-width="1" vector-effect="non-scaling-stroke"/></pattern>
+        <pattern id="pzf-puntos" width="30" height="30" patternUnits="userSpaceOnUse"><circle cx="15" cy="15" r="1.6" style="fill:var(--pz-punto,#cbd5e1)"/></pattern>
+        <pattern id="pzf-lineas" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M0 39.5H40" style="stroke:var(--pz-raya,#dbeafe)" stroke-width="1.2" vector-effect="non-scaling-stroke"/></pattern></defs>
+      <g class="pz-mundo"><rect class="pz-base" x="-100000" y="-100000" width="200000" height="200000" fill="#fff"/><rect class="pz-fondo" x="-100000" y="-100000" width="200000" height="200000"/><g class="pz-capa"></g><g class="pz-temp"></g><g class="pz-vivo"></g><g class="pz-selec"></g></g></svg>
       <div class="pz-barra"></div><div class="pz-estilo"></div>
       <div class="pz-abajo pz-izq"><button data-acc="deshacer" title="Deshacer (Ctrl+Z)">${ico("deshacer")}</button><button data-acc="rehacer" title="Rehacer (Ctrl+Y)">${ico("rehacer")}</button></div>
       <div class="pz-abajo pz-der"><button data-acc="menos" title="Alejar">${ico("menos")}</button><span class="pz-zoom">100%</span><button data-acc="mas" title="Acercar">${ico("mas")}</button><button data-acc="ajustar" title="Ver todo">${ico("ajustar")}</button></div>
       <div class="pz-aviso" hidden></div>`;
     const svg = raiz.querySelector(".pz-svg"), mundo = raiz.querySelector(".pz-mundo"), capa = raiz.querySelector(".pz-capa");
-    const temp = raiz.querySelector(".pz-temp"), vivo = raiz.querySelector(".pz-vivo"), selec = raiz.querySelector(".pz-selec"), fondo = raiz.querySelector(".pz-fondo");
+    const temp = raiz.querySelector(".pz-temp"), vivo = raiz.querySelector(".pz-vivo"), selec = raiz.querySelector(".pz-selec"), fondo = raiz.querySelector(".pz-fondo"), base = raiz.querySelector(".pz-base");
 
     /* ---------------------------------------------- vista */
     function aplicarVista() {
@@ -441,7 +448,13 @@
         pendiente = false;
         reindexar();
         const h = porHoja();
-        fondo.setAttribute("fill", h && h.fondo && h.fondo !== "blanco" ? `url(#pzf-${h.fondo})` : "#fff");
+        const color = (h && h.color) || "#ffffff", oscuro = esOscuro(color);
+        base.setAttribute("fill", color);
+        fondo.setAttribute("fill", h && h.fondo && h.fondo !== "blanco" ? `url(#pzf-${h.fondo})` : "transparent");
+        raiz.style.setProperty("--pz-linea", lineaFondo(color)); raiz.style.setProperty("--pz-punto", puntoFondo(color));
+        raiz.style.setProperty("--pz-raya", oscuro ? "rgba(255,255,255,.18)" : "#dbeafe");
+        raiz.style.background = color;
+        raiz.classList.toggle("pz-oscuro", oscuro);
         capa.innerHTML = els().map((e) => `<g data-id="${escX(e.id)}">${svgElemento(e, porId)}</g>`).join("");
         pintarVivos();
         pintarSeleccion();
@@ -589,21 +602,32 @@
       Object.assign(ta.style, { left: `${x}px`, top: `${y}px`, width: `${Math.max(140, b.w * z + 20)}px`, height: `${Math.max(tam * 1.6, b.h * z)}px`,
         fontSize: `${tam}px`, color: e.color === "#ffffff" ? "#1f2937" : e.color || "#1f2937",
         textAlign: FORMAS.includes(e.t) || LINEAS.includes(e.t) ? "center" : "left", background: e.t === "nota" ? (e.relleno || NOTAS[0]) : "rgba(255,255,255,.92)" });
+      if (e.t !== "nota" && esOscuro((porHoja() || {}).color)) {   // en una hoja oscura: cuadro oscuro y letra clara
+        ta.style.background = "rgba(15,23,42,.88)";
+        ta.style.color = e.color && !esOscuro(e.color) ? e.color : "#ffffff";
+      }
       raiz.appendChild(ta);
       const antes = copia(e);
-      editor = { ta, fin() {
-        const txt = ta.value.replace(/\s+$/, "");
+      editor = { ta, e, tam: e.tam, fin() {
+        const txt = ta.value.replace(/\s+$/, ""), tamNuevo = editor && editor.tam;
         ta.remove(); editor = null;
-        if (nuevo) { if (txt.trim()) agregar({ ...e, texto: txt }); pintar(); return; }
-        if (txt === (antes.texto || "")) return;
+        const conTam = (x) => (tamNuevo && tamNuevo !== x.tam ? { ...x, tam: tamNuevo } : x);
+        if (nuevo) {
+          if (txt.trim()) { agregar(conTam({ ...e, texto: txt })); S.sel = new Set([e.id]); }
+          pintar(); pintarEstilo(); return;
+        }
+        if (txt === (antes.texto || "") && !(tamNuevo && tamNuevo !== antes.tam)) { pintarEstilo(); return; }
         if (e.t === "texto" && !txt.trim()) return borrar([e.id]);
-        cambiar([antes], [{ ...copia(e), texto: txt }]);
+        cambiar([antes], [conTam({ ...copia(e), texto: txt })]);
+        pintarEstilo();
       } };
+      pintarEstilo();
       ta.addEventListener("keydown", (ev) => {
         ev.stopPropagation();
         if (ev.key === "Escape" || (ev.key === "Enter" && (ev.ctrlKey || ev.metaKey))) { ev.preventDefault(); cerrarEditor(); }
       });
-      ta.addEventListener("blur", () => setTimeout(cerrarEditor, 0));
+      // al tocar la barra de estilo (por ejemplo, el tamaño de letra) el cuadro de texto sigue abierto
+      ta.addEventListener("blur", () => setTimeout(() => { if (document.activeElement && estilo.contains(document.activeElement)) return; cerrarEditor(); }, 0));
       if (nuevo && e.t === "texto") ta.style.width = "260px";
       setTimeout(() => { ta.focus(); ta.select(); }, 0);
     }
@@ -646,8 +670,8 @@
       if (h === "texto" || h === "nota") {
         const hit = tocar(p, tol());
         if (hit && (hit.t === h || (h === "texto" && FORMAS.includes(hit.t))) && puede(hit)) { editarTexto(hit); return; }
-        const e = h === "texto" ? { id: nuevoId(autor === "docente" ? "d" : "s"), t: "texto", x: r1(p.x), y: r1(p.y - 14), texto: "", tam: S.grosor >= 8 ? 40 : S.grosor >= 4 ? 30 : 24, color: S.color, autor }
-          : { id: nuevoId(autor === "docente" ? "d" : "s"), t: "nota", x: r1(p.x - 90), y: r1(p.y - 60), w: 180, h: 140, texto: "", relleno: NOTAS[Math.max(0, NOTAS.indexOf(S.notaColor || NOTAS[0]))], tam: 18, autor };
+        const e = h === "texto" ? { id: nuevoId(autor === "docente" ? "d" : "s"), t: "texto", x: r1(p.x), y: r1(p.y - 14), texto: "", tam: S.tamTexto, color: S.color, autor }
+          : { id: nuevoId(autor === "docente" ? "d" : "s"), t: "nota", x: r1(p.x - 90), y: r1(p.y - 60), w: 180, h: 140, texto: "", relleno: NOTAS[Math.max(0, NOTAS.indexOf(S.notaColor || NOTAS[0]))], tam: S.tamNota, autor };
         if (h === "nota") { agregar(e); S.sel = new Set([e.id]); pintar(); setTimeout(() => editarTexto(e), 30); }
         else editarTexto(e, true);
         return;
@@ -928,17 +952,24 @@
     function pintarEstilo() {
       if (!S.editable) { estilo.innerHTML = ""; estilo.hidden = true; return; }
       const selList = [...S.sel].map(porId).filter((e) => e && puede(e));
-      const conSel = selList.length && S.herr === "sel";
+      const conSel = selList.length && ["sel", "texto", "nota"].includes(S.herr);
       const dibujo = ["lapiz", "resaltador", "linea", "flecha", "texto", ...FORMAS].includes(S.herr);
-      if (!conSel && !dibujo && S.herr !== "nota") { estilo.innerHTML = ""; estilo.hidden = true; return; }
+      if (!conSel && !dibujo && S.herr !== "nota" && !editor) { estilo.innerHTML = ""; estilo.hidden = true; return; }
       estilo.hidden = false;
-      const ref = conSel ? selList[0] : null;
+      const ref = editor ? editor.e : conSel ? selList[0] : null;
       const colorAct = ref ? (ref.t === "nota" ? ref.relleno : ref.color) : S.herr === "nota" ? S.notaColor || NOTAS[0] : S.color;
       const notas = (ref && ref.t === "nota") || (!ref && S.herr === "nota");
       let s = `<div class="pz-colores">${(notas ? NOTAS : COLORES).map((c) => `<button class="pz-color ${c === colorAct ? "activo" : ""}" data-color="${c}" style="background:${c}" title="Color"></button>`).join("")}</div>`;
       if (!notas) s += `<span class="pz-sep"></span>${GROSORES.map((g, i) => `<button class="pz-grosor ${(ref ? ref.grosor : S.grosor) === g ? "activo" : ""}" data-grosor="${g}" title="${["Fino", "Medio", "Grueso"][i]}"><i style="height:${g}px"></i></button>`).join("")}`;
       const conRelleno = ref ? FORMAS.includes(ref.t) : FORMAS.includes(S.herr);
       if (conRelleno) s += `<span class="pz-sep"></span><select class="pz-relleno" title="Relleno">${Object.entries(RELLENOS).map(([v, n]) => `<option value="${v}" ${(ref ? ref.relleno || "" : S.relleno) === v ? "selected" : ""}>${n}</option>`).join("")}</select>`;
+      // tamaño de letra: texto, notas y figuras (su texto de adentro)
+      const conLetra = ref ? ["texto", "nota", ...FORMAS].includes(ref.t) : ["texto", "nota", ...FORMAS].includes(S.herr);
+      if (conLetra) {
+        const tAct = editor && editor.tam ? editor.tam : ref ? ref.tam || (ref.t === "texto" ? 24 : 18) : S.herr === "texto" ? S.tamTexto : S.herr === "nota" ? S.tamNota : S.tamFigura;
+        const lista = TAMANOS.includes(tAct) ? TAMANOS : [...TAMANOS, tAct].sort((a, b) => a - b);
+        s += `<span class="pz-sep"></span><label class="pz-tam" title="Tamaño de la letra"><span>Aa</span><select class="pz-tamano">${lista.map((v) => `<option value="${v}" ${v === tAct ? "selected" : ""}>${v}</option>`).join("")}</select></label>`;
+      }
       if (S.herr === "lapiz") s += `<span class="pz-sep"></span><button class="pz-intel ${S.inteligente ? "activo" : ""}" data-intel title="Convierte tus círculos, cuadrados, líneas y flechas dibujados a mano en figuras perfectas">${ico("chispa")} <span class="pz-txt">Formas inteligentes</span></button>`;
       if (conSel) {
         s += `<span class="pz-sep"></span><button data-acc="arriba" title="Traer al frente">⬆</button><button data-acc="abajo" title="Enviar atrás">⬇</button><button data-acc="duplicar" title="Duplicar (Ctrl+D)">⧉</button><button data-acc="borrar" title="Borrar (Supr)">${ico("basura")}</button>`;
@@ -968,10 +999,12 @@
       if (b.dataset.color) {
         const c = b.dataset.color;
         const esNota = NOTAS.includes(c) && !COLORES.includes(c);
-        if (!(S.herr === "sel" && cambiarSeleccion((e) => { if (e.t === "nota") { if (esNota) e.relleno = c; } else if (!esNota) e.color = c; }))) { if (esNota) S.notaColor = c; else S.color = c; }
+        if (esNota) S.notaColor = c; else S.color = c;
+        cambiarSeleccion((e) => { if (e.t === "nota") { if (esNota) e.relleno = c; } else if (!esNota) e.color = c; });
       } else if (b.dataset.grosor) {
         const g = +b.dataset.grosor;
-        if (!(S.herr === "sel" && cambiarSeleccion((e) => { if (e.t === "texto") e.tam = g >= 8 ? 40 : g >= 4 ? 30 : 24; else e.grosor = g; }))) S.grosor = g;
+        S.grosor = g;
+        cambiarSeleccion((e) => { if (e.t !== "texto" && e.t !== "nota") e.grosor = g; });
       } else if (b.hasAttribute("data-intel")) S.inteligente = !S.inteligente;
       else if (b.dataset.acc === "borrar") { borrar([...S.sel]); S.sel.clear(); }
       else if (b.dataset.acc === "duplicar") duplicar();
@@ -983,9 +1016,21 @@
       pintarEstilo(); pintarSeleccion();
     });
     estilo.addEventListener("change", (ev) => {
+      if (ev.target.classList.contains("pz-tamano")) {
+        const v = +ev.target.value;
+        if (editor) {   // escribiendo: cambia el cuadro y se guarda al terminar
+          editor.tam = v; editor.ta.style.fontSize = `${v * S.vista.z}px`;
+          setTimeout(() => editor && editor.ta.focus(), 0);
+          return;
+        }
+        if (S.herr === "texto") S.tamTexto = v; else if (S.herr === "nota") S.tamNota = v; else if (FORMAS.includes(S.herr)) S.tamFigura = v;
+        cambiarSeleccion((e) => { if (["texto", "nota", ...FORMAS].includes(e.t)) e.tam = v; });
+        return;
+      }
       if (!ev.target.classList.contains("pz-relleno")) return;
       const v = ev.target.value;
-      if (!(S.herr === "sel" && cambiarSeleccion((e) => { if (FORMAS.includes(e.t)) e.relleno = v; }))) S.relleno = v;
+      S.relleno = v;
+      cambiarSeleccion((e) => { if (FORMAS.includes(e.t)) e.relleno = v; });
     });
     raiz.querySelector(".pz-izq").addEventListener("click", (ev) => { const b = ev.target.closest("[data-acc]"); if (b) deshacer(b.dataset.acc === "rehacer"); });
     raiz.querySelector(".pz-der").addEventListener("click", (ev) => {
@@ -1002,28 +1047,35 @@
     const ro = new ResizeObserver(() => aplicarVista());
     ro.observe(svg);
 
+    /* en una hoja oscura el lápiz pasa a blanco (y en una clara, al negro), si estaba en el color de siempre */
+    function tizaSegunFondo() {
+      const h = porHoja(), oscuro = esOscuro(h && h.color);
+      if (oscuro && S.color === COLORES[0]) S.color = "#ffffff";
+      else if (!oscuro && S.color === "#ffffff") S.color = COLORES[0];
+      pintarEstilo();
+    }
     function irHoja(id) {
       cerrarEditor();
       S.hoja = id; S.sel.clear(); S.ultimaLinea = null;
-      reindexar(); pintar();
+      reindexar(); pintar(); tizaSegunFondo();
       if (op.alCambiarHoja) op.alCambiarHoja(id);
     }
 
     pintarBarra(); pintarEstilo(); svg.dataset.herr = S.herr; aplicarVista();
     return {
-      cargar(hojas, hojaId) { S.hojas = hojas; S.hoja = hojaId || (hojas[0] && hojas[0].id); S.deshacer = []; S.rehacer = []; S.sel.clear(); reindexar(); pintar(); },
+      cargar(hojas, hojaId) { S.hojas = hojas; S.hoja = hojaId || (hojas[0] && hojas[0].id); S.deshacer = []; S.rehacer = []; S.sel.clear(); reindexar(); pintar(); tizaSegunFondo(); },
       hojas: () => S.hojas,
       hojaActual: () => S.hoja,
       irHoja,
       asegurarHoja(meta) {
         let h = S.hojas.find((x) => x.id === meta.id);
         if (!h) { h = { ...meta, elementos: meta.elementos || [] }; S.hojas.push(h); }
-        else Object.assign(h, { nombre: meta.nombre, tipo: meta.tipo, fondo: meta.fondo });
+        else { const antes = h.color; Object.assign(h, { nombre: meta.nombre, tipo: meta.tipo, fondo: meta.fondo, color: meta.color }); if (antes !== h.color && h.id === S.hoja) tizaSegunFondo(); }
         if (h.id === S.hoja) pintar();
         return h;
       },
       quitarHoja(id) { S.hojas = S.hojas.filter((h) => h.id !== id); if (S.hoja === id) irHoja(S.hojas[0] && S.hojas[0].id); },
-      ponerFondo(id, f) { const h = S.hojas.find((x) => x.id === id); if (h) { h.fondo = f; if (id === S.hoja) pintar(); } },
+      ponerFondo(id, f, color) { const h = S.hojas.find((x) => x.id === id); if (h) { h.fondo = f; if (color !== undefined) h.color = color; if (id === S.hoja) { pintar(); tizaSegunFondo(); } } },
       aplicarRemotos,
       hacer,
       ajustar, verZona, vistaActual, zoomEn,
@@ -1120,5 +1172,5 @@
     return out.length ? out : [""];
   }
 
-  window.Pizarra = { crear, Canal, enviarA, trozos, svgHoja, pngHoja, caja, reconocer, armarDiagrama, nuevoId, COLORES };
+  window.Pizarra = { crear, Canal, enviarA, trozos, svgHoja, pngHoja, caja, reconocer, armarDiagrama, nuevoId, COLORES, FONDOS_COLOR, esOscuro };
 })();
