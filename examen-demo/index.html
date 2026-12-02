@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Examen en línea vigilado (ejemplo) · Calificador IA</title>
+<meta name="robots" content="noindex">
+<style>
+  /* Ejemplo del «Examen en línea vigilado» del Calificador IA: lo que vive el estudiante en su celular.
+     Diseñado por Lic. Salvador Ortega Pardo. */
+  :root { --fondo: #0f1a2e; --caja: #ffffff; --tinta: #1b2440; --suave: #5b6475; --linea: #e3e7ef; --azul: #2f54eb; --verde: #16a34a; --rojo: #dc2626; --ambar: #d97706; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; background: var(--fondo); color: var(--tinta); font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; }
+  body.examen { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  .centro { min-height: 100vh; display: grid; place-items: center; padding: 16px; }
+  .caja { background: var(--caja); border-radius: 18px; padding: 22px 20px; width: 100%; max-width: 560px; box-shadow: 0 20px 60px rgba(0,0,0,.35); }
+  .marca { color: var(--azul); font-weight: 800; font-size: 13px; letter-spacing: .05em; text-transform: uppercase; }
+  h1 { font-size: 23px; margin: 6px 0 10px; line-height: 1.25; }
+  p { color: var(--suave); line-height: 1.5; margin: 8px 0; }
+  label { display: block; font-weight: 700; margin: 14px 0 6px; }
+  input.texto, textarea { width: 100%; font: inherit; font-size: 17px; padding: 12px 14px; border-radius: 12px; border: 2px solid var(--linea); color: var(--tinta); -webkit-user-select: text; user-select: text; }
+  textarea { min-height: 120px; resize: vertical; }
+  .btn { display: block; width: 100%; margin-top: 16px; border: 0; border-radius: 12px; padding: 14px; font: inherit; font-size: 18px; font-weight: 800; color: #fff; background: var(--azul); cursor: pointer; }
+  .btn:disabled { opacity: .45; }
+  .btn.sec { background: #eef1f7; color: var(--tinta); font-size: 15px; font-weight: 700; }
+  .reglas { background: #f5f7fc; border-radius: 12px; padding: 12px 14px; margin-top: 14px; font-size: 14.5px; color: var(--tinta); }
+  .reglas li { margin: 5px 0; }
+  /* pantalla de pregunta */
+  .examen-cab { position: sticky; top: 0; z-index: 5; background: var(--fondo); color: #fff; padding: 10px 14px 8px; }
+  .examen-cab .fila { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 14px; }
+  .examen-cab .salidas { background: rgba(255,255,255,.12); border-radius: 99px; padding: 3px 10px; }
+  .examen-cab .salidas.alerta { background: var(--ambar); }
+  .reloj { height: 6px; background: rgba(255,255,255,.15); border-radius: 6px; overflow: hidden; margin-top: 8px; }
+  .reloj i { display: block; height: 100%; background: #60a5fa; transition: width 1s linear; }
+  .reloj i.poco { background: #f87171; }
+  .hoja { position: relative; background: var(--caja); min-height: calc(100vh - 66px); padding: 22px 18px 30px; overflow: hidden; }
+  .agua { position: absolute; inset: -40%; pointer-events: none; z-index: 0; display: flex; flex-wrap: wrap; gap: 50px 70px; align-content: flex-start;
+    transform: rotate(-28deg); color: rgba(27,36,64,.07); font-weight: 800; font-size: 20px; white-space: nowrap; }
+  .hoja > *:not(.agua) { position: relative; z-index: 1; }
+  .num { color: var(--azul); font-weight: 800; font-size: 14px; }
+  .enunciado { font-size: 19px; line-height: 1.5; margin: 8px 0 18px; font-weight: 600; }
+  .opciones { display: grid; gap: 10px; }
+  .op { text-align: left; border: 2px solid var(--linea); background: #fff; border-radius: 14px; padding: 14px 16px; font: inherit; font-size: 17px; color: var(--tinta); display: flex; gap: 12px; align-items: center; cursor: pointer; }
+  .op b { flex: none; width: 30px; height: 30px; border-radius: 50%; background: #f1f4fa; display: grid; place-items: center; }
+  .op.sel { border-color: var(--azul); background: #eef2ff; }
+  .ayuda { font-size: 13.5px; color: var(--suave); margin-top: 8px; }
+  /* avisos */
+  .velo { position: fixed; inset: 0; z-index: 50; background: rgba(15,26,46,.92); display: grid; place-items: center; padding: 16px; }
+  .velo[hidden] { display: none; }
+  .velo .caja { text-align: center; }
+  .velo .ic { font-size: 54px; }
+  .bloqueo .caja { border-top: 8px solid var(--rojo); }
+  .aviso-salida .caja { border-top: 8px solid var(--ambar); }
+  /* informe para el docente */
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 8px; }
+  td, th { padding: 7px 6px; border-bottom: 1px solid var(--linea); text-align: left; vertical-align: top; }
+  th { background: #f5f7fc; font-size: 12.5px; }
+  .etq { display: inline-block; border-radius: 99px; padding: 2px 9px; font-size: 12.5px; font-weight: 700; }
+  .etq.rojo { background: #fee2e2; color: var(--rojo); } .etq.ambar { background: #fef3c7; color: #92400e; } .etq.verde { background: #dcfce7; color: #166534; }
+  .nota { font-size: 12px; color: #8b93a7; text-align: center; margin-top: 14px; }
+  .resumen { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+  .resumen div { background: #f5f7fc; border-radius: 12px; padding: 10px; text-align: center; }
+  .resumen b { display: block; font-size: 22px; }
+  .resumen span { font-size: 12px; color: var(--suave); }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="velo aviso-salida" id="vSalida" hidden><div class="caja"><div class="ic">⚠️</div><h1>Saliste del examen</h1><p id="vSalidaTxt"></p>
+  <button class="btn" id="vSalidaOk">Volver al examen</button></div></div>
+<div class="velo bloqueo" id="vBloqueo" hidden><div class="caja"><div class="ic">🔒</div><h1>Tu examen está bloqueado</h1>
+  <p>Saliste del examen más veces de las permitidas. Tu docente ya fue avisado y es quien puede habilitarte para seguir.</p>
+  <p style="font-size:13px">En el ejemplo puedes simular que el docente te habilita:</p>
+  <button class="btn sec" id="vDesbloquear">Simular: el docente me habilita</button></div></div>
+
+<script>
+"use strict";
+/* ================= configuración del ejemplo (en la app la elige el docente) ================= */
+const EXAMEN = {
+  titulo: "Examen parcial de Microeconomía (ejemplo)",
+  salidasPermitidas: 2,      // a la tercera salida se bloquea
+  segundosPorPregunta: 75,
+  volverAtras: false,
+  preguntas: [
+    { tipo: "opcion", texto: "Si sube el precio de un bien normal, ¿qué pasa con la cantidad demandada?", opciones: ["Aumenta", "Disminuye", "No cambia", "Se duplica"], correcta: 1 },
+    { tipo: "vf", texto: "Un desplazamiento de la curva de demanda ocurre cuando cambia el precio del propio bien.", correcta: 1 },
+    { tipo: "numero", texto: "Una empresa tiene costos fijos de Bs 12.000, precio de Bs 50 y costo variable de Bs 30 por unidad. ¿Cuántas unidades necesita vender para llegar al punto de equilibrio?", correcta: 600, margen: 0 },
+    { tipo: "opcion", texto: "¿Cuál de estos es un bien sustituto del café?", opciones: ["El azúcar", "El té", "La taza", "La leche"], correcta: 1 },
+    { tipo: "abierta", texto: "Explica con un ejemplo de tu ciudad qué pasa con el precio de la quinua si hay una mala cosecha." },
+  ],
+};
+/* ================= estado ================= */
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const ahora = () => Date.now();
+const hora = (t) => new Date(t).toLocaleTimeString("es-BO", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+const S = { nombre: "", i: 0, resp: {}, tiempos: {}, inicioPregunta: 0, inicio: 0, fin: 0, salidas: [], fuera: null, bloqueado: false, eventos: [], intentosCopiar: 0, terminado: false, reloj: null };
+const evento = (tipo, detalle) => S.eventos.push({ t: ahora(), tipo, detalle });
+
+/* ================= pantallas ================= */
+function portada() {
+  $("#app").innerHTML = `<div class="centro"><div class="caja"><div class="marca">Calificador IA · Examen en línea vigilado</div>
+    <h1>${esc(EXAMEN.titulo)}</h1><p>Este es un <b>ejemplo para probar en el celular</b> cómo funciona la vigilancia.</p>
+    <label for="nom">Tu nombre</label><input class="texto" id="nom" maxlength="40" placeholder="Nombre y apellido" autocomplete="off">
+    <div class="reglas"><b>Reglas del examen</b><ul style="margin:6px 0 0;padding-left:20px">
+      <li>${EXAMEN.preguntas.length} preguntas, <b>${EXAMEN.segundosPorPregunta} segundos</b> para cada una.</li>
+      <li>Una pregunta a la vez y <b>sin volver atrás</b>.</li>
+      <li>Si sales del examen (otra app, otra pestaña, la cámara, las notificaciones…), queda registrado y tu docente es avisado.</li>
+      <li>Puedes salir <b>${EXAMEN.salidasPermitidas} veces</b>; a la ${EXAMEN.salidasPermitidas + 1}.ª tu examen se <b>bloquea</b> hasta que tu docente te habilite.</li>
+      <li>No se puede copiar el texto de las preguntas.</li></ul></div>
+    <button class="btn" id="empezar">Empezar el examen</button>
+    <p class="nota">En la app real, el examen empieza para todos cuando el docente lo indica.</p></div></div>`;
+  $("#empezar").onclick = () => {
+    S.nombre = $("#nom").value.trim() || "Estudiante de prueba";
+    empezar();
+  };
+}
+function empezar() {
+  document.body.classList.add("examen");
+  S.inicio = ahora();
+  evento("inicio", "Empezó el examen");
+  // pantalla completa (en Android): si sale de ella, se registra
+  const el = document.documentElement;
+  if (el.requestFullscreen) el.requestFullscreen({ navigationUI: "hide" }).then(() => evento("pantalla", "Entró en pantalla completa")).catch(() => {});
+  pregunta();
+}
+function pregunta(continuar) {
+  if (S.i >= EXAMEN.preguntas.length) return terminar();
+  const q = EXAMEN.preguntas[S.i], n = EXAMEN.preguntas.length;
+  if (!continuar) S.inicioPregunta = ahora();
+  const agua = Array.from({ length: 80 }, () => `<span>${esc(S.nombre)} · ${new Date().toLocaleDateString("es-BO")}</span>`).join("");
+  let cuerpo = "";
+  if (q.tipo === "opcion") cuerpo = `<div class="opciones">${q.opciones.map((o, k) => `<button class="op" data-v="${k}"><b>${"ABCD"[k]}</b>${esc(o)}</button>`).join("")}</div>`;
+  else if (q.tipo === "vf") cuerpo = `<div class="opciones"><button class="op" data-v="0"><b>V</b>Verdadero</button><button class="op" data-v="1"><b>F</b>Falso</button></div>`;
+  else if (q.tipo === "numero") cuerpo = `<input class="texto" id="resp" inputmode="decimal" autocomplete="off" placeholder="Escribe solo el número"><div class="ayuda">Usa coma o punto para los decimales.</div>`;
+  else cuerpo = `<textarea id="resp" placeholder="Escribe tu respuesta" maxlength="800"></textarea><div class="ayuda">La IA del Calificador la revisa después con la rúbrica del docente.</div>`;
+  $("#app").innerHTML = `<div class="examen-cab"><div class="fila"><span><b>Pregunta ${S.i + 1}</b> de ${n}</span>
+      <span class="salidas ${S.salidas.length ? "alerta" : ""}" id="cSal">Salidas: ${S.salidas.length} de ${EXAMEN.salidasPermitidas}</span><span id="cSeg"></span></div>
+      <div class="reloj"><i id="barra" style="width:100%"></i></div></div>
+    <div class="hoja"><div class="agua">${agua}</div><div class="num">${q.tipo === "numero" ? "Ejercicio numérico" : q.tipo === "abierta" ? "Respuesta escrita" : q.tipo === "vf" ? "Verdadero o falso" : "Opción múltiple"}</div>
+      <div class="enunciado">${esc(q.texto)}</div>${cuerpo}
+      <button class="btn" id="sig">${S.i + 1 === n ? "Enviar el examen" : "Siguiente →"}</button>
+      <p class="nota">${EXAMEN.volverAtras ? "" : "No podrás volver a esta pregunta."}</p></div>`;
+  document.querySelectorAll(".op").forEach((b) => (b.onclick = () => {
+    document.querySelectorAll(".op").forEach((x) => x.classList.toggle("sel", x === b)); S.resp[S.i] = +b.dataset.v; }));
+  const r = $("#resp"); if (r) { if (S.resp[S.i] != null) r.value = S.resp[S.i]; r.oninput = () => (S.resp[S.i] = r.value); r.focus(); }
+  if (S.resp[S.i] != null) document.querySelectorAll(".op").forEach((x) => x.classList.toggle("sel", +x.dataset.v === S.resp[S.i]));
+  $("#sig").onclick = () => siguiente(false);
+  clearInterval(S.reloj);
+  const tick = () => {
+    if (S.bloqueado) return;
+    const resta = EXAMEN.segundosPorPregunta - Math.floor((ahora() - S.inicioPregunta) / 1000);
+    $("#cSeg").textContent = `⏱ ${Math.max(0, resta)} s`;
+    const b = $("#barra"); b.style.width = `${Math.max(0, 100 * resta / EXAMEN.segundosPorPregunta)}%`; b.classList.toggle("poco", resta <= 10);
+    if (resta <= 0) siguiente(true);
+  };
+  tick(); S.reloj = setInterval(tick, 1000);
+}
+function siguiente(porTiempo) {
+  clearInterval(S.reloj);
+  S.tiempos[S.i] = Math.round((ahora() - S.inicioPregunta) / 1000);
+  if (porTiempo) evento("tiempo", `Se acabó el tiempo de la pregunta ${S.i + 1}`);
+  S.i++;
+  pregunta();
+}
+function terminar() {
+  S.terminado = true; S.fin = ahora(); clearInterval(S.reloj);
+  document.body.classList.remove("examen");
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  evento("fin", "Envió el examen");
+  informe();
+}
+
+/* ================= vigilancia ================= */
+function salio(como) {
+  if (S.terminado || !S.inicio || S.fuera) return;
+  S.fuera = { desde: ahora(), como };
+}
+function volvio() {
+  if (!S.fuera) return;
+  const seg = Math.round((ahora() - S.fuera.desde) / 1000);
+  const s = { desde: S.fuera.desde, seg, como: S.fuera.como, pregunta: S.i + 1 };
+  S.fuera = null;
+  if (seg < 1 && s.como === "foco") return;   // un parpadeo del sistema no cuenta
+  S.salidas.push(s);
+  evento("salida", `Salió del examen ${seg} s (${s.como === "oculta" ? "otra app o pantalla apagada" : "perdió el foco"}) en la pregunta ${s.pregunta}`);
+  const sal = $("#cSal"); if (sal) { sal.textContent = `Salidas: ${S.salidas.length} de ${EXAMEN.salidasPermitidas}`; sal.classList.add("alerta"); }
+  if (S.salidas.length > EXAMEN.salidasPermitidas) return bloquear();
+  $("#vSalidaTxt").innerHTML = `Estuviste fuera <b>${seg} segundos</b>. Salidas: <b>${S.salidas.length} de ${EXAMEN.salidasPermitidas}</b> permitidas.<br>Tu docente fue avisado.${
+    S.salidas.length === EXAMEN.salidasPermitidas ? "<br><b>Si vuelves a salir, tu examen se bloquea.</b>" : ""}`;
+  $("#vSalida").hidden = false;
+}
+function bloquear() {
+  S.bloqueado = true; clearInterval(S.reloj);
+  S.pausa = ahora() - S.inicioPregunta;   // el tiempo de la pregunta se detiene mientras está bloqueado
+  evento("bloqueo", "Examen bloqueado por exceso de salidas");
+  $("#vSalida").hidden = true; $("#vBloqueo").hidden = false;
+}
+$("#vSalidaOk").onclick = () => { $("#vSalida").hidden = true; };
+$("#vDesbloquear").onclick = () => {
+  S.bloqueado = false; $("#vBloqueo").hidden = true;
+  evento("habilitado", "El docente lo habilitó para seguir");
+  S.inicioPregunta = ahora() - (S.pausa || 0);   // sigue con el tiempo que le quedaba
+  pregunta(true);
+};
+// cambió de app, de pestaña, apagó la pantalla o bajó a la pantalla de inicio
+document.addEventListener("visibilitychange", () => { if (document.hidden) salio("oculta"); else volvio(); });
+// perdió el foco sin ocultarse (pantalla dividida, ventana flotante, otra ventana en la computadora)
+window.addEventListener("blur", () => setTimeout(() => { if (!document.hidden && !document.hasFocus()) salio("foco"); }, 300));
+window.addEventListener("focus", () => { if (!document.hidden) volvio(); });
+// salió de la pantalla completa
+document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement && S.inicio && !S.terminado) evento("pantalla", "Salió de la pantalla completa"); });
+// intentos de copiar o de abrir el menú para copiar
+["copy", "cut", "contextmenu", "selectstart"].forEach((t) => document.addEventListener(t, (e) => {
+  if (!S.inicio || S.terminado || (e.target.closest && e.target.closest("textarea, input"))) return;
+  e.preventDefault();
+  if (t !== "selectstart") { S.intentosCopiar++; evento("copiar", t === "contextmenu" ? "Intentó abrir el menú para copiar" : "Intentó copiar el texto"); }
+}));
+// recargar o cerrar la página también cuenta
+window.addEventListener("beforeunload", (e) => { if (S.inicio && !S.terminado) { e.preventDefault(); e.returnValue = ""; } });
+
+/* ================= informe: lo que ve el docente ================= */
+function nota() {
+  let bien = 0, auto = 0;
+  EXAMEN.preguntas.forEach((q, k) => {
+    if (q.tipo === "abierta") return;
+    auto++;
+    const r = S.resp[k];
+    if (q.tipo === "numero") { const v = parseFloat(String(r || "").replace(/\./g, "").replace(",", ".")); if (Math.abs(v - q.correcta) <= (q.margen || 0)) bien++; }
+    else if (r === q.correcta) bien++;
+  });
+  return { bien, auto };
+}
+function informe() {
+  const { bien, auto } = nota(), dur = Math.round((S.fin - S.inicio) / 1000), fuera = S.salidas.reduce((a, s) => a + s.seg, 0);
+  const rapidas = Object.entries(S.tiempos).filter(([, s]) => s <= 4).length;
+  const riesgo = S.salidas.length > EXAMEN.salidasPermitidas ? ["rojo", "Bloqueado por salidas"] : S.salidas.length || S.intentosCopiar || rapidas ? ["ambar", "Revisar"] : ["verde", "Sin alertas"];
+  $("#app").innerHTML = `<div class="centro"><div class="caja"><div class="marca">Calificador IA</div>
+    <h1>✅ Examen enviado</h1><p>Así lo ve el estudiante. En la app real, la nota la ve <b>cuando el docente la publica</b>.</p>
+    <hr style="border:0;border-top:1px solid var(--linea);margin:18px 0">
+    <div class="marca" style="color:var(--rojo)">Lo que ve tu docente (ejemplo)</div>
+    <h1 style="font-size:19px">${esc(S.nombre)} <span class="etq ${riesgo[0]}">${riesgo[1]}</span></h1>
+    <div class="resumen"><div><b>${bien}/${auto}</b><span>correctas automáticas</span></div><div><b>${S.salidas.length}</b><span>salidas (${fuera} s fuera)</span></div>
+      <div><b>${Math.floor(dur / 60)}:${String(dur % 60).padStart(2, "0")}</b><span>duración</span></div></div>
+    <table><tr><th>Pregunta</th><th>Tiempo</th><th></th></tr>
+      ${EXAMEN.preguntas.map((q, k) => `<tr><td>${k + 1}. ${esc(q.texto.slice(0, 50))}…</td><td>${S.tiempos[k] ?? "—"} s</td>
+        <td>${(S.tiempos[k] ?? 99) <= 4 ? `<span class="etq ambar">muy rápido</span>` : ""}</td></tr>`).join("")}</table>
+    <table><tr><th>Hora</th><th>Qué pasó</th></tr>${S.eventos.map((e) => `<tr><td>${hora(e.t)}</td><td>${
+      e.tipo === "salida" || e.tipo === "bloqueo" ? `<span class="etq ${e.tipo === "bloqueo" ? "rojo" : "ambar"}">${esc(e.detalle)}</span>` : esc(e.detalle)}</td></tr>`).join("")}</table>
+    <button class="btn sec" onclick="location.reload()">Probar otra vez</button>
+    <p class="nota">Ejemplo del Calificador IA · Diseñado por Lic. Salvador Ortega Pardo</p></div></div>`;
+}
+portada();
+</script>
+</body>
+</html>
