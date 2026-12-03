@@ -1,10 +1,10 @@
 {
-  "version": "2.14.0",
+  "version": "2.15.0",
   "descarga": "https://github.com/Batucas/CalificadorIA/releases/latest/download/Instalar_Calificador_IA.exe",
   "portal": "https://batucas.github.io/CalificadorIA/",
   "novedades": [
-    "Examen en línea vigilado: en el celular, todos a la vez, con aviso y bloqueo si el estudiante sale del examen",
-    "Preguntas con números distintos para cada estudiante y aviso contra las IA",
-    "Menú por grupos con botón ☰ para plegarlo, «Calificar tareas» y un Inicio con todas las herramientas"
+    "Armar materia: banner que se mueve en la portada del aula, con una foto del tema, los logos que elijas y el nombre de la materia",
+    "Cada bloque del aula tiene su portada con botones que llevan directo al libro, la lección, el foro y los demás recursos",
+    "Sirve para cualquier universidad: el logo es el de la institución elegida y se puede sumar el de la carrera"
   ]
 }
