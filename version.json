@@ -1,10 +1,10 @@
 {
-  "version": "2.15.0",
+  "version": "2.16.0",
   "descarga": "https://github.com/Batucas/CalificadorIA/releases/latest/download/Instalar_Calificador_IA.exe",
   "portal": "https://batucas.github.io/CalificadorIA/",
   "novedades": [
-    "Armar materia: banner que se mueve en la portada del aula, con una foto del tema, los logos que elijas y el nombre de la materia",
-    "Cada bloque del aula tiene su portada con botones que llevan directo al libro, la lección, el foro y los demás recursos",
-    "Sirve para cualquier universidad: el logo es el de la institución elegida y se puede sumar el de la carrera"
+    "Armar materia: pódcast de cada bloque con dos voces que conversan unos 5 minutos (30 voces para elegir) o tu propio audio",
+    "Infografía de cada bloque con lo esencial, tus colores y tu logo; se descarga y va al aula con su botón",
+    "Mapa del viaje en el aula: cada estudiante ve su avance, con el viajero que se mueve, botones a cada actividad y 5 temas"
   ]
 }
