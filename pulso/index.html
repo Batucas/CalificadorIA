@@ -67,6 +67,12 @@
   .estrellas { display: flex; gap: 6px; justify-content: space-between; }
   .estrellas button { flex: 1; border: 2px solid #26406b; background: #0f1a2e; color: #fff; border-radius: 12px; padding: 10px 0; font-size: 18px; font-weight: 800; }
   .estrellas button.on { background: #f5b942; color: #1b2440; border-color: #f5b942; }
+  .lista { margin-top: 8px; border-radius: 12px; border: 2px solid #26406b; overflow: auto; max-height: 46vh; }
+  .lista button { display: block; width: 100%; text-align: left; background: transparent; color: #fff; border: 0; border-bottom: 1px solid #26406b; padding: 13px 14px; font-size: 16px; }
+  .lista button.sel, .lista button:hover { background: #24406f; }
+  .lista button:disabled { color: #6b7280; background: transparent; cursor: default; }
+  .tarjeta.pide { animation: pide 1s ease-in-out 4; box-shadow: 0 0 0 3px #f5b942; }
+  @keyframes pide { 50% { box-shadow: 0 0 0 7px rgba(245,185,66,.35); } }
   .resultado { text-align: center; font-size: 18px; font-weight: 800; margin: 10px 0 2px; }
 </style>
 </head>
@@ -76,8 +82,8 @@
 <div id="clase">
   <div class="cab"><div class="t"><b id="titulo">Pulso de la clase</b><small id="subt"></small></div><span class="chip" id="con">Conectando…</span></div>
 
-  <div class="tarjeta">
-    <h2>¿Cómo vas con la clase?</h2>
+  <div class="tarjeta" id="semCaja">
+    <h2 id="semTit">¿Cómo vas con la clase?</h2>
     <div class="semaforo" id="sem">
       <button data-s="v"><span class="e">🟢</span>Entiendo</button>
       <button data-s="a"><span class="e">🟡</span>Más o menos</button>
@@ -196,39 +202,69 @@ function conectar() {
 }
 function hola() {
   if (!yo || terminada) return;
-  mandar("hola", { nombre: yo.nombre }).catch(() => {});
+  mandar("hola", { nombre: yo.nombre, alumno_id: yo.alumno_id || "" }).catch(() => {});
   clearTimeout(tHola);
   tHola = setTimeout(hola, 25000);
 }
 
-function pedirNombre() {
-  $("#caja").innerHTML = `<div class="marca">Calificador IA</div><h1>💓 ${esc(est.titulo || "Pulso de la clase")}</h1>
-    ${est.tema ? `<p>Tema: ${esc(est.tema)}</p>` : ""}
-    <label for="nom">Tu nombre</label><input id="nom" maxlength="40" autocomplete="name" value="${esc(yo ? yo.nombre : "")}" placeholder="Nombre y apellido">
-    <button class="grande" id="entrar">Entrar</button>
-    <div class="nota">Tu docente verá tu nombre. Tus compañeros no verán quién hizo cada pregunta.</div>`;
-  $("#nom").focus();
-  const entrar = () => {
-    const nombre = $("#nom").value.replace(/\s+/g, " ").trim();
-    if (nombre.length < 2) { $("#nom").focus(); return; }
-    yo = { sid: (yo && yo.sid) || "s" + Math.random().toString(36).slice(2, 12), nombre, dentro: true, sem: "", mias: [], apoyos: [], resp: {}, boleto: false };
+function pedirNombre(msg) {
+  const cab = `<div class="marca">Calificador IA</div><h1>💓 ${esc(est.titulo || "Pulso de la clase")}</h1>${est.tema ? `<p>Tema: ${esc(est.tema)}</p>` : ""}`;
+  const pie = `${msg ? `<div class="error">${esc(msg)}</div>` : ""}<div class="nota">Tu docente verá tu nombre. Tus compañeros no verán quién hizo cada pregunta.</div>`;
+  const entrar = (nombre, alumno_id) => {
+    const misma = yo && yo.nombre === nombre;   // si vuelve a entrar con el mismo nombre, conserva lo que ya hizo
+    yo = misma ? { ...yo, dentro: true, alumno_id } : { sid: (yo && yo.sid) || "s" + Math.random().toString(36).slice(2, 12), nombre, alumno_id, dentro: true, sem: "", mias: [], apoyos: [], resp: {}, boleto: false, ronda: est.ronda || 0 };
     guardar(`pu.${codigo}`, yo);
     hola();
     abrirClase();
   };
-  $("#entrar").onclick = entrar;
-  $("#nom").onkeydown = (e) => { if (e.key === "Enter") entrar(); };
+  const lista = est.lista || [];
+  if (lista.length) {   // el docente eligió el curso de Moodle: cada uno busca y toca su nombre
+    let elegido = null;
+    $("#caja").innerHTML = `${cab}<p>Busca y toca tu nombre.</p><input id="filtro" placeholder="Buscar mi nombre" autocomplete="off">
+      <div class="lista" id="lista"></div><button class="grande" id="entrar" disabled>Entrar</button>${pie}`;
+    const sinTilde = (t) => t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    const pintarLista = () => {
+      const f = sinTilde($("#filtro").value), tomados = new Set((est.tomados || []).map(String));
+      $("#lista").innerHTML = lista.filter((a) => sinTilde(a.nombre).includes(f)).map((a) => {
+        const ocupado = tomados.has(String(a.id)) && !(yo && String(yo.alumno_id) === String(a.id));
+        return `<button data-id="${esc(a.id)}" class="${elegido && String(elegido.id) === String(a.id) ? "sel" : ""}" ${ocupado ? "disabled" : ""}>${esc(a.nombre)}${ocupado ? " · ya entró" : ""}</button>`;
+      }).join("");
+    };
+    $("#filtro").oninput = pintarLista;
+    $("#lista").onclick = (e) => { const b = e.target.closest("[data-id]"); if (!b || b.disabled) return; elegido = lista.find((a) => String(a.id) === b.dataset.id); $("#entrar").disabled = false; pintarLista(); };
+    $("#entrar").onclick = () => { if (elegido) entrar(elegido.nombre, String(elegido.id)); };
+    pintarLista();
+    return;
+  }
+  $("#caja").innerHTML = `${cab}<label for="nom">Tu nombre</label><input id="nom" maxlength="40" autocomplete="name" value="${esc(yo ? yo.nombre : "")}" placeholder="Nombre y apellido">
+    <button class="grande" id="entrar">Entrar</button>${pie}`;
+  $("#nom").focus();
+  const ok = () => {
+    const nombre = $("#nom").value.replace(/\s+/g, " ").trim();
+    if (nombre.length < 2) { $("#nom").focus(); return; }
+    entrar(nombre, "");
+  };
+  $("#entrar").onclick = ok;
+  $("#nom").onkeydown = (e) => { if (e.key === "Enter") ok(); };
 }
 
 /* ---------------------------------------------------------------- mensajes del docente */
 function recibir(ev, d) {
   if (ev === "estado") {
     est = d; ultimo = Date.now();
-    if (!yo || !yo.dentro) { if (!$("#nom")) pedirNombre(); return; }
+    if (!yo || !yo.dentro) { if (!$("#entrar")) pedirNombre(); return; }
+    if ((est.ronda || 0) > (yo.ronda || 0)) {   // el docente pidió el semáforo: vuelve a gris y se le pregunta de nuevo
+      yo.ronda = est.ronda; yo.sem = ""; yo.pide = true; guardar(`pu.${codigo}`, yo);
+      if (navigator.vibrate) navigator.vibrate(200);
+    }
     if ($("#clase").style.display !== "block") abrirClase(); else pintar();
     return;
   }
   if (ev === "presentense") { if (yo && yo.dentro) setTimeout(hola, Math.random() * 3000); return; }
+  if (ev === "rechazo") {
+    if (yo && d.sid === yo.sid) { yo.dentro = false; guardar(`pu.${codigo}`, yo); clearTimeout(tHola); $("#clase").style.display = "none"; $("#portada").style.display = ""; if (est) pedirNombre(d.motivo); }
+    return;
+  }
   if (ev === "fin") {
     terminada = true; clearTimeout(tHola); canal.cerrar();
     velo(`<h1>👋 La clase terminó</h1><p>Tu docente cerró el Pulso de la clase. ¡Gracias por participar!</p>`);
@@ -247,7 +283,7 @@ function abrirClase() {
   $("#sem").onclick = (e) => {
     const b = e.target.closest("[data-s]");
     if (!b) return;
-    yo.sem = b.dataset.s; guardar(`pu.${codigo}`, yo);
+    yo.sem = b.dataset.s; yo.pide = false; guardar(`pu.${codigo}`, yo);
     mandar("sem", { v: yo.sem }).catch(() => aviso("No se pudo enviar. Revisa tu conexión."));
     pintarSemaforo();
   };
@@ -289,8 +325,16 @@ function pintar() {
   document.title = `${est.titulo || "Pulso de la clase"} · Calificador IA`;
   pintarSemaforo(); pintarPreguntas(); pintarVentanas();
 }
+let rondaVista = null;
 function pintarSemaforo() {
   document.querySelectorAll("#sem [data-s]").forEach((b) => b.classList.toggle("on", b.dataset.s === yo.sem));
+  const pide = !!yo.pide && !yo.sem;
+  $("#semCaja").classList.toggle("pide", pide);
+  $("#semTit").textContent = pide ? "🚦 Tu docente pregunta: ¿entendiste esta parte?" : "¿Cómo vas con la clase?";
+  if (pide) {
+    if (rondaVista !== yo.ronda) { rondaVista = yo.ronda; $("#semCaja").scrollIntoView({ behavior: "smooth", block: "start" }); }
+    $("#semTxt").textContent = "Marca de nuevo cómo vas."; return;
+  }
   $("#semTxt").textContent = { v: "¡Bien! Si algo se complica, cámbialo.", a: "Tu docente lo verá. Si tienes una duda, escríbela abajo.", r: "Tu docente lo verá. Escribe abajo qué parte no entendiste." }[yo.sem]
     || "Toca cómo te sientes. Puedes cambiarlo cuando quieras.";
 }

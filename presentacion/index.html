@@ -31,12 +31,37 @@
   .velo[hidden] { display: none; }
   .velo .caja { text-align: center; }
   .velo .nota-final { font-size: 72px; font-weight: 900; color: #f5b942; line-height: 1; margin: 10px 0; }
+  /* Pulso de la clase: semáforo y preguntas sin miedo */
+  .pulso { position: fixed; right: 10px; bottom: 60px; z-index: 55; display: flex; flex-direction: column; gap: 6px; background: rgba(15,23,42,.88); border-radius: 16px; padding: 6px; box-shadow: 0 6px 20px rgba(0,0,0,.35); }
+  .pulso[hidden], .hoja[hidden] { display: none; }
+  .pulso button { width: 42px; height: 42px; border-radius: 50%; border: 3px solid transparent; background: #1e293b; font-size: 20px; cursor: pointer; position: relative; padding: 0; opacity: .55; }
+  .pulso button.on { opacity: 1; border-color: #fff; }
+  .pulso.pide { animation: pide 1s ease-in-out infinite; }
+  .pulso.pide [data-sem] { opacity: 1; }
+  @keyframes pide { 50% { box-shadow: 0 0 0 8px rgba(245,185,66,.55); } }
+  .pulso button.preg { opacity: 1; background: #f5b942; }
+  .pulso .badge { position: absolute; top: -5px; right: -5px; background: #dc2626; color: #fff; font-size: 11px; font-weight: 800; border-radius: 99px; padding: 1px 6px; }
+  .hoja { position: fixed; inset: 0; z-index: 58; background: rgba(15,26,46,.7); display: flex; align-items: flex-end; justify-content: center; }
+  .hoja .cont { background: #16233d; width: 100%; max-width: 560px; max-height: 88vh; overflow: auto; border-radius: 18px 18px 0 0; padding: 18px 16px 22px; box-sizing: border-box; }
+  .hoja h2 { margin: 0 0 4px; font-size: 20px; }
+  .hoja p.s { margin: 0 0 10px; color: #8ea2c9; font-size: 13px; }
+  .hoja textarea { width: 100%; box-sizing: border-box; font: inherit; font-size: 16px; padding: 10px 12px; border-radius: 12px; border: 2px solid #26406b; background: #0f1a2e; color: #fff; min-height: 80px; resize: vertical; }
+  .hoja .q { display: flex; gap: 10px; align-items: center; background: #0f1a2e; border-radius: 12px; padding: 10px 12px; margin-top: 8px; }
+  .hoja .q .t { flex: 1; overflow-wrap: anywhere; }
+  .hoja .q.resp { opacity: .5; }
+  .hoja .q button { border: 2px solid #26406b; background: transparent; color: #fff; border-radius: 10px; padding: 6px 9px; font: inherit; font-size: 13px; cursor: pointer; white-space: nowrap; }
+  .hoja .q button.on { background: #f5b942; color: #1b2440; border-color: #f5b942; }
 </style>
 </head>
 <body>
 <div class="entrada" id="portada"><div class="caja" id="caja"></div></div>
 <div id="clase"></div>
 <div class="aviso-vivo" id="aviso" hidden></div>
+<div class="pulso" id="pulso" hidden>
+  <button data-sem="v" title="Entiendo">🟢</button><button data-sem="a" title="Más o menos">🟡</button><button data-sem="r" title="Me perdí">🔴</button>
+  <button class="preg" id="btnPreg" title="Hacer una pregunta">🙋<span class="badge" id="badge" hidden></span></button>
+</div>
+<div class="hoja" id="hoja" hidden><div class="cont" id="hojaCont"></div></div>
 <div class="velo" id="velo" hidden><div class="caja" id="veloCaja"></div></div>
 <script src="../pizarra/pizarra.js?v=2.13.0"></script>
 <script src="presentacion.js?v=2.13.0"></script>
@@ -149,11 +174,19 @@ function recibir(ev, d) {
     if (eng) aplicarTuyas(d.mias); else pendientes = d.mias;
     return;
   }
+  if (ev === "pulso") {
+    preguntas = d.preguntas || [];
+    if (yo && yo.dentro && (d.ronda || 0) > (yo.ronda || 0)) {   // el docente pidió el semáforo
+      yo.ronda = d.ronda; yo.sem = ""; guardar(`pv.${codigo}`, yo);
+      if (eng) { aviso("🚦 Tu docente pregunta: ¿entendiste esta parte? Marca tu color."); if (navigator.vibrate) navigator.vibrate(200); }
+    }
+    pintarPulso(); return;
+  }
   if (!eng) return;
   if (ev === "ir") { eng.ir(d.n); return; }
   if (ev === "revelar") { eng.marcar(d.i, { puntos: (d.puntos || {})[yo.sid] || 0 }); return; }
   if (ev === "fin") {
-    terminada = true; clearTimeout(tHola); canal.cerrar();
+    terminada = true; clearTimeout(tHola); canal.cerrar(); $("#pulso").hidden = true; $("#hoja").hidden = true;
     const n = (d.notas || {})[yo.sid];
     $("#veloCaja").innerHTML = `<div class="marca">Calificador IA</div><h1>¡La clase terminó!</h1>${n !== undefined ? `<p>Tu nota de participación</p><div class="nota-final">${n}</div><p>sobre 100</p>` : ""}<p>Gracias por participar. Ya puedes cerrar esta página.</p>`;
     $("#velo").hidden = false;
@@ -179,8 +212,68 @@ function iniciar(s) {
     },
   });
   if (pendientes) { aplicarTuyas(pendientes); pendientes = null; }
+  iniciarPulso();
   setInterval(() => { if (!terminada && Date.now() - ultimaConf > 50000) aviso("Esperando al docente… (su pantalla no está conectada)"); else if (!terminada && $("#aviso").textContent.startsWith("Esperando")) aviso(""); }, 5000);
 }
+/* ---------------------------------------------------------------- Pulso de la clase: semáforo y preguntas sin miedo.
+   La clase no ve quién preguntó; el docente sí (para cuidar el respeto). */
+let preguntas = [];
+function iniciarPulso() {
+  yo.mias = yo.mias || []; yo.apoyos = yo.apoyos || [];
+  $("#pulso").hidden = false;
+  $("#pulso").onclick = (e) => {
+    const b = e.target.closest("[data-sem]");
+    if (b) {
+      yo.sem = b.dataset.sem; guardar(`pv.${codigo}`, yo); pintarPulso();
+      Pizarra.enviarA(IN(), "sem", { sid: yo.sid, v: yo.sem }).catch(() => aviso("No se pudo enviar. Revisa tu conexión."));
+      aviso({ v: "🟢 Le avisaste que entiendes", a: "🟡 Le avisaste que más o menos", r: "🔴 Le avisaste que te perdiste" }[yo.sem]);
+      return;
+    }
+    if (e.target.closest("#btnPreg")) abrirHoja();
+  };
+  pintarPulso();
+}
+function pintarPulso() {
+  if (!yo || !eng) return;
+  document.querySelectorAll("#pulso [data-sem]").forEach((b) => b.classList.toggle("on", b.dataset.sem === yo.sem));
+  $("#pulso").classList.toggle("pide", !yo.sem && (yo.ronda || 0) > 0);
+  const n = preguntas.filter((q) => !q.resp).length;
+  $("#badge").textContent = n; $("#badge").hidden = !n;
+  if (!$("#hoja").hidden) pintarHoja();
+}
+function abrirHoja() { $("#hoja").hidden = false; pintarHoja(true); }
+function pintarHoja(primera) {
+  const borrador = $("#txtPreg") ? $("#txtPreg").value : "", foco = document.activeElement && document.activeElement.id === "txtPreg";
+  const qs = [...preguntas].sort((a, b) => (a.resp - b.resp) || (b.n - a.n));
+  $("#hojaCont").innerHTML = `<h2>🙋 Pregunta sin miedo</h2><p class="s">Tus compañeros no ven quién preguntó; tu docente sí.</p>
+    <textarea id="txtPreg" maxlength="280" placeholder="Escribe tu duda…"></textarea>
+    <button class="grande" id="enviarPreg">Enviar pregunta</button>
+    ${qs.length ? `<h2 style="margin-top:18px;font-size:17px">Preguntas de la clase</h2><p class="s">Toca «Yo también» si tienes la misma duda.</p>` : ""}
+    ${qs.map((q) => `<div class="q ${q.resp ? "resp" : ""}"><div class="t">${esc(q.texto)}${q.resp ? " <small>✓ respondida</small>" : ""}</div>
+      ${yo.mias.includes(q.id) ? `<small style="color:#8ea2c9">Tuya · ${q.n} más</small>` : `<button data-apoyo="${q.id}" class="${yo.apoyos.includes(q.id) ? "on" : ""}">🙋 Yo también · ${q.n}</button>`}</div>`).join("")}
+    <button class="grande" id="cerrarHoja" style="background:#334155;color:#fff">Volver a la clase</button>`;
+  $("#txtPreg").value = borrador;
+  if (primera || foco) $("#txtPreg").focus();
+  $("#enviarPreg").onclick = () => {
+    const texto = $("#txtPreg").value.trim();
+    if (texto.length < 3) return aviso("Escribe tu pregunta.");
+    if (yo.mias.length >= 15) return aviso("Ya enviaste muchas preguntas en esta clase.");
+    const id = "q" + Math.random().toString(36).slice(2, 10);
+    Pizarra.enviarA(IN(), "preg", { sid: yo.sid, id, texto }).then(() => {
+      yo.mias.push(id); guardar(`pv.${codigo}`, yo); $("#txtPreg").value = ""; aviso("✅ Pregunta enviada"); pintarHoja();
+    }).catch(() => aviso("No se pudo enviar. Revisa tu conexión."));
+  };
+  $("#cerrarHoja").onclick = () => { $("#hoja").hidden = true; };
+  $("#hojaCont").onclick = (e) => {
+    const b = e.target.closest("[data-apoyo]"); if (!b) return;
+    const id = b.dataset.apoyo, on = !yo.apoyos.includes(id);
+    yo.apoyos = on ? [...yo.apoyos, id] : yo.apoyos.filter((x) => x !== id); guardar(`pv.${codigo}`, yo);
+    Pizarra.enviarA(IN(), "apoyo", { sid: yo.sid, id, on }).catch(() => {});
+    pintarHoja();
+  };
+}
+$("#hoja").onclick = (e) => { if (e.target.id === "hoja") $("#hoja").hidden = true; };
+
 let tAviso = null;
 function aviso(t) { const a = $("#aviso"); a.textContent = t; a.hidden = !t; clearTimeout(tAviso); if (t && !t.startsWith("Esperando") && !t.startsWith("Se cortó")) tAviso = setTimeout(() => (a.hidden = true), 4000); }
 
