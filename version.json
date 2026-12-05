@@ -1,9 +1,10 @@
 {
-  "version": "2.16.1",
+  "version": "2.17.0",
   "descarga": "https://github.com/Batucas/CalificadorIA/releases/latest/download/Instalar_Calificador_IA.exe",
   "portal": "https://batucas.github.io/CalificadorIA/",
   "novedades": [
-    "Laboratorios: al subir uno propio puedes elegir «Otra facultad…» y escribir la facultad y sus carreras (por ejemplo, Medicina o Enfermería)",
-    "La biblioteca de laboratorios muestra en su filtro las facultades nuevas que suban los docentes"
+    "Nuevo «Pulso de la clase» (En clase): tus estudiantes marcan desde el celular si entienden, y ves el semáforo en vivo",
+    "Preguntas sin miedo: la clase no ve quién preguntó, tú sí; los compañeros apoyan las dudas con «Yo también»",
+    "Chequeos rápidos (la IA te los sugiere) y boleto de salida; al terminar, un informe con lo que conviene repasar"
   ]
 }
