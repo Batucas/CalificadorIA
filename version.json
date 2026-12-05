@@ -1,10 +1,10 @@
 {
-  "version": "2.17.1",
+  "version": "2.17.2",
   "descarga": "https://github.com/Batucas/CalificadorIA/releases/latest/download/Instalar_Calificador_IA.exe",
   "portal": "https://batucas.github.io/CalificadorIA/",
   "novedades": [
-    "Semáforo y «Preguntas sin miedo» dentro de las presentaciones en vivo, con «Pedir semáforo» al terminar cada tema",
-    "«Estoy proyectando»: la clase ve nombres de científicos famosos en vez de los reales; tú ves los reales en el informe",
-    "Nuevo informe de la materia y «Mi perfil docente», con tortas, barras y evolución; la materia se elige de Moodle"
+    "Aviso «🙋 Nueva pregunta» en la presentación en vivo: ya no hace falta abrir el panel a cada rato",
+    "Las presentaciones en vivo ahora suman en los informes de Pulso de la materia (todos los paralelos juntos)",
+    "Botón 🗑️ para borrar clases de prueba en «Pulso de la clase»"
   ]
 }
