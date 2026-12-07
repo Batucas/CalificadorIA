@@ -1,10 +1,9 @@
 {
-  "version": "2.18.0",
+  "version": "2.18.1",
   "descarga": "https://github.com/Batucas/CalificadorIA/releases/latest/download/Instalar_Calificador_IA.exe",
   "portal": "https://batucas.github.io/CalificadorIA/",
   "novedades": [
-    "¡Calificador IA ahora se llama AmelIA, tu asistente de clase! Nuevo nombre y nuevo logotipo",
-    "Todo lo que ya tenías (tareas, materias, presentaciones, notas) sigue igual",
-    "El acceso directo del escritorio pasa a llamarse AmelIA"
+    "Nuevo ícono de AmelIA: una «A» blanca con raya dorada",
+    "El nombre AmelIA se ve más grande y limpio en el menú"
   ]
 }
