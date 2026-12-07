@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Presentación en vivo · Calificador IA</title>
+<title>Presentación en vivo · AmelIA</title>
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="presentacion.css?v=2.13.0">
 <style>
@@ -82,7 +82,7 @@ const TEMA = () => `pv-${codigo}`;
 const IN = () => `${TEMA()}-in`;
 
 function pedirCodigo(msg) {
-  $("#caja").innerHTML = `<div class="marca">Calificador IA</div><h1>📲 Presentación en vivo</h1><p>Escribe el código que muestra tu docente.</p>
+  $("#caja").innerHTML = `<div class="marca">AmelIA</div><h1>📲 Presentación en vivo</h1><p>Escribe el código que muestra tu docente.</p>
     <label for="cod">Código</label><input id="cod" class="codigo" inputmode="numeric" autocomplete="off" maxlength="12" placeholder="000000" value="${esc(codigo)}">
     <button class="grande" id="ir">Entrar</button>${msg ? `<div class="error">${esc(msg)}</div>` : ""}<div class="nota">Diseñado por Lic. Salvador Ortega Pardo</div>`;
   const inp = $("#cod");
@@ -95,7 +95,7 @@ function pedirCodigo(msg) {
 function conectar() {
   history.replaceState(null, "", `?c=${codigo}`);
   yo = leer(`pv.${codigo}`);
-  $("#caja").innerHTML = `<div class="marca">Calificador IA</div><h1>📲 Presentación en vivo</h1><p>Buscando la clase <b>${esc(codigo)}</b>…</p>`;
+  $("#caja").innerHTML = `<div class="marca">AmelIA</div><h1>📲 Presentación en vivo</h1><p>Buscando la clase <b>${esc(codigo)}</b>…</p>`;
   if (canal) canal.cerrar();
   canal = Pizarra.Canal([TEMA()], {
     alEstado: (ok) => {
@@ -120,7 +120,7 @@ function pedirNombre(msg) {
   const lista = conf.lista || [];
   if (lista.length) {
     let elegido = null;
-    $("#caja").innerHTML = `<div class="marca">Calificador IA</div><h1>${esc(conf.titulo || "Presentación en vivo")}</h1><p>Busca y toca tu nombre.</p>
+    $("#caja").innerHTML = `<div class="marca">AmelIA</div><h1>${esc(conf.titulo || "Presentación en vivo")}</h1><p>Busca y toca tu nombre.</p>
       <input id="filtro" placeholder="Buscar mi nombre" autocomplete="off"><div class="lista" id="lista"></div>
       <button class="grande" id="entrar" disabled>Entrar</button>${msg ? `<div class="error">${esc(msg)}</div>` : ""}`;
     const pintar = () => {
@@ -134,7 +134,7 @@ function pedirNombre(msg) {
     $("#entrar").onclick = () => { if (elegido) entrar(elegido.nombre, elegido.id); };
     pintar();
   } else {
-    $("#caja").innerHTML = `<div class="marca">Calificador IA</div><h1>${esc(conf.titulo || "Presentación en vivo")}</h1>
+    $("#caja").innerHTML = `<div class="marca">AmelIA</div><h1>${esc(conf.titulo || "Presentación en vivo")}</h1>
       <label for="nom">Tu nombre</label><input id="nom" maxlength="40" autocomplete="name" placeholder="Nombre y apellido" value="${esc(yo ? yo.nombre : "")}">
       <button class="grande" id="entrar">Entrar</button>${msg ? `<div class="error">${esc(msg)}</div>` : ""}<div class="nota">Tu docente verá tu nombre y tu participación.</div>`;
     const ok = () => { const n = $("#nom").value.trim(); if (n.length >= 2) entrar(n, ""); };
@@ -146,7 +146,7 @@ function pedirNombre(msg) {
 function entrar(nombre, alumno_id) {
   yo = { sid: (yo && yo.sid) || nuevoSid(), nombre, alumno_id: alumno_id ? String(alumno_id) : "", dentro: true };
   guardar(`pv.${codigo}`, yo);
-  $("#caja").innerHTML = `<div class="marca">Calificador IA</div><h1>${esc(conf.titulo || "Presentación")}</h1><p>Entrando… (se carga la presentación)</p>`;
+  $("#caja").innerHTML = `<div class="marca">AmelIA</div><h1>${esc(conf.titulo || "Presentación")}</h1><p>Entrando… (se carga la presentación)</p>`;
   hola(true);
   setTimeout(() => { if (!eng && yo && yo.dentro) hola(true); }, 7000);
 }
@@ -188,7 +188,7 @@ function recibir(ev, d) {
   if (ev === "fin") {
     terminada = true; clearTimeout(tHola); canal.cerrar(); $("#pulso").hidden = true; $("#hoja").hidden = true;
     const n = (d.notas || {})[yo.sid];
-    $("#veloCaja").innerHTML = `<div class="marca">Calificador IA</div><h1>¡La clase terminó!</h1>${n !== undefined ? `<p>Tu nota de participación</p><div class="nota-final">${n}</div><p>sobre 100</p>` : ""}<p>Gracias por participar. Ya puedes cerrar esta página.</p>`;
+    $("#veloCaja").innerHTML = `<div class="marca">AmelIA</div><h1>¡La clase terminó!</h1>${n !== undefined ? `<p>Tu nota de participación</p><div class="nota-final">${n}</div><p>sobre 100</p>` : ""}<p>Gracias por participar. Ya puedes cerrar esta página.</p>`;
     $("#velo").hidden = false;
   }
 }

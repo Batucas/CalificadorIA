@@ -79,7 +79,7 @@ function inicio() {
     ${SITIO.presentacion_docente || (SITIO.reglas || []).length ? `<div class="grid2" style="margin-top:22px">
       ${SITIO.presentacion_docente ? `<div class="caja"><h3>👨‍🏫 Tu docente</h3><b>${esc(SITIO.docente)}</b><p style="margin:6px 0 0;color:var(--suave)">${esc(SITIO.presentacion_docente)}</p></div>` : ""}
       ${(SITIO.reglas || []).length ? `<div class="caja"><h3>📋 Reglas de la materia</h3>${SITIO.reglas.map((r) => `<details class="regla"><summary>${esc(r.titulo)}</summary><p style="margin:8px 0 0">${esc(r.texto)}</p></details>`).join("")}</div>` : ""}</div>` : ""}
-    <div class="pie">Micrositio creado con Calificador IA · ${esc(SITIO.docente || "")}</div>`;
+    <div class="pie">Micrositio creado con AmelIA · ${esc(SITIO.docente || "")}</div>`;
   $("#app").querySelectorAll("[data-b]").forEach((x) => x.onclick = () => bloque(+x.dataset.b, secciones(B[+x.dataset.b])[0][0]));
 }
 
@@ -212,7 +212,7 @@ async function resultados() {
   $("#app").innerHTML = `<div class="titulo-seccion"><h2>📊 Mis resultados</h2><button class="btn claro" id="cambiar">No soy ${esc((yo.nombre || "").split(" ")[0])}</button></div>
     <div class="caja"><p style="margin-top:0">Estudiante: <b>${esc(yo.nombre)}</b> · CI ${esc(yo.carnet)} · Avance del curso: <b>${avanceTotal()}%</b></p>
     <table class="tabla"><tr><th>Actividad</th><th>Mejor nota</th></tr>${filas.map(([k, n]) => `<tr><td>${n}</td><td>${yo.notas[k] == null ? `<span style="color:var(--suave)">pendiente</span>` : `<b>${yo.notas[k]}</b>`}</td></tr>`).join("") || `<tr><td colspan="2" style="color:var(--suave)">Este micrositio todavía no tiene actividades con nota.</td></tr>`}</table>
-    <p style="color:var(--suave);font-size:14px;margin-bottom:0">Tu docente ve estas notas en su planilla del Calificador.</p></div>`;
+    <p style="color:var(--suave);font-size:14px;margin-bottom:0">Tu docente ve estas notas en su planilla de AmelIA.</p></div>`;
   $("#cambiar").onclick = () => { yo = { token: "", nombre: "", carnet: "", notas: {}, visto: {} }; guardar(); registro(inicio); };
 }
 

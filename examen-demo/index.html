@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Examen en línea vigilado (ejemplo) · Calificador IA</title>
+<title>Examen en línea vigilado (ejemplo) · AmelIA</title>
 <meta name="robots" content="noindex">
 <style>
-  /* Ejemplo del «Examen en línea vigilado» del Calificador IA: lo que vive el estudiante en su celular.
+  /* Ejemplo del «Examen en línea vigilado» de AmelIA: lo que vive el estudiante en su celular.
      Diseñado por Lic. Salvador Ortega Pardo. */
   :root { --fondo: #0f1a2e; --caja: #ffffff; --tinta: #1b2440; --suave: #5b6475; --linea: #e3e7ef; --azul: #2f54eb; --verde: #16a34a; --rojo: #dc2626; --ambar: #d97706; }
   * { box-sizing: border-box; }
@@ -105,7 +105,7 @@ const evento = (tipo, detalle) => S.eventos.push({ t: ahora(), tipo, detalle });
 
 /* ================= pantallas ================= */
 function portada() {
-  $("#app").innerHTML = `<div class="centro"><div class="caja"><div class="marca">Calificador IA · Examen en línea vigilado</div>
+  $("#app").innerHTML = `<div class="centro"><div class="caja"><div class="marca">AmelIA · Examen en línea vigilado</div>
     <h1>${esc(EXAMEN.titulo)}</h1><p>Este es un <b>ejemplo para probar en el celular</b> cómo funciona la vigilancia.</p>
     <label for="nom">Tu nombre</label><input class="texto" id="nom" maxlength="40" placeholder="Nombre y apellido" autocomplete="off">
     <div class="reglas"><b>Reglas del examen</b><ul style="margin:6px 0 0;padding-left:20px">
@@ -141,7 +141,7 @@ function pregunta(continuar) {
   if (q.tipo === "opcion") cuerpo = `<div class="opciones">${q.opciones.map((o, k) => `<button class="op" data-v="${k}"><b>${"ABCD"[k]}</b>${esc(o)}</button>`).join("")}</div>`;
   else if (q.tipo === "vf") cuerpo = `<div class="opciones"><button class="op" data-v="0"><b>V</b>Verdadero</button><button class="op" data-v="1"><b>F</b>Falso</button></div>`;
   else if (q.tipo === "numero") cuerpo = `<input class="texto" id="resp" inputmode="decimal" autocomplete="off" placeholder="Escribe solo el número"><div class="ayuda">Usa coma o punto para los decimales.</div>`;
-  else cuerpo = `<textarea id="resp" placeholder="Escribe tu respuesta" maxlength="800"></textarea><div class="ayuda">La IA del Calificador la revisa después con la rúbrica del docente.</div>`;
+  else cuerpo = `<textarea id="resp" placeholder="Escribe tu respuesta" maxlength="800"></textarea><div class="ayuda">La IA de AmelIA la revisa después con la rúbrica del docente.</div>`;
   $("#app").innerHTML = `<div class="examen-cab"><div class="fila"><span><b>Pregunta ${S.i + 1}</b> de ${n}</span>
       <span class="salidas ${S.salidas.length ? "alerta" : ""}" id="cSal">Salidas: ${S.salidas.length} de ${EXAMEN.salidasPermitidas}</span><span id="cSeg"></span></div>
       <div class="reloj"><i id="barra" style="width:100%"></i></div></div>
@@ -258,7 +258,7 @@ function informe() {
   const { bien, auto } = nota(), dur = Math.round((S.fin - S.inicio) / 1000), fuera = S.salidas.reduce((a, s) => a + s.seg, 0);
   const rapidas = Object.entries(S.tiempos).filter(([, s]) => s <= 4).length;
   const riesgo = S.salidas.length > EXAMEN.salidasPermitidas ? ["rojo", "Bloqueado por salidas"] : S.salidas.length || S.intentosCopiar || rapidas ? ["ambar", "Revisar"] : ["verde", "Sin alertas"];
-  $("#app").innerHTML = `<div class="centro"><div class="caja"><div class="marca">Calificador IA</div>
+  $("#app").innerHTML = `<div class="centro"><div class="caja"><div class="marca">AmelIA</div>
     <h1>✅ Examen enviado</h1><p>Así lo ve el estudiante. En la app real, la nota la ve <b>cuando el docente la publica</b>.</p>
     <hr style="border:0;border-top:1px solid var(--linea);margin:18px 0">
     <div class="marca" style="color:var(--rojo)">Lo que ve tu docente (ejemplo)</div>
@@ -271,7 +271,7 @@ function informe() {
     <table><tr><th>Hora</th><th>Qué pasó</th></tr>${S.eventos.map((e) => `<tr><td>${hora(e.t)}</td><td>${
       e.tipo === "salida" || e.tipo === "bloqueo" ? `<span class="etq ${e.tipo === "bloqueo" ? "rojo" : "ambar"}">${esc(e.detalle)}</span>` : esc(e.detalle)}</td></tr>`).join("")}</table>
     <button class="btn sec" onclick="location.reload()">Probar otra vez</button>
-    <p class="nota">Ejemplo del Calificador IA · Diseñado por Lic. Salvador Ortega Pardo</p></div></div>`;
+    <p class="nota">Ejemplo de AmelIA · Diseñado por Lic. Salvador Ortega Pardo</p></div></div>`;
 }
 portada();
 </script>

@@ -1,4 +1,4 @@
-/* Calificador IA — Motor de la «Pizarra compartida»: lienzo infinito en SVG con lápiz, resaltador, borrador, figuras,
+/* AmelIA — Motor de la «Pizarra compartida»: lienzo infinito en SVG con lápiz, resaltador, borrador, figuras,
    flechas que se pegan a las figuras, texto y notas adhesivas. Pensada para dibujar con el mouse: las «formas
    inteligentes» convierten un círculo chueco en uno perfecto, un cuadrado torcido en uno recto y una línea con punta en
    una flecha. Incluye «Ordenar» (alinea e iguala las figuras) y el armado de diagramas que devuelve la IA.

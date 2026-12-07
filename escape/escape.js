@@ -1,4 +1,4 @@
-/* Escape rooms del Calificador IA: motor que dibuja la sala, los candados y la puerta a partir de sus datos.
+/* Escape rooms de AmelIA: motor que dibuja la sala, los candados y la puerta a partir de sus datos.
    Lo usan la vista previa de la app, el archivo descargado, el paquete SCORM y la página de los equipos en vivo.
    Diseñado por Lic. Salvador Ortega Pardo. */
 "use strict";

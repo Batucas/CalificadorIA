@@ -1,4 +1,4 @@
-/* Motor de los «Casos con decisiones» (Calificador IA). Una historia por etapas: en cada una un personaje plantea una
+/* Motor de los «Casos con decisiones» (AmelIA). Una historia por etapas: en cada una un personaje plantea una
    situación y el estudiante elige; cada opción tiene puntos fijos, consecuencias, un cálculo que la explica y efectos en
    los indicadores (caja, mercado, reputación…). Sin azar: la nota = puntos del camino ÷ puntos del mejor camino × 100.
    Uso: Caso.crear(raiz, CASO, { modo: "equipo", equipo, inicio: "nodo", reanudar: [opciones], alDecidir(i, r), alTerminar(r) })

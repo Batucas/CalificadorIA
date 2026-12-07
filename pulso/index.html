@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Pulso de la clase · Calificador IA</title>
+<title>Pulso de la clase · AmelIA</title>
 <meta name="robots" content="noindex">
 <style>
   html, body { margin: 0; min-height: 100%; background: #0f1a2e; color: #fff; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; }
@@ -105,7 +105,7 @@
     <p class="nota" style="margin-top:-4px">Si tienes la misma duda, toca «Yo también»: así tu docente sabe cuáles responder primero.</p>
     <div id="preguntas"></div>
   </div>
-  <div class="pie">Calificador IA · Diseñado por Lic. Salvador Ortega Pardo</div>
+  <div class="pie">AmelIA · Diseñado por Lic. Salvador Ortega Pardo</div>
 </div>
 
 <div class="velo" id="velo" hidden><div class="caja" id="veloCaja"></div></div>
@@ -172,7 +172,7 @@ const IN = () => `${TEMA()}-in`;
 const mandar = (ev, d) => enviarA(IN(), ev, { sid: yo.sid, ...d });
 
 function pedirCodigo(msg) {
-  $("#caja").innerHTML = `<div class="marca">Calificador IA</div><h1>💓 Pulso de la clase</h1>
+  $("#caja").innerHTML = `<div class="marca">AmelIA</div><h1>💓 Pulso de la clase</h1>
     <p>Escribe el código que muestra tu docente.</p>
     <label for="cod">Código</label><input id="cod" class="codigo" maxlength="8" autocomplete="off" autocapitalize="characters" value="${esc(codigo)}">
     <button class="grande" id="ir">Entrar</button>${msg ? `<div class="error">${esc(msg)}</div>` : ""}
@@ -186,7 +186,7 @@ function pedirCodigo(msg) {
 function conectar() {
   history.replaceState(null, "", `?c=${codigo}`);
   yo = leer(`pu.${codigo}`);
-  $("#caja").innerHTML = `<div class="marca">Calificador IA</div><h1>💓 Pulso de la clase</h1><p>Buscando la clase <b>${esc(codigo)}</b>…</p>`;
+  $("#caja").innerHTML = `<div class="marca">AmelIA</div><h1>💓 Pulso de la clase</h1><p>Buscando la clase <b>${esc(codigo)}</b>…</p>`;
   if (canal) canal.cerrar();
   canal = Canal([TEMA()], {
     alEstado: (ok) => {
@@ -208,7 +208,7 @@ function hola() {
 }
 
 function pedirNombre(msg) {
-  const cab = `<div class="marca">Calificador IA</div><h1>💓 ${esc(est.titulo || "Pulso de la clase")}</h1>${est.tema ? `<p>Tema: ${esc(est.tema)}</p>` : ""}`;
+  const cab = `<div class="marca">AmelIA</div><h1>💓 ${esc(est.titulo || "Pulso de la clase")}</h1>${est.tema ? `<p>Tema: ${esc(est.tema)}</p>` : ""}`;
   const pie = `${msg ? `<div class="error">${esc(msg)}</div>` : ""}<div class="nota">Tu docente verá tu nombre. Tus compañeros no verán quién hizo cada pregunta.</div>`;
   const entrar = (nombre, alumno_id) => {
     const misma = yo && yo.nombre === nombre;   // si vuelve a entrar con el mismo nombre, conserva lo que ya hizo
@@ -322,7 +322,7 @@ function abrirClase() {
 function pintar() {
   $("#titulo").textContent = est.titulo || "Pulso de la clase";
   $("#subt").textContent = est.tema ? `Tema: ${est.tema}` : yo.nombre;
-  document.title = `${est.titulo || "Pulso de la clase"} · Calificador IA`;
+  document.title = `${est.titulo || "Pulso de la clase"} · AmelIA`;
   pintarSemaforo(); pintarPreguntas(); pintarVentanas();
 }
 let rondaVista = null;

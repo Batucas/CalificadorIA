@@ -1,10 +1,10 @@
 {
-  "version": "2.17.2",
+  "version": "2.18.0",
   "descarga": "https://github.com/Batucas/CalificadorIA/releases/latest/download/Instalar_Calificador_IA.exe",
   "portal": "https://batucas.github.io/CalificadorIA/",
   "novedades": [
-    "Aviso «🙋 Nueva pregunta» en la presentación en vivo: ya no hace falta abrir el panel a cada rato",
-    "Las presentaciones en vivo ahora suman en los informes de Pulso de la materia (todos los paralelos juntos)",
-    "Botón 🗑️ para borrar clases de prueba en «Pulso de la clase»"
+    "¡Calificador IA ahora se llama AmelIA, tu asistente de clase! Nuevo nombre y nuevo logotipo",
+    "Todo lo que ya tenías (tareas, materias, presentaciones, notas) sigue igual",
+    "El acceso directo del escritorio pasa a llamarse AmelIA"
   ]
 }

@@ -1,4 +1,4 @@
-/* Presentaciones interactivas del Calificador IA: motor que dibuja la presentación a partir de sus datos.
+/* Presentaciones interactivas de AmelIA: motor que dibuja la presentación a partir de sus datos.
    Lo usan la vista previa de la app, el archivo HTML descargado y el paquete SCORM para Moodle (sin internet).
    Diseñado por Lic. Salvador Ortega Pardo. */
 "use strict";
@@ -205,7 +205,7 @@
     if (rol && forma === "historia") forma = "diapositivas";
     raiz.className = `pi tema-${tema} formato-${forma}${rol ? ` vivo-${rol}` : ""}`;
     let nTexto = 0;   // para alternar el acomodo de las diapositivas de texto
-    raiz.innerHTML = `<div class="pi-barra"><button class="pi-btn" data-accion="indice">☰ Índice</button><span class="marca">${esc(P.materia || "Calificador IA")}</span>
+    raiz.innerHTML = `<div class="pi-barra"><button class="pi-btn" data-accion="indice">☰ Índice</button><span class="marca">${esc(P.materia || "AmelIA")}</span>
         <span class="titulo">${esc(P.titulo || "")}</span><button class="pi-btn" data-accion="pantalla">⛶ Pantalla completa</button></div>
       <div class="pi-escenario">${FONDO[tema] || ""}</div>
       <div class="pi-pie"><button class="pi-nav" data-accion="ant" title="Anterior (←)">‹</button><div class="pi-puntos"></div><span class="pi-contador"></span>

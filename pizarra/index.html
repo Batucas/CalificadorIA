@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Pizarra de la clase · Calificador IA</title>
+<title>Pizarra de la clase · AmelIA</title>
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="pizarra.css?v=2.13.1">
 <style>
@@ -72,7 +72,7 @@ let yo = null, canal = null, pz = null, conf = null, ultimaConf = 0, estado = nu
 const TEMA = () => `pz-${codigo}`;
 
 function pedirCodigo(msg) {
-  $("#caja").innerHTML = `<div class="marca">Calificador IA</div><h1>🖍️ Pizarra de la clase</h1>
+  $("#caja").innerHTML = `<div class="marca">AmelIA</div><h1>🖍️ Pizarra de la clase</h1>
     <p>Escribe el código que muestra tu docente.</p>
     <label for="cod">Código</label><input id="cod" class="codigo" maxlength="8" autocomplete="off" autocapitalize="characters" value="${esc(codigo)}">
     <button class="grande" id="ir">Entrar</button>${msg ? `<div class="error">${esc(msg)}</div>` : ""}
@@ -86,7 +86,7 @@ function pedirCodigo(msg) {
 function conectar() {
   history.replaceState(null, "", `?c=${codigo}`);
   yo = leer(`pz.${codigo}`);
-  $("#caja").innerHTML = `<div class="marca">Calificador IA</div><h1>🖍️ Pizarra de la clase</h1><p>Buscando la pizarra <b>${esc(codigo)}</b>…</p>`;
+  $("#caja").innerHTML = `<div class="marca">AmelIA</div><h1>🖍️ Pizarra de la clase</h1><p>Buscando la pizarra <b>${esc(codigo)}</b>…</p>`;
   if (canal) canal.cerrar();
   canal = Pizarra.Canal([TEMA()], {
     alEstado: (ok) => {
@@ -108,7 +108,7 @@ function hola(nuevo) {
 
 function pedirNombre() {
   const eqs = (conf.hojas || []).filter((h) => h.tipo === "equipo");
-  $("#caja").innerHTML = `<div class="marca">Calificador IA</div><h1>🖍️ ${esc(conf.titulo || "Pizarra de la clase")}</h1>
+  $("#caja").innerHTML = `<div class="marca">AmelIA</div><h1>🖍️ ${esc(conf.titulo || "Pizarra de la clase")}</h1>
     <label for="nom">Tu nombre</label><input id="nom" maxlength="40" autocomplete="name" value="${esc(yo ? yo.nombre : "")}" placeholder="Nombre y apellido">
     ${conf.equipos && eqs.length ? `<label for="eq">Tu equipo</label><select id="eq">${eqs.map((h) => `<option value="${esc(h.id)}" ${yo && yo.equipo === h.id ? "selected" : ""}>${esc(h.nombre)}</option>`).join("")}</select>` : ""}
     <button class="grande" id="entrar">Entrar a la pizarra</button><div class="nota">Tu docente verá tu nombre.</div>`;
@@ -118,7 +118,7 @@ function pedirNombre() {
     if (nombre.length < 2) { $("#nom").focus(); return; }
     yo = { sid: (yo && yo.sid) || "s" + Math.random().toString(36).slice(2, 12), nombre, equipo: $("#eq") ? $("#eq").value : (yo && yo.equipo) || "", dentro: true };
     guardar(`pz.${codigo}`, yo);
-    $("#caja").innerHTML = `<div class="marca">Calificador IA</div><h1>🖍️ ${esc(conf.titulo || "Pizarra")}</h1><p>Entrando…</p>`;
+    $("#caja").innerHTML = `<div class="marca">AmelIA</div><h1>🖍️ ${esc(conf.titulo || "Pizarra")}</h1><p>Entrando…</p>`;
     hola(true);
     setTimeout(() => { if (!estado) hola(true); }, 6000);
   };
@@ -149,7 +149,7 @@ function recibir(ev, d) {
 function ponerConf(c) {
   conf = c; ultimaConf = Date.now();
   $("#titulo").textContent = c.titulo || "Pizarra";
-  document.title = `${c.titulo || "Pizarra"} · Calificador IA`;
+  document.title = `${c.titulo || "Pizarra"} · AmelIA`;
   if (!estado) {
     if (!yo || !yo.dentro) { if (!$("#nom")) pedirNombre(); return; }
     return;

@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Calificador IA</title>
+<title>AmelIA</title>
 <meta name="description" content="Califica tareas con IA, arma tu materia y el aula de Moodle, corrige exámenes escaneando, y da vida a tu clase con juegos y laboratorios en vivo, simuladores, calculadoras y videos explicativos con voz. Para docentes universitarios.">
-<meta property="og:title" content="Calificador IA — menos horas calificando, más horas enseñando">
+<meta property="og:title" content="AmelIA — menos horas calificando, más horas enseñando">
 <meta property="og:description" content="Califica con IA, arma tu materia, corrige exámenes y da vida a tu clase: juegos y laboratorios en vivo, simuladores, calculadoras y videos con voz. Para docentes.">
 <meta property="og:image" content="img/revision.jpg">
 <link rel="icon" href="img/icono.png">
@@ -159,7 +159,7 @@
 <body>
 <header>
   <div class="contenedor">
-    <a class="marca" href="#"><img src="img/icono.png" alt="">Calificador IA</a>
+    <a class="marca" href="#"><img src="img/icono.png" alt="">Amel<span style="color:#d9a227">IA</span></a>
     <nav class="menu">
       <a href="#todo">Funciones</a><a href="#videos">Videos</a><a href="#instalar">Instalar</a><a href="#preguntas">Preguntas</a>
       <a class="btn primario" href="#" data-descarga>Descargar</a>
@@ -424,7 +424,7 @@
   <div class="contenedor" style="max-width:860px">
     <span class="etiqueta">Preguntas frecuentes</span><h2>Lo que suelen preguntar</h2>
     <details><summary>¿La IA pone la nota sola?</summary><p>No. La IA propone la nota por criterio con la evidencia del trabajo y un borrador de retroalimentación. Nada se publica en Moodle hasta que tú lo apruebas.</p></details>
-    <details><summary>¿Qué pasa con los datos de mis estudiantes?</summary><p>Las tareas, materias y exámenes se guardan en tu computadora. Para calificar, el contenido del trabajo se envía a la IA a través del servidor del Calificador y no se almacena allí: solo se registra cuántos créditos se usaron.</p></details>
+    <details><summary>¿Qué pasa con los datos de mis estudiantes?</summary><p>Las tareas, materias y exámenes se guardan en tu computadora. Para calificar, el contenido del trabajo se envía a la IA a través del servidor de AmelIA y no se almacena allí: solo se registra cuántos créditos se usaron.</p></details>
     <details><summary>¿Necesito una clave de IA o una tarjeta internacional?</summary><p>No. Solo creas tu cuenta en la app y ya puedes usarla.</p></details>
     <details><summary>¿Funciona con mi Moodle?</summary><p>Funciona con Moodle 4 de la universidad, iniciando sesión con tu cuenta institucional (Microsoft). Para publicar notas usa los mismos permisos que tienes como docente.</p></details>
     <details><summary>¿«Armar materia» sirve para cualquier universidad?</summary><p>El Excel y el aula siguen el formato del Proyecto Formativo de la UPDS (plantilla 2026). Las presentaciones, libros, ejercicios y autoevaluaciones sirven para cualquier materia.</p></details>
@@ -447,7 +447,7 @@
 
 <footer>
   <div class="contenedor">
-    <div><b>Calificador IA</b> · Diseñado por Lic. Salvador Ortega Pardo · <a href="privacidad.html" style="color:inherit">Política de privacidad</a></div>
+    <div><b>Amel<span style="color:#d9a227">IA</span></b> · Diseñado por Lic. Salvador Ortega Pardo · <a href="privacidad.html" style="color:inherit">Política de privacidad</a></div>
     <div id="contacto"></div>
   </div>
 </footer>
@@ -484,10 +484,10 @@
   });
 
   if (PORTAL.youtube) {
-    document.getElementById("cajaVideo").innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${PORTAL.youtube}" title="Calificador IA" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+    document.getElementById("cajaVideo").innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${PORTAL.youtube}" title="AmelIA" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
   }
   const contacto = [
-    PORTAL.whatsapp && `<a href="https://wa.me/${PORTAL.whatsapp}?text=${encodeURIComponent("Hola, tengo una consulta sobre Calificador IA")}" target="_blank" rel="noopener">WhatsApp ${PORTAL.whatsapp.replace(/^591/, "")}</a>`,
+    PORTAL.whatsapp && `<a href="https://wa.me/${PORTAL.whatsapp}?text=${encodeURIComponent("Hola, tengo una consulta sobre AmelIA")}" target="_blank" rel="noopener">WhatsApp ${PORTAL.whatsapp.replace(/^591/, "")}</a>`,
     PORTAL.correo && `<a href="mailto:${PORTAL.correo}">${PORTAL.correo}</a>`,
   ].filter(Boolean);
   if (contacto.length) document.getElementById("contacto").innerHTML = "Contacto: " + contacto.join(" · ");
