@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tutora AmelIA de la materia</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="../img/icono.png">
+<style>
+  html, body { margin: 0; background: #f4f6fb; color: #1b2440; font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; }
+  .caja { max-width: 460px; margin: 40px auto; background: #fff; border-radius: 18px; padding: 26px; box-shadow: 0 10px 30px rgba(20,37,74,.12); }
+  .caja h2 { margin: 0 0 8px; } .caja p { color: #5f6b85; margin: 0 0 14px; line-height: 1.5; }
+  label { display: block; font-weight: 600; margin: 12px 0 4px; font-size: 14px; }
+  input { width: 100%; box-sizing: border-box; border: 1px solid #cfd8ea; border-radius: 10px; padding: 10px 12px; font: inherit; }
+  .btn { border: 0; border-radius: 12px; background: #14254a; color: #fff; padding: 11px 18px; font: inherit; font-weight: 700; cursor: pointer; margin-top: 16px; width: 100%; }
+  #msg { color: #c0392b; min-height: 20px; margin-top: 8px; font-size: 14px; }
+  .marca { text-align: center; margin-bottom: 14px; font-weight: 800; font-size: 26px; color: #14254a; } .marca span { color: #d9a227; }
+  .marca img { display: block; width: 96px; height: 96px; border-radius: 50%; margin: 0 auto 8px; border: 3px solid #7cc4ff; box-shadow: 0 0 18px rgba(124,196,255,.55); }
+  #app { padding: 0 10px; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="tutora.js?v=2.19.0"></script>
+<script>
+"use strict";
+const P = new URLSearchParams(location.search);
+const NUBE = (/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(P.get("nube") || "") ? P.get("nube")
+  : "https://waznmuxboomdezeqvkil.supabase.co/functions/v1/calificador-sitios");
+const CODIGO = (P.get("c") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8);
+const CLAVE = "micrositio." + CODIGO;   // la misma del micrositio: quien ya se registró allí no vuelve a hacerlo
+const app = document.getElementById("app");
+const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+let yo = null;
+try { yo = JSON.parse(localStorage.getItem(CLAVE) || "null"); } catch (e) { yo = null; }
+yo = yo || { token: "", nombre: "", carnet: "", notas: {}, visto: {} };
+const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(yo)); } catch (e) {} };
+const caja = (h) => { app.innerHTML = `<div class="caja"><div class="marca"><img src="img/amelia_cara.webp" alt="">Amel<span>IA</span></div>${h}</div>`; };
+
+async function nube(ruta, datos) {
+  const r = await fetch(NUBE + ruta, datos ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(datos) } : {});
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error(j.mensaje || "No hay conexión. Intenta de nuevo."), { codigo: j.error });
+  return j;
+}
+
+function registro(materia, despues) {
+  caja(`<h2>Tutora de ${esc(materia)}</h2><p>Escribe tu nombre y tu carnet para empezar. No necesitas contraseña.</p>
+    <label>Nombre completo</label><input id="rN" value="${esc(yo.nombre)}" placeholder="Ej.: Ana María Quispe" autocomplete="name">
+    <label>Carnet de identidad</label><input id="rC" value="${esc(yo.carnet)}" inputmode="numeric" placeholder="Ej.: 8456123">
+    <div id="msg"></div><button class="btn" id="rOk">Entrar ›</button>`);
+  document.getElementById("rOk").onclick = async () => {
+    const n = document.getElementById("rN").value.trim(), c = document.getElementById("rC").value.replace(/\D/g, "");
+    if (n.length < 3 || c.length < 5) { document.getElementById("msg").textContent = "Escribe tu nombre completo y tu carnet (solo números)."; return; }
+    try {
+      const r = await nube("/registro", { c: CODIGO, nombre: n, carnet: c });
+      yo = { ...yo, token: r.token, nombre: r.nombre, carnet: r.carnet, notas: r.notas || {} }; guardar(); despues();
+    } catch (e) { document.getElementById("msg").textContent = e.message; }
+  };
+}
+
+async function arrancar() {
+  if (!CODIGO) return caja(`<h2>🔗 Falta el código</h2><p>Abre el enlace que te dio tu docente.</p>`);
+  let s;
+  try { s = await nube(`/sitio?c=${CODIGO}`); } catch (e) { return caja(`<h2>😕 No se pudo abrir</h2><p>${esc(e.message)}</p>`); }
+  const materia = (s.datos && s.datos.materia) || s.titulo || "la materia";
+  document.title = `Tutora AmelIA · ${materia}`;
+  if (!s.tutora || !s.tutora.activa) return caja(`<h2>Tutora de ${esc(materia)}</h2><p>La tutora de esta materia todavía no está activa. Consulta con tu docente.</p>`);
+  const abrir = () => {
+    app.innerHTML = "";
+    TutoraAmelIA.montar({ nube: NUBE, codigo: CODIGO, materia, estado: s.tutora, pagina: app, token: () => yo.token, nombre: () => yo.nombre,
+      alSinRegistro: () => { yo.token = ""; guardar(); registro(materia, abrir); } });
+  };
+  if (!yo.token) registro(materia, abrir); else abrir();
+}
+arrancar();
+</script>
+</body>
+</html>

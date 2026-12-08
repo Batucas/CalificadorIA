@@ -1,0 +1,407 @@
+/* Tutora AmelIA de la materia: una anfitriona con cara y voz que conversa con los estudiantes. Se usa como botón flotante
+   dentro del micrositio (/sitio) y como página completa (/tutora/?c=CÓDIGO) para ponerla en Moodle. Responde solo con el
+   material que publicó el docente. Habla con la voz del celular (gratis) o con la voz natural de la nube si el docente la
+   eligió; el estudiante puede escribirle o hablarle con el micrófono. La respuesta completa queda escrita en pantalla.
+   Diseñado por Lic. Salvador Ortega Pardo. */
+"use strict";
+(function () {
+  const IMG = (() => {
+    try { return new URL("img/", document.currentScript.src).href; } catch (e) { return "img/"; }
+  })();
+  const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  /* párrafos y listas con «-» (también listas que siguen a una línea de texto, sin línea en blanco) */
+  const formato = (t) => esc(t).replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").split(/\n{2,}/).map((p) => {
+    let html = "", texto = [], items = [];
+    const cerrar = () => {
+      if (texto.length) { html += `<p>${texto.join("<br>")}</p>`; texto = []; }
+      if (items.length) { html += `<ul>${items.map((x) => `<li>${x}</li>`).join("")}</ul>`; items = []; }
+    };
+    p.split("\n").forEach((l) => {
+      if (/^\s*[-•]\s+/.test(l)) { if (texto.length) cerrar(); items.push(l.replace(/^\s*[-•]\s+/, "")); }
+      else { if (items.length) cerrar(); texto.push(l); }
+    });
+    cerrar();
+    return html;
+  }).join("");
+  /* texto para leer en voz alta: sin listas, símbolos ni markdown */
+  const paraDecir = (t) => String(t || "").replace(/\*\*/g, "").replace(/^\s*[-•]\s+/gm, "").replace(/[=*/^_|<>#]/g, " ")
+    .replace(/\s+/g, " ").trim().slice(0, 600);
+
+  function estilo() {
+    if (document.getElementById("tutoraEstilo")) return;
+    const s = document.createElement("style");
+    s.id = "tutoraEstilo";
+    s.textContent = `
+      .tu-boton{position:fixed;right:18px;bottom:18px;z-index:60;border:0;border-radius:999px;padding:6px 18px 6px 6px;background:linear-gradient(135deg,#0d1b3d,#1f3f7a);
+        color:#fff;font-weight:700;font-size:15px;box-shadow:0 10px 28px rgba(13,27,61,.4);display:flex;align-items:center;gap:10px;cursor:pointer}
+      .tu-boton img{width:44px;height:44px;border-radius:50%;border:2px solid #7cc4ff;box-shadow:0 0 12px rgba(124,196,255,.6);object-fit:cover}
+      .tu-panel{position:fixed;right:18px;bottom:18px;z-index:61;width:min(410px,calc(100vw - 24px));height:min(680px,calc(100vh - 36px));background:#fff;border-radius:18px;
+        box-shadow:0 20px 50px rgba(13,27,61,.4);display:flex;flex-direction:column;overflow:hidden;font-family:"Segoe UI",system-ui,Roboto,Arial,sans-serif}
+      .tu-panel.pagina{position:static;width:100%;max-width:1060px;height:calc(100vh - 40px);margin:20px auto;box-shadow:0 10px 30px rgba(13,27,61,.18)}
+      .tu-chat{flex:1;min-height:0;display:flex;flex-direction:column}
+      .tu-escena{position:relative;flex:none;height:230px;background:#0b1634;overflow:hidden;user-select:none}
+      .tu-cuerpo{position:absolute;inset:0;animation:tuRespira 5.5s ease-in-out infinite;transform-origin:50% 80%}
+      .tu-cuerpo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 22%;pointer-events:none}
+      .tu-cuerpo img.boca{opacity:0;-webkit-mask-image:radial-gradient(ellipse 15% 9% at 50% 54.5%,#000 62%,transparent 100%);mask-image:radial-gradient(ellipse 15% 9% at 50% 54.5%,#000 62%,transparent 100%)}
+      .tu-cuerpo img.ojos{opacity:0;-webkit-mask-image:radial-gradient(ellipse 27% 8% at 49.7% 36.4%,#000 62%,transparent 100%);mask-image:radial-gradient(ellipse 27% 8% at 49.7% 36.4%,#000 62%,transparent 100%)}
+      .tu-cuerpo img.ver{opacity:1}
+      @keyframes tuRespira{0%,100%{transform:scale(1) translateY(0)}50%{transform:scale(1.012) translateY(-1px)}}
+      .tu-escena.habla .tu-cuerpo{animation:tuHabla 2.6s ease-in-out infinite}
+      @keyframes tuHabla{0%,100%{transform:scale(1.005) rotate(0)}30%{transform:scale(1.012) rotate(-.4deg)}70%{transform:scale(1.008) rotate(.35deg)}}
+      .tu-chispa{position:absolute;width:5px;height:5px;border-radius:50%;background:#7cc4ff;box-shadow:0 0 8px 2px rgba(124,196,255,.7);opacity:.0;animation:tuChispa 7s linear infinite}
+      @keyframes tuChispa{0%{opacity:0;transform:translateY(20px)}15%{opacity:.8}85%{opacity:.6}100%{opacity:0;transform:translateY(-120px)}}
+      .tu-aro{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 0 0 rgba(124,196,255,0);transition:box-shadow .4s}
+      .tu-escena.piensa .tu-aro{animation:tuPiensa 1.4s ease-in-out infinite}
+      .tu-escena.escucha .tu-aro{box-shadow:inset 0 0 0 3px rgba(74,222,128,.85),inset 0 0 40px rgba(74,222,128,.35)}
+      @keyframes tuPiensa{50%{box-shadow:inset 0 0 0 3px rgba(124,196,255,.9),inset 0 0 50px rgba(124,196,255,.45)}}
+      .tu-rotulo{position:absolute;left:12px;bottom:10px;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.6)}
+      .tu-rotulo b{display:block;font-size:17px}.tu-rotulo b span{color:#f2c14e}.tu-rotulo small{font-size:12px;opacity:.9}
+      .tu-estado{display:inline-block;margin-top:3px;font-size:11.5px;background:rgba(13,27,61,.7);border:1px solid rgba(124,196,255,.5);border-radius:999px;padding:1px 9px}
+      .tu-ctrl{position:absolute;top:10px;right:10px;display:flex;gap:6px}
+      .tu-ctrl button{background:rgba(13,27,61,.55);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:10px;min-width:34px;height:32px;font-size:16px;cursor:pointer;backdrop-filter:blur(4px)}
+      .tu-msgs{flex:1;overflow-y:auto;padding:14px;background:#f4f6fb;display:flex;flex-direction:column;gap:10px}
+      .tu-m{max-width:88%;padding:10px 13px;border-radius:14px;font-size:14.5px;line-height:1.5;position:relative}
+      .tu-m p{margin:0 0 6px}.tu-m p:last-child{margin:0}.tu-m ul{margin:4px 0;padding-left:18px}
+      .tu-m.yo{align-self:flex-end;background:#1f3f7a;color:#fff;border-bottom-right-radius:4px}
+      .tu-m.ella{align-self:flex-start;background:#fff;border:1px solid #e3e7f0;border-bottom-left-radius:4px;color:#1b2440}
+      .tu-m.fuera{border-color:#f2c14e;background:#fffbeb}
+      .tu-m.tuaviso{align-self:center;background:transparent;color:#5f6b85;font-size:12.5px;text-align:center;padding:2px 8px}
+      .tu-oir{border:0;background:none;color:#1f3f7a;font-size:12.5px;cursor:pointer;padding:4px 0 0;font-weight:600}
+      .tu-escribiendo{display:inline-flex;gap:4px}.tu-escribiendo i{width:7px;height:7px;border-radius:50%;background:#94a3b8;animation:tuP 1s infinite}
+      .tu-escribiendo i:nth-child(2){animation-delay:.15s}.tu-escribiendo i:nth-child(3){animation-delay:.3s}
+      @keyframes tuP{50%{opacity:.25;transform:translateY(-3px)}}
+      .tu-sug{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}.tu-sug button{border:1px solid #cfd8ea;background:#fff;border-radius:999px;padding:6px 11px;font-size:13px;cursor:pointer;color:#1d4e89}
+      .tu-pie{display:flex;gap:8px;padding:10px;border-top:1px solid #e3e7f0;background:#fff;align-items:flex-end}
+      .tu-pie textarea{flex:1;resize:none;border:1px solid #cfd8ea;border-radius:12px;padding:9px 11px;font:inherit;font-size:14.5px;max-height:110px;min-height:40px;box-sizing:border-box}
+      .tu-pie button{border:0;border-radius:12px;background:#0d1b3d;color:#fff;height:40px;padding:0 15px;font-weight:700;cursor:pointer;font-size:14.5px}
+      .tu-pie button.mic{background:#e8eefb;color:#0d1b3d;font-size:18px;padding:0 12px}
+      .tu-pie button.mic.on{background:#16a34a;color:#fff;animation:tuMic 1s ease-in-out infinite}
+      @keyframes tuMic{50%{box-shadow:0 0 0 6px rgba(22,163,74,.25)}}
+      .tu-pie button:disabled{opacity:.5}
+      .tu-nota{font-size:11.5px;color:#5f6b85;text-align:center;padding:0 10px 8px;background:#fff}
+      @media (min-width:820px){
+        .tu-panel.pagina{flex-direction:row}
+        .tu-panel.pagina .tu-escena{height:auto;width:42%;max-width:440px}
+        .tu-panel.pagina .tu-rotulo{bottom:18px;left:18px}.tu-panel.pagina .tu-rotulo b{font-size:22px}
+      }
+      @media (max-height:640px){.tu-panel:not(.pagina) .tu-escena{height:170px}}
+      @media (prefers-reduced-motion:reduce){.tu-cuerpo,.tu-chispa{animation:none!important}}`;
+    document.head.appendChild(s);
+  }
+
+  /* ------------------------------------------------------------ la cara: parpadeo y boca */
+  function crearCara(escena) {
+    const cuerpo = escena.querySelector(".tu-cuerpo");
+    const capa = (archivo, clase) => {
+      const i = new Image(); i.src = IMG + archivo; i.alt = ""; if (clase) i.className = clase; cuerpo.appendChild(i); return i;
+    };
+    capa("amelia.webp");
+    const media = capa("amelia_media.webp", "boca"), abierta = capa("amelia_abierta.webp", "boca"), ojos = capa("amelia_parpadeo.webp", "ojos");
+    let boca = 0;                                   // 0 cerrada, 1 media, 2 abierta
+    const ponBoca = (n) => {
+      if (n === boca) return;
+      boca = n; media.classList.toggle("ver", n === 1); abierta.classList.toggle("ver", n === 2);
+    };
+    let vivo = true;
+    (function parpadear() {
+      if (!vivo) return;
+      ojos.classList.add("ver");
+      setTimeout(() => ojos.classList.remove("ver"), 130);
+      setTimeout(parpadear, 2600 + Math.random() * 3800);
+    })();
+    for (let i = 0; i < 7; i++) {                   // chispas de luz que suben por el fondo
+      const c = document.createElement("i");
+      c.className = "tu-chispa";
+      const lado = i % 2 ? 4 + Math.random() * 16 : 80 + Math.random() * 16;   // a los costados: nunca sobre la cara
+      c.style.left = lado + "%"; c.style.top = (35 + Math.random() * 55) + "%";
+      c.style.animationDelay = (-Math.random() * 7) + "s"; c.style.animationDuration = (6 + Math.random() * 4) + "s";
+      escena.insertBefore(c, escena.querySelector(".tu-aro"));
+    }
+    return { ponBoca, cerrar: () => { vivo = false; } };
+  }
+
+  /* ------------------------------------------------------------ voces */
+  let VOZ_NAV = null;
+  function elegirVoz() {
+    if (!("speechSynthesis" in window)) return null;
+    const vs = speechSynthesis.getVoices().filter((v) => /^es([-_]|$)/i.test(v.lang));
+    if (!vs.length) return null;
+    const punto = (v) => (/natural|online|neural|wavenet/i.test(v.name) ? 40 : 0) + (/google/i.test(v.name) ? 20 : 0)
+      + (/(bo|419|us|mx|ar|co|pe|cl)$/i.test(v.lang.replace("_", "-")) ? 15 : 0)
+      + (/dalia|elena|helena|sabina|paulina|m[oó]nica|laura|lupe|paloma|camila|valentina|ximena|female|mujer/i.test(v.name) ? 10 : 0)
+      + (v.localService ? 0 : 3);
+    return vs.sort((a, b) => punto(b) - punto(a))[0];
+  }
+  if ("speechSynthesis" in window) {
+    VOZ_NAV = elegirVoz();
+    speechSynthesis.onvoiceschanged = () => { VOZ_NAV = elegirVoz(); };
+  }
+
+  /* opciones: { nube, codigo, token(), nombre(), materia, estado: {activa, pausada, voz}, pagina: elemento o null, alSinRegistro() } */
+  function montar(op) {
+    estilo();
+    const clave = "tutora.historial." + (op.codigo || "");
+    const claveSonido = "tutora.sonido";
+    let hist = [];
+    try { hist = JSON.parse(sessionStorage.getItem(clave) || "[]"); } catch (e) { hist = []; }
+    let panel = null, boton = null, ocupado = false, cara = null, escena = null;
+    let sonido = localStorage.getItem(claveSonido) !== "0";
+    const natural = () => !!(op.estado && op.estado.voz === "natural");
+    let actx = null, fuente = null, hablando = false, animar = 0, reco = null;
+
+    async function nube(ruta, datos) {
+      const r = await fetch(op.nube + ruta, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(datos) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw Object.assign(new Error(j.mensaje || "No hay conexión. Intenta de nuevo."), { codigo: j.error });
+      return j;
+    }
+    const guardarHist = () => { try { sessionStorage.setItem(clave, JSON.stringify(hist.slice(-20))); } catch (e) { /* nada */ } };
+
+    function estado(clase, texto) {
+      if (!escena) return;
+      escena.classList.remove("piensa", "escucha", "habla");
+      if (clase) escena.classList.add(clase);
+      escena.querySelector(".tu-estado").textContent = texto || (sonido ? "Te escucho y te respondo" : "Sonido apagado: lee mis respuestas");
+    }
+
+    function agregar(tipo, html) {
+      const m = document.createElement("div");
+      m.className = "tu-m " + tipo;
+      m.innerHTML = html;
+      panel.querySelector(".tu-msgs").appendChild(m);
+      m.scrollIntoView({ block: "end", behavior: "smooth" });
+      return m;
+    }
+
+    /* ---------------- hablar */
+    function callar() {
+      clearInterval(animar);
+      if (fuente) { try { fuente.stop(); } catch (e) { /* ya paró */ } fuente = null; }
+      if ("speechSynthesis" in window) speechSynthesis.cancel();
+      hablando = false;
+      if (cara) cara.ponBoca(0);
+      estado("");
+      actualizarCtrl();
+    }
+    /* el navegador solo deja sonar después de un toque: se "despierta" el audio en el mismo clic */
+    function despertar() {
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC && !actx) actx = new AC();
+        if (actx && actx.state === "suspended") actx.resume();
+      } catch (e) { actx = null; }
+      if (!natural() && "speechSynthesis" in window && !despertar.hecho) {
+        const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); despertar.hecho = true;
+      }
+    }
+    /* la boca se mueve con un reloj (no con cuadros de animación: así sigue aunque el navegador ahorre energía) */
+    function bocaConVolumen(analizador) {
+      const datos = new Uint8Array(analizador.fftSize);
+      let nivelSuave = 0;
+      clearInterval(animar);
+      animar = setInterval(() => {
+        analizador.getByteTimeDomainData(datos);
+        let s = 0;
+        for (let i = 0; i < datos.length; i++) { const v = (datos[i] - 128) / 128; s += v * v; }
+        nivelSuave = nivelSuave * 0.4 + Math.sqrt(s / datos.length) * 0.6;
+        cara.ponBoca(nivelSuave < 0.025 ? 0 : nivelSuave < 0.085 ? 1 : 2);
+      }, 70);
+    }
+    /* voz del celular: no se puede medir su volumen, así que la boca sigue un ritmo de sílabas */
+    function bocaSimulada() {
+      const patron = [1, 2, 1, 2, 2, 1, 0, 1, 2, 1, 0];
+      let k = 0, salto = 0;
+      clearInterval(animar);
+      animar = setInterval(() => {
+        if (salto-- > 0) return;
+        cara.ponBoca(patron[k++ % patron.length]); salto = Math.random() < 0.3 ? 1 : 0;
+      }, 75);
+      return () => { clearInterval(animar); cara.ponBoca(0); };
+    }
+    async function tocarAudio(buf) {
+      if (!actx) throw new Error("sin audio");
+      const audio = await actx.decodeAudioData(buf.slice(0));
+      callar();
+      const src = actx.createBufferSource(), an = actx.createAnalyser();
+      an.fftSize = 512;
+      src.buffer = audio; src.connect(an); an.connect(actx.destination);
+      fuente = src; hablando = true; estado("habla", "Hablando… (toca mi cara para callarme)"); actualizarCtrl();
+      bocaConVolumen(an);
+      src.onended = () => { if (fuente === src) { fuente = null; callar(); } };
+      src.start();
+    }
+    function hablarNavegador(texto) {
+      if (!("speechSynthesis" in window) || !texto) return false;
+      callar();
+      const u = new SpeechSynthesisUtterance(texto);
+      VOZ_NAV = VOZ_NAV || elegirVoz();
+      if (VOZ_NAV) { u.voice = VOZ_NAV; u.lang = VOZ_NAV.lang; } else u.lang = "es-419";
+      u.rate = 1.02; u.pitch = 1.05;
+      let parar = null;
+      u.onstart = () => { hablando = true; estado("habla", "Hablando… (toca mi cara para callarme)"); actualizarCtrl(); parar = bocaSimulada(); };
+      u.onend = u.onerror = () => { if (parar) parar(); hablando = false; estado(""); actualizarCtrl(); };
+      speechSynthesis.speak(u);
+      return true;
+    }
+    /* dice una respuesta: con la voz natural (nube) si el docente la eligió; si falla, con la del celular */
+    async function decir(texto, { saludo = false, audio = null } = {}) {
+      if (!sonido) return null;
+      if (natural()) {
+        try {
+          let buf = audio;
+          if (!buf) {
+            estado("piensa", "Preparando mi voz…");
+            const r = await fetch(op.nube + "/tutora/voz", { method: "POST", headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ token: op.token(), saludo }) });
+            if (!r.ok) throw new Error("voz");
+            buf = await r.arrayBuffer();
+          }
+          await tocarAudio(buf);
+          return buf;
+        } catch (e) { estado(""); /* sigue con la voz del celular */ }
+      }
+      hablarNavegador(paraDecir(texto));
+      return null;
+    }
+
+    /* ---------------- micrófono */
+    const RECO = window.SpeechRecognition || window.webkitSpeechRecognition;
+    function escuchar() {
+      if (!RECO) return;
+      if (reco) { reco.stop(); return; }
+      callar(); despertar();
+      const ta = panel.querySelector("textarea"), mic = panel.querySelector(".mic");
+      reco = new RECO();
+      const idioma = (navigator.language || "").toLowerCase().startsWith("es") ? navigator.language : "es-BO";
+      reco.lang = idioma; reco.interimResults = true; reco.continuous = false; reco.maxAlternatives = 1;
+      let final = "";
+      reco.onresult = (ev) => {
+        let provisional = "";
+        for (let i = ev.resultIndex; i < ev.results.length; i++) {
+          if (ev.results[i].isFinal) final += ev.results[i][0].transcript; else provisional += ev.results[i][0].transcript;
+        }
+        ta.value = (final + " " + provisional).trim();
+      };
+      reco.onerror = (ev) => {
+        if (ev.error === "not-allowed" || ev.error === "service-not-allowed") agregar("tuaviso", "🎤 Tu navegador no dio permiso al micrófono. Puedes escribir tu pregunta.");
+      };
+      reco.onend = () => {
+        reco = null; mic.classList.remove("on"); estado("");
+        if (ta.value.trim().length >= 3) { if (!sonido) { sonido = true; localStorage.setItem(claveSonido, "1"); actualizarCtrl(); } enviar(); }
+      };
+      mic.classList.add("on"); estado("escucha", "Te escucho… habla y espera un momento");
+      try { reco.start(); } catch (e) { reco = null; mic.classList.remove("on"); estado(""); }
+    }
+
+    function actualizarCtrl() {
+      if (!panel) return;
+      const b = panel.querySelector("[data-sonido]");
+      b.textContent = hablando ? "⏹" : sonido ? "🔊" : "🔇";
+      b.title = hablando ? "Callar" : sonido ? "Apagar el sonido" : "Encender el sonido";
+    }
+
+    function abrir() {
+      despertar();
+      if (panel) { panel.style.display = "flex"; if (boton) boton.style.display = "none"; panel.querySelector("textarea").focus(); return; }
+      panel = document.createElement("div");
+      panel.className = "tu-panel" + (op.pagina ? " pagina" : "");
+      panel.innerHTML = `<div class="tu-escena" title="Toca para callarla"><div class="tu-cuerpo"></div><div class="tu-aro"></div>
+          <div class="tu-rotulo"><b>Amel<span>IA</span></b><small>Tutora de ${esc(op.materia || "la materia")}</small><br><span class="tu-estado"></span></div>
+          <div class="tu-ctrl"><button data-sonido></button>${op.pagina ? "" : `<button title="Cerrar" data-cerrar>×</button>`}</div></div>
+        <div class="tu-chat"><div class="tu-msgs"></div>
+        <div class="tu-pie">${RECO ? `<button class="mic" title="Háblale" data-mic>🎤</button>` : ""}<textarea rows="1" placeholder="${RECO ? "Escribe o toca 🎤…" : "Escribe tu pregunta sobre la materia…"}" maxlength="600"></textarea><button data-enviar>Enviar</button></div>
+        <div class="tu-nota">Responde solo con el material de tu docente. Puede equivocarse: ante la duda, pregunta en clase.</div></div>`;
+      (op.pagina || document.body).appendChild(panel);
+      escena = panel.querySelector(".tu-escena");
+      cara = crearCara(escena);
+      estado("");
+      actualizarCtrl();
+      if (boton) boton.style.display = "none";
+      const cerrar = panel.querySelector("[data-cerrar]");
+      if (cerrar) cerrar.onclick = (e) => { e.stopPropagation(); callar(); if (reco) reco.abort(); panel.style.display = "none"; if (boton) boton.style.display = "flex"; };
+      panel.querySelector("[data-sonido]").onclick = (e) => {
+        e.stopPropagation();
+        if (hablando) { callar(); return; }
+        sonido = !sonido; localStorage.setItem(claveSonido, sonido ? "1" : "0"); estado(""); actualizarCtrl();
+      };
+      escena.onclick = () => { if (hablando) callar(); };
+      const ta = panel.querySelector("textarea"), env = panel.querySelector("[data-enviar]");
+      ta.addEventListener("input", () => { ta.style.height = "auto"; ta.style.height = Math.min(110, ta.scrollHeight) + "px"; });
+      ta.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); enviar(); } });
+      env.onclick = enviar;
+      if (RECO) panel.querySelector("[data-mic]").onclick = escuchar;
+      const nombre = ((op.nombre && op.nombre()) || "").split(" ")[0];
+      const hola = `¡Hola${nombre ? " " + nombre : ""}! Soy AmelIA, tu tutora de ${op.materia || "la materia"}. Pregúntame lo que no entendiste del libro o de las clases y te lo explico paso a paso.`;
+      agregar("ella", formato(hola));
+      if (op.estado && op.estado.pausada) agregar("tuaviso", "⏸️ La tutora está en pausa por ahora (por ejemplo, durante un examen).");
+      hist.forEach((h) => { agregar("yo", esc(h.p)); respuestaEn(agregar("ella" + (h.f ? " fuera" : ""), ""), h.r, h.d, null); });
+      if (!hist.length) {
+        const sug = agregar("tuaviso", `<div class="tu-sug"><button>Explícame el tema más importante</button><button>Dame un ejemplo con números</button><button>¿Qué error es frecuente?</button></div>`);
+        sug.querySelectorAll("button").forEach((b) => { b.onclick = () => { ta.value = b.textContent; sug.remove(); enviar(); }; });
+      }
+      /* saluda en voz alta una vez por sesión (el clic que abrió la tutora permite el sonido) */
+      const claveSaludo = "tutora.saludo." + (op.codigo || "");
+      if (!sessionStorage.getItem(claveSaludo) && !(op.estado && op.estado.pausada) && op.token()) {
+        sessionStorage.setItem(claveSaludo, "1");
+        decir(`¡Hola${nombre ? " " + nombre : ""}! Soy AmelIA, tu tutora de ${op.materia || "la materia"}. ¿Qué quieres repasar hoy?`, { saludo: true });
+      }
+      ta.focus();
+    }
+
+    /* pinta una respuesta con su botón «Escuchar» */
+    function respuestaEn(m, texto, hablado, audio) {
+      m.innerHTML = formato(texto) + `<button class="tu-oir">🔊 Escuchar</button>`;
+      let buf = audio;
+      m.querySelector(".tu-oir").onclick = async () => {
+        despertar();
+        if (!sonido) { sonido = true; localStorage.setItem(claveSonido, "1"); actualizarCtrl(); }
+        if (natural() && buf) { await tocarAudio(buf).catch(() => hablarNavegador(paraDecir(hablado || texto))); return; }
+        hablarNavegador(paraDecir(hablado || texto));
+      };
+      return (b) => { buf = b; };
+    }
+
+    async function enviar() {
+      if (ocupado) return;
+      const ta = panel.querySelector("textarea"), env = panel.querySelector("[data-enviar]");
+      const p = ta.value.trim();
+      if (p.length < 3) return;
+      const token = op.token();
+      if (!token) { if (op.alSinRegistro) op.alSinRegistro(); return; }
+      despertar(); callar();
+      const sug = panel.querySelector(".tu-sug");
+      if (sug) sug.parentElement.remove();
+      ocupado = true; env.disabled = true; ta.value = ""; ta.style.height = "auto";
+      agregar("yo", esc(p));
+      const espera = agregar("ella", `<span class="tu-escribiendo"><i></i><i></i><i></i></span>`);
+      estado("piensa", "Pensando…");
+      try {
+        const r = await nube("/tutora", { token, pregunta: p, historial: hist.slice(-3).map((h) => ({ p: h.p, r: h.r })) });
+        espera.className = "tu-m ella" + (r.en_material ? "" : " fuera");
+        const guardarAudio = respuestaEn(espera, r.respuesta, r.decir, null);
+        espera.scrollIntoView({ block: "end", behavior: "smooth" });
+        hist.push({ p, r: r.respuesta, d: r.decir || "", f: !r.en_material }); guardarHist();
+        if (r.quedan != null && r.quedan <= 3) agregar("tuaviso", r.quedan > 0 ? `Te quedan ${r.quedan} pregunta${r.quedan === 1 ? "" : "s"} por hoy.` : "Llegaste al límite de preguntas de hoy.");
+        estado("");
+        decir(r.decir || r.respuesta).then((b) => { if (b) guardarAudio(b); });
+      } catch (e) {
+        espera.className = "tu-m tuaviso";
+        espera.textContent = (e.codigo === "pausa" ? "⏸️ " : "⚠️ ") + e.message;
+        estado("");
+        if (e.codigo === "sin_registro" && op.alSinRegistro) op.alSinRegistro();
+      }
+      ocupado = false; env.disabled = false;
+      if (!("ontouchstart" in window)) ta.focus();
+    }
+
+    if (op.pagina) { abrir(); return { abrir }; }
+    boton = document.createElement("button");
+    boton.className = "tu-boton";
+    boton.innerHTML = `<img src="${IMG}amelia_cara.webp" alt=""> Pregúntale a AmelIA`;
+    boton.onclick = abrir;
+    document.body.appendChild(boton);
+    return { abrir };
+  }
+
+  window.TutoraAmelIA = { montar };
+})();

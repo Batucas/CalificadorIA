@@ -97,7 +97,15 @@
   .recurso h4 { margin: 4px 0 6px; font-size: 16px; } .recurso p { margin: 0; color: var(--suave); font-size: 14px; }
   .recurso .nota { margin-top: 8px; font-size: 13px; font-weight: 700; color: var(--bien); }
   .video { aspect-ratio: 16/9; border-radius: var(--radio); overflow: hidden; background: #000; }
-  .video iframe { width: 100%; height: 100%; border: 0; }
+  .video iframe, .video #reproductor { width: 100%; height: 100%; border: 0; }
+  .videos { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
+  .video-card { background: var(--tarjeta); border: 1px solid var(--linea); border-radius: var(--radio); overflow: hidden; box-shadow: var(--sombra); padding: 0; text-align: left; cursor: pointer; font: inherit; color: var(--tinta); transition: transform .15s; }
+  .video-card:hover { transform: translateY(-3px); }
+  .video-card .mini { position: relative; aspect-ratio: 16/9; background: #1b2440; }
+  .video-card .mini img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .video-card .play { position: absolute; inset: 0; margin: auto; width: 54px; height: 54px; border-radius: 50%; background: rgba(0,0,0,.6); color: #fff; display: grid; place-items: center; font-size: 22px; }
+  .video-card .visto { position: absolute; top: 8px; left: 8px; background: #fff; color: var(--bien); font-weight: 700; font-size: 12px; border-radius: 99px; padding: 3px 9px; }
+  .video-card .cue { padding: 12px 14px; } .video-card h4 { margin: 0 0 4px; font-size: 15px; } .video-card p { margin: 0; color: var(--suave); font-size: 13px; }
   /* autoevaluación */
   .quiz-cab { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px; }
   .quiz-punto { display: flex; gap: 6px; } .quiz-punto i { width: 26px; height: 8px; border-radius: 4px; background: #e3e7f0; display: block; }
@@ -144,6 +152,7 @@
 <script src="presentacion.js?v=2.13.0"></script>
 <script src="../escape/escape.js?v=2.13.0"></script>
 <script src="../caso/caso.js?v=2.13.0"></script>
-<script src="visor.js?v=2.13.0"></script>
+<script src="../tutora/tutora.js?v=2.19.0"></script>
+<script src="visor.js?v=2.19.0"></script>
 </body>
 </html>

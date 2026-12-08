@@ -19,9 +19,12 @@ let SITIO = null, B = [], yo = null;
 const CLAVE = "micrositio." + CODIGO;
 const leerYo = () => { try { return JSON.parse(localStorage.getItem(CLAVE) || "null"); } catch (e) { return null; } };
 const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(yo)); } catch (e) {} };
-const SECCIONES_TODAS = [["intro", "🎯", "Introducción"], ["libro", "📖", "Libro del bloque"], ["ejercicios", "🧮", "Ejercicios resueltos"], ["recursos", "✨", "Actividades y recursos"], ["auto", "🧠", "Autoevaluación"]];
+const SECCIONES_TODAS = [["intro", "🎯", "Introducción"], ["libro", "📖", "Libro del bloque"], ["ejercicios", "🧮", "Ejercicios resueltos"], ["videos", "🎬", "Videos"], ["recursos", "✨", "Actividades y recursos"], ["auto", "🧠", "Autoevaluación"]];
+const videosDe = (b) => (b.recursos || []).filter((r) => r.tipo === "video");
+const actividadesDe = (b) => (b.recursos || []).filter((r) => r.tipo !== "video");
 const secciones = (b) => SECCIONES_TODAS.filter(([k]) => (k === "libro" ? (b.capitulos || []).length : k === "ejercicios" ? (b.ejercicios || []).length
-  : k === "auto" ? (b.autoevaluacion || []).length : k === "recursos" ? (b.recursos || []).length : true) && (SITIO.mostrar || {})[k] !== false);
+  : k === "auto" ? (b.autoevaluacion || []).length : k === "videos" ? videosDe(b).length : k === "recursos" ? actividadesDe(b).length : true)
+  && (SITIO.mostrar || {})[k] !== false);
 
 function enviarNota(actividad, titulo, nota) {
   yo.notas[actividad] = Math.max(nota, yo.notas[actividad] ?? 0); guardar();
@@ -75,7 +78,7 @@ function inicio() {
     ${(SITIO.avisos || []).length ? `<div class="titulo-seccion"><h2>📣 Avisos</h2></div>${SITIO.avisos.map((a) => `<div class="caja aviso" style="margin-bottom:10px"><h3>${esc(a.titulo)}</h3><div>${rico(a.texto)}</div><small style="color:var(--suave)">${esc(a.fecha || "")}</small></div>`).join("")}` : ""}
     <div class="titulo-seccion"><h2>📚 Bloques de la materia</h2></div>
     <div class="bloques">${B.map((b, i) => `<button class="bloque-card" data-b="${i}"><span class="ico">${b.icono || "📘"}</span><span class="n">Bloque ${i + 1}</span><h3>${esc(b.titulo)}</h3>
-      <div class="barra-avance"><i style="width:${avanceBloque(i)}%"></i></div><small>${avanceBloque(i)}%${(b.capitulos || []).length ? ` · ${b.capitulos.length} temas` : ""}${(b.recursos || []).length ? ` · ${b.recursos.length} recursos` : ""}${yo.notas[`auto:${i}`] != null ? ` · autoevaluación: <b>${yo.notas[`auto:${i}`]}</b>` : ""}</small></button>`).join("")}</div>
+      <div class="barra-avance"><i style="width:${avanceBloque(i)}%"></i></div><small>${avanceBloque(i)}%${(b.capitulos || []).length ? ` · ${b.capitulos.length} temas` : ""}${videosDe(b).length ? ` · ${videosDe(b).length} videos` : ""}${actividadesDe(b).length ? ` · ${actividadesDe(b).length} recursos` : ""}${yo.notas[`auto:${i}`] != null ? ` · autoevaluación: <b>${yo.notas[`auto:${i}`]}</b>` : ""}</small></button>`).join("")}</div>
     ${SITIO.presentacion_docente || (SITIO.reglas || []).length ? `<div class="grid2" style="margin-top:22px">
       ${SITIO.presentacion_docente ? `<div class="caja"><h3>👨‍🏫 Tu docente</h3><b>${esc(SITIO.docente)}</b><p style="margin:6px 0 0;color:var(--suave)">${esc(SITIO.presentacion_docente)}</p></div>` : ""}
       ${(SITIO.reglas || []).length ? `<div class="caja"><h3>📋 Reglas de la materia</h3>${SITIO.reglas.map((r) => `<details class="regla"><summary>${esc(r.titulo)}</summary><p style="margin:8px 0 0">${esc(r.texto)}</p></details>`).join("")}</div>` : ""}</div>` : ""}
@@ -112,6 +115,45 @@ function abrirCompleto(r, b) {
   if (r.tipo === "presentacion") window.Presentacion.crear(r.datos, dentro, { alTerminar: (n) => enviarNota(`presentacion:${r.id}`, r.titulo, n) });
   else if (r.tipo === "caso") window.Caso.crear(dentro, r.datos, { alTerminar: (res) => enviarNota(`caso:${r.id}`, r.titulo, res.nota) });
   else window.Escape.crear(dentro, r.datos, { alTerminar: (res) => enviarNota(`escape:${r.id}`, r.titulo, res.nota) });
+}
+
+/* ---------------- un video dentro del bloque (los de YouTube avisan cuándo terminan: se registra «visto») */
+let apiYouTube = null;
+function cargarApiYouTube() {
+  if (!apiYouTube) apiYouTube = new Promise((listo, falla) => {
+    if (window.YT && window.YT.Player) return listo(window.YT);
+    window.onYouTubeIframeAPIReady = () => listo(window.YT);
+    const s = document.createElement("script"); s.src = "https://www.youtube.com/iframe_api";
+    s.onerror = () => { apiYouTube = null; falla(new Error("sin_api")); };
+    document.head.appendChild(s);
+    setTimeout(() => falla(new Error("lento")), 8000);   // si no carga, se ve igual (sin registrar «visto»)
+  });
+  return apiYouTube;
+}
+function verVideo(r, i) {
+  const caja = $("#vid");
+  caja.innerHTML = `<div class="caja" style="margin-bottom:16px"><h3 style="margin-top:0">🎬 ${esc(r.titulo)}</h3><div class="video"><div id="reproductor"></div></div>
+    <div id="vEstado" style="color:var(--suave);font-size:14px;margin-top:8px"></div></div>`;
+  caja.scrollIntoView({ behavior: "smooth" });
+  if (!r.youtube) {
+    $("#reproductor").outerHTML = `<iframe src="https://drive.google.com/file/d/${encodeURIComponent(r.drive)}/preview" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>`;
+    return;
+  }
+  const marcar = () => {
+    if (!r.id || yo.notas[r.id] != null) return;
+    enviarNota(r.id, `Video: ${r.titulo} · Bloque ${i + 1}`, 100);
+    $("#vEstado").textContent = "✅ Video visto: tu docente ya lo sabe.";
+    const tarjeta = document.querySelector(`.video-card .mini img[src*="${r.youtube}"]`);
+    if (tarjeta && !tarjeta.parentNode.querySelector(".visto")) tarjeta.insertAdjacentHTML("afterend", `<span class="visto">✅ Visto</span>`);
+  };
+  if (r.id && yo.notas[r.id] != null) $("#vEstado").textContent = "✅ Ya lo viste. Puedes repasarlo cuantas veces quieras.";
+  cargarApiYouTube().then((YT) => new YT.Player("reproductor", {
+    videoId: r.youtube, host: "https://www.youtube-nocookie.com",
+    playerVars: { autoplay: 1, rel: 0, playsinline: 1 },
+    events: { onStateChange: (e) => { if (e.data === YT.PlayerState.ENDED) marcar(); } },
+  })).catch(() => {
+    $("#reproductor").outerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(r.youtube)}?autoplay=1" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>`;
+  });
 }
 
 /* ---------------- un bloque */
@@ -157,8 +199,15 @@ function bloque(i, sec) {
       if (ocultos.length) { ocultos[0].classList.add("ver"); x.textContent = ocultos.length > 1 ? "Siguiente paso" : "Ver la respuesta"; }
       else { caja.querySelector(".respuesta").classList.add("ver"); x.remove(); }
     });
+  } else if (sec === "videos") {
+    const L = videosDe(b);
+    const mini = (r) => r.youtube ? `https://i.ytimg.com/vi/${encodeURIComponent(r.youtube)}/hqdefault.jpg` : `https://drive.google.com/thumbnail?id=${encodeURIComponent(r.drive)}&sz=w480`;
+    P.innerHTML = `<div id="vid"></div><p style="color:var(--suave);margin-top:0">Toca un video para verlo aquí mismo.${L.some((r) => r.id) ? " Los que veas completos quedan marcados ✅." : ""}</p>
+      <div class="videos">${L.map((r, j) => `<button class="video-card" data-v="${j}"><div class="mini"><img src="${mini(r)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'"><span class="play">▶</span>
+        ${r.id && yo.notas[r.id] != null ? `<span class="visto">✅ Visto</span>` : ""}</div><div class="cue"><h4>${esc(r.titulo)}</h4>${r.texto ? `<p>${esc(r.texto)}</p>` : ""}</div></button>`).join("")}</div>`;
+    P.querySelectorAll("[data-v]").forEach((x) => x.onclick = () => verVideo(L[+x.dataset.v], i));
   } else if (sec === "recursos") {
-    const R = b.recursos || [];
+    const R = actividadesDe(b);
     const ESTILO = { presentacion: ["🖼️", "#e6effb", "Presentación interactiva"], escape: ["🗝️", "#3a2a1d", "Escape room"], caso: ["🧭", "#16233d", "Caso con decisiones"], video: ["🎬", "#fdecef", "Video"],
                      calculadora: ["🧮", "#eef7f5", "Calculadora"], enlace: ["🔗", "#f3f0fb", "Enlace o archivo"] };
     P.innerHTML = `<p style="color:var(--suave);margin-top:0">Lo que tu docente preparó para este bloque.</p><div class="recursos">${R.map((r, j) => { const [ic, fondo, tipo] = ESTILO[r.tipo] || ESTILO.enlace;
@@ -218,7 +267,8 @@ async function resultados() {
 
 async function arrancar() {
   if (!CODIGO) { $("#app").innerHTML = `<div class="caja" style="max-width:520px;margin:60px auto;text-align:center"><h2>🔗 Falta el código</h2><p>Abre el enlace o el QR que te dio tu docente.</p></div>`; return; }
-  try { const r = await nube(`/sitio?c=${CODIGO}`); SITIO = r.datos; B = SITIO.bloques || []; }
+  let tutora = null;
+  try { const r = await nube(`/sitio?c=${CODIGO}`); SITIO = r.datos; B = SITIO.bloques || []; tutora = r.tutora; }
   catch (e) { $("#app").innerHTML = `<div class="caja" style="max-width:520px;margin:60px auto;text-align:center"><h2>😕 No se pudo abrir</h2><p>${esc(e.message)}</p></div>`; return; }
   document.title = `${SITIO.materia} · Micrositio`;
   $("#barraMateria").innerHTML = `${esc(SITIO.materia)}<small>${esc([SITIO.sigla, SITIO.docente].filter(Boolean).join(" · "))}</small>`;
@@ -227,6 +277,10 @@ async function arrancar() {
   yo = leerYo() || { token: "", nombre: "", carnet: "", notas: {}, visto: {} };
   yo.notas = yo.notas || {};
   inicio();
+  if (tutora && tutora.activa && window.TutoraAmelIA) {   // tutora de la materia: botón flotante
+    TutoraAmelIA.montar({ nube: NUBE, codigo: CODIGO, materia: SITIO.materia, estado: tutora, token: () => yo.token, nombre: () => yo.nombre,
+      alSinRegistro: () => { yo.token = ""; guardar(); registro(inicio); } });
+  }
   if (!yo.token) registro(inicio);
   else nube(`/mis?token=${encodeURIComponent(yo.token)}`).then((r) => { yo.notas = { ...yo.notas, ...r.notas }; guardar(); }).catch((e) => { if (e.codigo === "sin_registro") { yo.token = ""; guardar(); registro(inicio); } });
 }
