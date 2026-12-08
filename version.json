@@ -1,11 +1,11 @@
 {
-  "version": "2.21.0",
+  "version": "2.22.0",
   "descarga": "https://github.com/Batucas/CalificadorIA/releases/latest/download/Instalar_Calificador_IA.exe",
   "portal": "https://batucas.github.io/CalificadorIA/",
   "novedades": [
-    "Tu material igual en todas tus computadoras: se sincroniza solo con tu cuenta AmelIA",
-    "Lo que haces en aula (Pulso, pizarras, apuntes) aparece en tu PC de la oficina",
-    "Aviso «Nube: al día» en el menú, con botón «Sincronizar ahora»",
-    "Instálala primero en la computadora de clase y luego en la otra"
+    "Nuevo «Mi semana»: tus clases de todas las materias, día por día, con sesión, lo que se hace en aula y lo que vence",
+    "En Inicio, tarjeta con tu próxima clase («Hoy» o «Mañana»)",
+    "Mensajes listos para el grupo de WhatsApp: la semana de cada materia y recordatorios de entrega",
+    "Botón Pulso desde el calendario: abre la clase con el tema y el curso de Moodle ya elegidos"
   ]
 }
