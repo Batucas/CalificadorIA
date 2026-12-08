@@ -1,11 +1,11 @@
 {
-  "version": "2.19.0",
+  "version": "2.20.0",
   "descarga": "https://github.com/Batucas/CalificadorIA/releases/latest/download/Instalar_Calificador_IA.exe",
   "portal": "https://batucas.github.io/CalificadorIA/",
   "novedades": [
-    "Micrositio: videos de YouTube o Drive en cada bloque",
-    "Apuntes de clase: foto de la pizarra → apuntes, infografía y mapa conceptual",
-    "Graba tu clase: transcripción, apuntes y pódcast de repaso",
-    "Tutora AmelIA de la materia, con cara, voz y micrófono"
+    "Tutora AmelIA con lugar propio en el menú: pruébala antes de compartirla",
+    "Ya no necesitas micrositio: enciéndela en cualquier materia armada",
+    "Enlace y QR listos para pegar en Moodle",
+    "Aviso cuando la materia tiene poco contenido para la tutora"
   ]
 }

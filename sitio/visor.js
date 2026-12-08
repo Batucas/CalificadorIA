@@ -270,6 +270,7 @@ async function arrancar() {
   let tutora = null;
   try { const r = await nube(`/sitio?c=${CODIGO}`); SITIO = r.datos; B = SITIO.bloques || []; tutora = r.tutora; }
   catch (e) { $("#app").innerHTML = `<div class="caja" style="max-width:520px;margin:60px auto;text-align:center"><h2>😕 No se pudo abrir</h2><p>${esc(e.message)}</p></div>`; return; }
+  if (SITIO.solo_tutora) { location.replace(`../tutora/?c=${CODIGO}`); return; }   // la materia solo tiene tutora, sin micrositio
   document.title = `${SITIO.materia} · Micrositio`;
   $("#barraMateria").innerHTML = `${esc(SITIO.materia)}<small>${esc([SITIO.sigla, SITIO.docente].filter(Boolean).join(" · "))}</small>`;
   $("#btnInicio").onclick = () => inicio();
