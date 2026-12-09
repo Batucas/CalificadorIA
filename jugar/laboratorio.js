@@ -8,55 +8,105 @@
                                     sola) y se rechaza si el periodo ya se cerró o la orden no es válida.
      CalificadorLab.escuchar(fn)  → fn(estado) cada vez que llega algo nuevo (cada 3 s). Devuelve una función para parar.
         estado = {fase, periodo, eventos: [{periodo, datos}], ordenes: [{n, periodo, cid, datos}] (las del equipo),
-                  pendientes: [{cid, periodo, datos}], rechazadas: [{cid, periodo, datos, motivo}], conectado, equipos}
+                  pendientes: [{cid, periodo, datos}], rechazadas: [{cid, periodo, datos, motivo}], conectado, equipos,
+                  desfase (ms que hay que sumar a Date.now() para tener la hora del servidor)}
    Usa las funciones nube(), leer(), guardar(), esc(), aviso() y las variables codigo y sala de index.html. */
 "use strict";
 
-function elegirLab() {
+// grupos elegidos por cada estudiante y hora del servidor: función «calificador-grupos» de la nube
+const GRUPOS = () => NUBE.replace(/\/calificador$/, "/calificador-grupos");   // NUBE se define después, en index.html
+async function grupos(ruta, datos) {
+  const r = await fetch(GRUPOS() + ruta, datos ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(datos) } : {});
+  let j = {}; try { j = await r.json(); } catch (e) {}
+  if (!r.ok) throw new Error(j.mensaje || "No hay conexión con el servidor. Revisa tu internet.");
+  return j;
+}
+async function infoGrupos() {
+  try { const g = await grupos(`/sala?codigo=${codigo}`); sala.elige = !!g.elige; sala.tope = g.tope; sala.cupos = g.cupos || []; }
+  catch (e) { if (sala.elige === undefined) sala.elige = false; }
+}
+
+async function elegirLab() {
+  if (sala.elige === undefined) { $("#caja").innerHTML = `<div class="marca">🧪 Laboratorio en vivo</div><h1>Un momento…</h1>`; await infoGrupos(); }
   const previo = leer(`vivo.${codigo}`);
-  const caja = $("#caja"), conLista = sala.alumnos.length > 0;
+  const caja = $("#caja"), conLista = sala.alumnos.length > 0, elige = !!sala.elige;
+  const sinTilde = (t) => String(t).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+  sala.alumnos = sala.alumnos.slice().sort((a, b) => a.nombre.localeCompare(b.nombre, "es", { sensitivity: "base" }));
+  const tope = Number(sala.tope) || 0, cupos = sala.cupos || [];
+  const botonesGrupos = () => sala.equipos.map((e, k) => {
+    const n = Number(cupos[k]) || 0, lleno = tope > 0 && n >= tope;
+    return `<button data-k="${k}" ${lleno ? "disabled" : ""}>${esc(e)} <small>${tope ? `${n}/${tope}` : `${n} adentro`}${lleno ? " · completo" : ""}</small></button>`;
+  }).join("");
   caja.innerHTML = `<div class="marca">🧪 Laboratorio en vivo</div>
     <h1>${esc(sala.titulo)}</h1>
-    <p>${conLista ? "Busca tu nombre: entras directo a tu equipo." : "Elige tu equipo. Pueden entrar varios integrantes con su propio celular o laptop."}
+    <p>${elige ? (conLista ? "Busca tu nombre y elige tu grupo." : "Escribe tu nombre y elige tu grupo.")
+      : conLista ? "Busca tu nombre: entras directo a tu equipo." : "Elige tu equipo. Pueden entrar varios integrantes con su propio celular o laptop."}
       Las noticias del docente llegan solas a tu pantalla.</p>
     ${previo ? `<p>Ya entraste como <b>${esc(previo.nombre)}</b>${previo.nombre_equipo && previo.nombre_equipo !== previo.nombre ? ` (equipo ${esc(previo.nombre_equipo)})` : ""}.</p>
       <button class="grande" id="seguir">▶ Seguir</button>
-      <p class="nota">¿No eres tú? <a href="#" id="otro" style="color:#a5b4fc">Entrar de nuevo</a></p>` : conLista ? `
-      <label for="filtro">Busca tu nombre</label><input id="filtro" placeholder="Escribe tu apellido o nombre" autocomplete="off">
-      <div class="lista" id="lista"></div>
-      <button class="grande" id="unirme" disabled>Soy yo, ¡a trabajar!</button>` : `
-      <label>Tu equipo</label><div class="lista" id="lista">${sala.equipos.map((e, k) => `<button data-k="${k}">${esc(e)}</button>`).join("")}</div>
-      <button class="grande" id="unirme" disabled>¡Entrar con mi equipo!</button>`}
+      <p class="nota">¿No eres tú? <a href="#" id="otro" style="color:#a5b4fc">Entrar de nuevo</a></p>` : `
+      ${conLista ? `<label for="filtro">1. Busca tu nombre</label><input id="filtro" placeholder="Escribe tu apellido o nombre" autocomplete="off">
+        <div class="lista" id="lista"></div>`
+      : elige ? `<label for="apodo">1. Tu nombre</label><input id="apodo" maxlength="40" placeholder="Nombre y apellido" autocomplete="off">` : ""}
+      ${elige ? `<label style="margin-top:12px;display:block">2. Elige tu grupo</label><div class="lista" id="grupos">${botonesGrupos()}</div>`
+      : !conLista ? `<label>Tu equipo</label><div class="lista" id="grupos">${sala.equipos.map((e, k) => `<button data-k="${k}">${esc(e)}</button>`).join("")}</div>` : ""}
+      <button class="grande" id="unirme" disabled>${elige || conLista ? "¡Entrar!" : "¡Entrar con mi equipo!"}</button>`}
     <div id="msg"></div>`;
   if (previo) {
     $("#seguir").onclick = () => abrirLab(previo);
     $("#otro").onclick = (e) => { e.preventDefault(); guardar(`vivo.${codigo}`, null); elegirLab(); };
     return;
   }
-  let elegido = "";
-  const sinTilde = (t) => t.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+  let alumno = "", grupo = "";
+  const listo = () => {
+    const nombreOk = conLista ? !!alumno : elige ? ($("#apodo").value.trim().length >= 2) : true;
+    const grupoOk = elige || !conLista ? grupo !== "" : true;
+    $("#unirme").disabled = !(nombreOk && grupoOk);
+  };
   const pintar = () => {
-    if (!conLista) { document.querySelectorAll("#lista button").forEach((b) => b.classList.toggle("sel", b.dataset.k === elegido)); return; }
-    const f = sinTilde($("#filtro").value || "");
-    $("#lista").innerHTML = sala.alumnos.filter((a) => sinTilde(a.nombre).includes(f))
-      .map((a) => `<button data-id="${esc(a.id)}" class="${a.id === elegido ? "sel" : ""}" ${a.ocupado ? "disabled" : ""}>${esc(a.nombre)}${a.ocupado ? " <small>(ya entró)</small>" : ""}</button>`).join("")
-      || `<p style="padding:10px 14px;margin:0">No encuentro ese nombre. Pregunta a tu docente.</p>`;
+    if (conLista) {
+      const f = sinTilde($("#filtro").value || "");
+      $("#lista").innerHTML = sala.alumnos.filter((a) => sinTilde(a.nombre).includes(f))
+        .map((a) => `<button data-id="${esc(a.id)}" class="${a.id === alumno ? "sel" : ""}" ${a.ocupado ? "disabled" : ""}>${esc(a.nombre)}${a.ocupado ? " <small>(ya entró)</small>" : ""}</button>`).join("")
+        || `<p style="padding:10px 14px;margin:0">No encuentro ese nombre. Pregunta a tu docente.</p>`;
+    }
+    const g = $("#grupos");
+    if (g) {
+      if (elige) g.innerHTML = botonesGrupos();
+      g.querySelectorAll("button").forEach((b) => b.classList.toggle("sel", b.dataset.k === grupo));
+    }
+    listo();
   };
   pintar();
-  if (conLista) $("#filtro").oninput = pintar;
-  $("#lista").onclick = (e) => {
-    const b = e.target.closest("button"); if (!b || b.disabled) return;
-    elegido = conLista ? b.dataset.id : b.dataset.k; pintar(); $("#unirme").disabled = false;
-  };
+  if (conLista) {
+    $("#filtro").oninput = pintar;
+    $("#lista").onclick = (e) => { const b = e.target.closest("button"); if (!b || b.disabled) return; alumno = b.dataset.id; pintar(); };
+  }
+  if ($("#apodo")) $("#apodo").oninput = listo;
+  if ($("#grupos")) $("#grupos").onclick = (e) => { const b = e.target.closest("button"); if (!b || b.disabled) return; grupo = b.dataset.k; pintar(); };
+  // los cupos de cada grupo se actualizan solos mientras el estudiante elige
+  const refrescar = setInterval(async () => {
+    if (!elige || !document.body.contains($("#unirme"))) return clearInterval(refrescar);
+    try { await infoGrupos(); cupos.splice(0, cupos.length, ...sala.cupos);
+          if (conLista) { const s2 = await nube(`/vivo/sala?codigo=${codigo}`); s2.alumnos.forEach((a) => { const x = sala.alumnos.find((y) => y.id === a.id); if (x) x.ocupado = a.ocupado; }); }
+          pintar(); } catch (x) {}
+  }, 5000);
   $("#unirme").onclick = async () => {
     $("#unirme").disabled = true; aviso("");
     try {
-      const r = await nube("/vivo/unirse", conLista ? { codigo, alumno: elegido } : { codigo, equipo: Number(elegido) });
+      const datos = { codigo };
+      if (conLista) datos.alumno = alumno;
+      if (elige && !conLista) datos.apodo = $("#apodo").value.trim();
+      if (elige || !conLista) datos.equipo = Number(grupo);
+      const r = elige ? await grupos("/unirse", datos) : await nube("/vivo/unirse", datos);
+      clearInterval(refrescar);
       const yo = { token: r.token, nombre: r.nombre, equipo: r.equipo, nombre_equipo: r.nombre_equipo, lab: true };
       guardar(`vivo.${codigo}`, yo); abrirLab(yo);
     } catch (e) {
-      aviso(e.message); $("#unirme").disabled = false;
-      if (conLista) { try { sala = await nube(`/vivo/sala?codigo=${codigo}`); pintar(); } catch (x) {} }
+      aviso(e.message);
+      try { await infoGrupos(); cupos.splice(0, cupos.length, ...sala.cupos);
+            const s2 = await nube(`/vivo/sala?codigo=${codigo}`); s2.alumnos.forEach((a) => { const x = sala.alumnos.find((y) => y.id === a.id); if (x) x.ocupado = a.ocupado; }); } catch (x) {}
+      pintar();
     }
   };
 }
@@ -83,11 +133,17 @@ const PUENTE_LAB = `<script>
 })();
 <\/script>`;
 
-async function abrirLab(yo) {
+async function abrirLab(yo, mensaje) {
   const caja = $("#caja");
   caja.innerHTML = `<div class="marca">🧪 Laboratorio en vivo</div><h1>Abriendo el laboratorio…</h1><div id="msg"></div>`;
   const llavePend = `lab.${codigo}.${yo.token.slice(0, 8)}.pendientes`, llaveRech = `lab.${codigo}.${yo.token.slice(0, 8)}.rechazadas`;
-  let estado = null, conectado = true, reloj = null, enCurso = false, otraVez = false;
+  let estado = null, conectado = true, reloj = null, enCurso = false, otraVez = false, desfase = 0, mejorIda = Infinity, muerto = false, nHora = 0;
+  const medirHora = async () => {          // cuántos ms le faltan o sobran a este reloj respecto del servidor
+    try {
+      const t0 = Date.now(); const h = await grupos("/hora"); const ida = Date.now() - t0;
+      if (h.ahora && ida <= mejorIda * 1.5) { desfase = h.ahora - (t0 + ida / 2); mejorIda = Math.min(mejorIda, ida); }
+    } catch (x) {}
+  };
   const salir =(titulo, texto, reentrar) => {
     document.querySelector(".portada").style.display = "";
     document.getElementById("labMarco")?.remove(); document.getElementById("labBarra")?.remove();
@@ -121,12 +177,15 @@ async function abrirLab(yo) {
   marco.style.cssText = "position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff";
   marco.srcdoc = html;
   document.body.append(marco, barra);
+  if (mensaje) setTimeout(() => { avisoHasta = 0; pintarBarra(); }, 8100);
 
   let pendientes = leer(llavePend) || [], rechazadas = leer(llaveRech) || [];
   const respuestas = new Map();                     // cid → [id del pedido del marco] para avisarle cuando se resuelva
   const decir = (m) => marco.contentWindow && marco.contentWindow.postMessage({ ...m, calificadorLab: true }, "*");
   const responder = (cid, ok, resultado, error) => { (respuestas.get(cid) || []).forEach((id) => decir({ tipo: "respuesta", id, ok, resultado, error })); respuestas.delete(cid); };
+  let avisoHasta = mensaje ? Date.now() + 8000 : 0;
   const pintarBarra = () => {
+    if (Date.now() < avisoHasta) { barra.textContent = mensaje; barra.style.display = "block"; barra.style.background = "#22c55e"; barra.style.color = "#fff"; return; }
     const texto = !conectado ? `Sin conexión: reintentando…${pendientes.length ? ` (${pendientes.length} orden${pendientes.length === 1 ? "" : "es"} por enviar)` : ""}`
       : pendientes.length ? `Enviando ${pendientes.length} orden${pendientes.length === 1 ? "" : "es"}…` : "";
     barra.textContent = texto; barra.style.display = texto ? "block" : "none";
@@ -162,13 +221,23 @@ async function abrirLab(yo) {
     }
   }
   async function consultar() {
+    if (muerto) return;
     if (enCurso) { otraVez = true; return; }
     enCurso = true; otraVez = false; clearTimeout(reloj);
     try {
       await enviarPendientes();
       const e = await pedir(`/vivo/lab/estado?token=${encodeURIComponent(yo.token)}`);
+      if (nHora++ % 20 < 3) medirHora();
       conectado = true;
-      estado = { fase: e.fase, periodo: e.periodo, eventos: e.eventos, ordenes: e.ordenes, equipos: e.equipos, equipo: e.equipo, nombre: e.nombre, titulo: e.titulo };
+      if (Number.isInteger(e.equipo) && e.equipo !== yo.equipo && (e.equipos || [])[e.equipo]) {
+        // el docente lo pasó a otro grupo: se vuelve a abrir el laboratorio con el grupo nuevo
+        muerto = true; enCurso = false; clearTimeout(reloj);
+        document.getElementById("labMarco")?.remove(); document.getElementById("labBarra")?.remove();
+        const nuevo = { ...yo, equipo: e.equipo, nombre_equipo: e.equipos[e.equipo] };
+        guardar(`vivo.${codigo}`, nuevo);
+        return abrirLab(nuevo, `Tu docente te pasó al grupo ${nuevo.nombre_equipo}.`);
+      }
+      estado = { fase: e.fase, periodo: e.periodo, eventos: e.eventos, ordenes: e.ordenes, equipos: e.equipos, equipo: e.equipo, nombre: e.nombre, titulo: e.titulo, desfase };
       // lo que ya llegó al servidor deja de estar pendiente (por si la respuesta se perdió en el camino)
       const llegadas = new Set(e.ordenes.map((o) => o.cid));
       pendientes.filter((p) => llegadas.has(p.cid)).forEach((p) => responder(p.cid, true, e.ordenes.find((o) => o.cid === p.cid)));
@@ -186,7 +255,7 @@ async function abrirLab(yo) {
 
   window.addEventListener("message", (ev) => {
     const m = ev.data || {};
-    if (ev.source !== marco.contentWindow || !m.calificadorLab) return;       // solo el marco del laboratorio
+    if (muerto || ev.source !== marco.contentWindow || !m.calificadorLab) return;       // solo el marco del laboratorio
     if (m.tipo === "listo") publicar();
     if (m.tipo === "orden") {
       if (!estado) return decir({ tipo: "respuesta", id: m.id, ok: false, error: "Todavía no hay conexión con la sala. Espera unos segundos." });

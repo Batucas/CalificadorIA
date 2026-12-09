@@ -130,6 +130,7 @@ function elegir() {
   const previo = leer(`vivo.${codigo}`);
   const caja = $("#caja");
   const conLista = sala.alumnos.length > 0;
+  sala.alumnos = sala.alumnos.slice().sort((x, y) => x.nombre.localeCompare(y.nombre, "es", { sensitivity: "base" }));
   const md = MODOS[sala.modo];
   caja.innerHTML = `<div class="marca">${md ? md[0] : sala.juego === "laberinto" ? "🧭 Laberinto del saber" : "🍄 Aventura pixel"}</div>
     <h1>${esc(sala.titulo)}</h1>

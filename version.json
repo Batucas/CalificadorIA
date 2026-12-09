@@ -1,11 +1,11 @@
 {
-  "version": "2.22.1",
+  "version": "2.23.0",
   "descarga": "https://github.com/Batucas/CalificadorIA/releases/latest/download/Instalar_Calificador_IA.exe",
   "portal": "https://batucas.github.io/CalificadorIA/",
   "novedades": [
-    "Tutora AmelIA: ahora sabe qué día es y qué se vio en cada clase («¿qué vimos hoy?»)",
-    "Tus apuntes nuevos le llegan solos a la tutora, sin apretar «Actualizar»",
-    "Elige la cara de la tutora en cada materia: AmelIA, Profesora, Tutor, Búho sabio o sin cara",
-    "Caras dibujadas que mueven la boca, parpadean y se mueven al hablar"
+    "Laboratorios en vivo: los estudiantes eligen su grupo al entrar con el QR (tú solo pones cuántos grupos, sus nombres y el máximo por grupo)",
+    "Las listas de nombres salen en orden alfabético, con buscador",
+    "En la pantalla de la sesión ves quién entró a cada grupo, quién falta, y puedes pasar a un estudiante a otro grupo",
+    "La Mina Digital: botón «¡ENCONTRADO!» que revisa la palabra al instante y da el bloque a quien presionó primero, no al de mejor internet"
   ]
 }
