@@ -1,11 +1,11 @@
 {
-  "version": "2.22.0",
+  "version": "2.22.1",
   "descarga": "https://github.com/Batucas/CalificadorIA/releases/latest/download/Instalar_Calificador_IA.exe",
   "portal": "https://batucas.github.io/CalificadorIA/",
   "novedades": [
-    "Nuevo «Mi semana»: tus clases de todas las materias, día por día, con sesión, lo que se hace en aula y lo que vence",
-    "En Inicio, tarjeta con tu próxima clase («Hoy» o «Mañana»)",
-    "Mensajes listos para el grupo de WhatsApp: la semana de cada materia y recordatorios de entrega",
-    "Botón Pulso desde el calendario: abre la clase con el tema y el curso de Moodle ya elegidos"
+    "Tutora AmelIA: ahora sabe qué día es y qué se vio en cada clase («¿qué vimos hoy?»)",
+    "Tus apuntes nuevos le llegan solos a la tutora, sin apretar «Actualizar»",
+    "Elige la cara de la tutora en cada materia: AmelIA, Profesora, Tutor, Búho sabio o sin cara",
+    "Caras dibujadas que mueven la boca, parpadean y se mueven al hablar"
   ]
 }

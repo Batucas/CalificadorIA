@@ -8,6 +8,13 @@
   const IMG = (() => {
     try { return new URL("img/", document.currentScript.src).href; } catch (e) { return "img/"; }
   })();
+  /* caras de la tutora: «foto» es la original (boca y ojos con máscara); las dibujadas traen cuadros completos;
+     «sin» = sin cara, solo el nombre y un aro que late al hablar */
+  const AVATARES = {
+    amelia: "avatares/amelia/", profesora: "avatares/profesora/", tutor: "avatares/tutor/", buho: "avatares/buho/", foto: "", sin: null,
+  };
+  const avatarDe = (op) => { const a = op && op.estado && op.estado.avatar; return a in AVATARES ? a : "amelia"; };
+  const caraDe = (a) => a === "foto" || a === "sin" ? IMG + "amelia_cara.webp" : IMG + AVATARES[a] + "cara.webp";
   const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   /* párrafos y listas con «-» (también listas que siguen a una línea de texto, sin línea en blanco) */
   const formato = (t) => esc(t).replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").split(/\n{2,}/).map((p) => {
@@ -45,6 +52,16 @@
       .tu-cuerpo img.boca{opacity:0;-webkit-mask-image:radial-gradient(ellipse 15% 9% at 50% 54.5%,#000 62%,transparent 100%);mask-image:radial-gradient(ellipse 15% 9% at 50% 54.5%,#000 62%,transparent 100%)}
       .tu-cuerpo img.ojos{opacity:0;-webkit-mask-image:radial-gradient(ellipse 27% 8% at 49.7% 36.4%,#000 62%,transparent 100%);mask-image:radial-gradient(ellipse 27% 8% at 49.7% 36.4%,#000 62%,transparent 100%)}
       .tu-cuerpo img.ver{opacity:1}
+      .tu-cuerpo img.capa{opacity:0}.tu-cuerpo img.capa.ver{opacity:1}
+      .tu-cuerpo.dibujo{inset:-3%;animation:tuMece 7s ease-in-out infinite}
+      .tu-cuerpo.dibujo img{object-position:50% 30%}
+      @keyframes tuMece{0%,100%{transform:rotate(0) translateY(0)}25%{transform:rotate(-.7deg) translateY(-2px)}75%{transform:rotate(.7deg) translateY(1px)}}
+      .tu-escena.habla .tu-cuerpo.dibujo{animation:tuHablaD 1.9s ease-in-out infinite}
+      @keyframes tuHablaD{0%,100%{transform:rotate(0) translateY(0)}20%{transform:rotate(-1.2deg) translateY(-3px)}55%{transform:rotate(.9deg) translateY(1px)}80%{transform:rotate(-.4deg) translateY(-2px)}}
+      .tu-sincara{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 45%,#1f3f7a,#0b1634 70%)}
+      .tu-sincara span{width:104px;height:104px;border-radius:50%;background:#0d1b3d;border:3px solid #7cc4ff;display:flex;align-items:center;justify-content:center;
+        color:#fff;font:800 44px/1 "Segoe UI",system-ui,sans-serif;box-shadow:0 0 24px rgba(124,196,255,.55);transition:transform .08s}
+      .tu-sincara span b{color:#f2c14e}
       @keyframes tuRespira{0%,100%{transform:scale(1) translateY(0)}50%{transform:scale(1.012) translateY(-1px)}}
       .tu-escena.habla .tu-cuerpo{animation:tuHabla 2.6s ease-in-out infinite}
       @keyframes tuHabla{0%,100%{transform:scale(1.005) rotate(0)}30%{transform:scale(1.012) rotate(-.4deg)}70%{transform:scale(1.008) rotate(.35deg)}}
@@ -90,13 +107,27 @@
   }
 
   /* ------------------------------------------------------------ la cara: parpadeo y boca */
-  function crearCara(escena) {
+  function crearCara(escena, avatar) {
     const cuerpo = escena.querySelector(".tu-cuerpo");
+    if (avatar === "sin") {                        // sin cara: el logo late con la voz
+      cuerpo.style.animation = "none";
+      cuerpo.innerHTML = `<div class="tu-sincara"><span>A<b>I</b></span></div>`;
+      const logo = cuerpo.querySelector("span");
+      return { ponBoca: (n) => { logo.style.transform = `scale(${1 + n * 0.06})`; }, cerrar: () => {} };
+    }
+    const dir = AVATARES[avatar] || "";
     const capa = (archivo, clase) => {
-      const i = new Image(); i.src = IMG + archivo; i.alt = ""; if (clase) i.className = clase; cuerpo.appendChild(i); return i;
+      const i = new Image(); i.src = IMG + dir + archivo; i.alt = ""; if (clase) i.className = clase; cuerpo.appendChild(i); return i;
     };
-    capa("amelia.webp");
-    const media = capa("amelia_media.webp", "boca"), abierta = capa("amelia_abierta.webp", "boca"), ojos = capa("amelia_parpadeo.webp", "ojos");
+    let media, abierta, ojos;
+    if (dir) {                                     // dibujo: cuadros completos, ya recortados en la zona que cambia
+      cuerpo.classList.add("dibujo");
+      capa("base.webp");
+      media = capa("media.webp", "capa"); abierta = capa("abierta.webp", "capa"); ojos = capa("parpadeo.webp", "capa");
+    } else {
+      capa("amelia.webp");
+      media = capa("amelia_media.webp", "boca"); abierta = capa("amelia_abierta.webp", "boca"); ojos = capa("amelia_parpadeo.webp", "ojos");
+    }
     let boca = 0;                                   // 0 cerrada, 1 media, 2 abierta
     const ponBoca = (n) => {
       if (n === boca) return;
@@ -313,7 +344,7 @@
         <div class="tu-nota">Responde solo con el material de tu docente. Puede equivocarse: ante la duda, pregunta en clase.</div></div>`;
       (op.pagina || document.body).appendChild(panel);
       escena = panel.querySelector(".tu-escena");
-      cara = crearCara(escena);
+      cara = crearCara(escena, avatarDe(op));
       estado("");
       actualizarCtrl();
       if (boton) boton.style.display = "none";
@@ -397,11 +428,11 @@
     if (op.pagina) { abrir(); return { abrir }; }
     boton = document.createElement("button");
     boton.className = "tu-boton";
-    boton.innerHTML = `<img src="${IMG}amelia_cara.webp" alt=""> Pregúntale a AmelIA`;
+    boton.innerHTML = `<img src="${caraDe(avatarDe(op))}" alt=""> Pregúntale a AmelIA`;
     boton.onclick = abrir;
     document.body.appendChild(boton);
     return { abrir };
   }
 
-  window.TutoraAmelIA = { montar };
+  window.TutoraAmelIA = { montar, caraDe };
 })();

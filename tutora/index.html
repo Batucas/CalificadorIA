@@ -21,7 +21,7 @@
 </head>
 <body>
 <div id="app"></div>
-<script src="tutora.js?v=2.19.0"></script>
+<script src="tutora.js?v=2.22.1"></script>
 <script>
 "use strict";
 const P = new URLSearchParams(location.search);
@@ -35,7 +35,7 @@ let yo = null;
 try { yo = JSON.parse(localStorage.getItem(CLAVE) || "null"); } catch (e) { yo = null; }
 yo = yo || { token: "", nombre: "", carnet: "", notas: {}, visto: {} };
 const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(yo)); } catch (e) {} };
-const caja = (h) => { app.innerHTML = `<div class="caja"><div class="marca"><img src="img/amelia_cara.webp" alt="">Amel<span>IA</span></div>${h}</div>`; };
+const caja = (h) => { app.innerHTML = `<div class="caja"><div class="marca"><img src="img/avatares/amelia/cara.webp" alt="">Amel<span>IA</span></div>${h}</div>`; };
 
 async function nube(ruta, datos) {
   const r = await fetch(NUBE + ruta, datos ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(datos) } : {});
