@@ -1,11 +1,12 @@
 {
-  "version": "2.23.0",
+  "version": "2.24.0",
   "descarga": "https://github.com/Batucas/CalificadorIA/releases/latest/download/Instalar_Calificador_IA.exe",
   "portal": "https://batucas.github.io/CalificadorIA/",
   "novedades": [
-    "Laboratorios en vivo: los estudiantes eligen su grupo al entrar con el QR (tú solo pones cuántos grupos, sus nombres y el máximo por grupo)",
-    "Las listas de nombres salen en orden alfabético, con buscador",
-    "En la pantalla de la sesión ves quién entró a cada grupo, quién falta, y puedes pasar a un estudiante a otro grupo",
-    "La Mina Digital: botón «¡ENCONTRADO!» que revisa la palabra al instante y da el bloque a quien presionó primero, no al de mejor internet"
+    "Mi semana: botón «Editar» en cada clase para anotar el tema que de verdad diste, una nota y el material (una presentación de AmelIA con las diapositivas que usaste, o un enlace a Drive, PowerPoint o un video)",
+    "«Correr los temas siguientes»: si ampliaste un tema, lo planificado (con sus entregas) pasa a la clase siguiente; y puedes volver a lo planificado cuando quieras",
+    "La Tutora AmelIA ahora habla de lo que de verdad se vio en clase, no solo de lo planificado",
+    "Tutora: los personajes se ven enteros (plano más abierto) y se mueven de forma más natural: asienten, inclinan la cabeza al pensar y parpadean como personas",
+    "La Tutora AmelIA pasa a ser una opción del plan premium: el administrador la habilita en cada cuenta"
   ]
 }
