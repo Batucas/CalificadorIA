@@ -8,13 +8,13 @@
   const IMG = (() => {
     try { return new URL("img/", document.currentScript.src).href; } catch (e) { return "img/"; }
   })();
-  /* caras de la tutora: «foto» es la original (boca y ojos con máscara); las dibujadas traen cuadros completos;
-     «sin» = sin cara, solo el nombre y un aro que late al hablar */
+  /* caras de la tutora (dibujos con cuadros completos de boca y ojos); «sin» = sin cara, solo el nombre y un aro que
+     late al hablar. La «foto» de antes ya no se ofrece: quien la tenía elegida ve el dibujo de AmelIA. */
   const AVATARES = {
-    amelia: "avatares/amelia/", profesora: "avatares/profesora/", tutor: "avatares/tutor/", buho: "avatares/buho/", foto: "", sin: null,
+    amelia: "avatares/amelia/", profesora: "avatares/profesora/", tutor: "avatares/tutor/", buho: "avatares/buho/", sin: null,
   };
   const avatarDe = (op) => { const a = op && op.estado && op.estado.avatar; return a in AVATARES ? a : "amelia"; };
-  const caraDe = (a) => a === "foto" || a === "sin" ? IMG + "amelia_cara.webp" : IMG + AVATARES[a] + "cara.webp";
+  const caraDe = (a) => IMG + AVATARES[a in AVATARES && a !== "sin" ? a : "amelia"] + "cara.webp";
   const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   /* párrafos y listas con «-» (también listas que siguen a una línea de texto, sin línea en blanco) */
   const formato = (t) => esc(t).replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").split(/\n{2,}/).map((p) => {
@@ -53,11 +53,15 @@
       .tu-cuerpo img.ojos{opacity:0;-webkit-mask-image:radial-gradient(ellipse 27% 8% at 49.7% 36.4%,#000 62%,transparent 100%);mask-image:radial-gradient(ellipse 27% 8% at 49.7% 36.4%,#000 62%,transparent 100%)}
       .tu-cuerpo img.ver{opacity:1}
       .tu-cuerpo img.capa{opacity:0}.tu-cuerpo img.capa.ver{opacity:1}
-      .tu-cuerpo.dibujo{inset:-3%;animation:tuMece 7s ease-in-out infinite}
-      .tu-cuerpo.dibujo img{object-position:50% 30%}
-      @keyframes tuMece{0%,100%{transform:rotate(0) translateY(0)}25%{transform:rotate(-.7deg) translateY(-2px)}75%{transform:rotate(.7deg) translateY(1px)}}
-      .tu-escena.habla .tu-cuerpo.dibujo{animation:tuHablaD 1.9s ease-in-out infinite}
-      @keyframes tuHablaD{0%,100%{transform:rotate(0) translateY(0)}20%{transform:rotate(-1.2deg) translateY(-3px)}55%{transform:rotate(.9deg) translateY(1px)}80%{transform:rotate(-.4deg) translateY(-2px)}}
+      /* dibujos: plano más abierto (el personaje entero, más pequeño, apoyado abajo) sobre el mismo azul de su fondo */
+      .tu-escena.dibujo{background:#09235d}
+      .tu-escena .tu-cuerpo.dibujo{animation:none!important;container-type:size}
+      .tu-fig{position:absolute;left:50%;bottom:0;width:90%;width:min(165cqw,150cqh);aspect-ratio:16/9;transform:translateX(-50%);
+        -webkit-mask-image:linear-gradient(to right,transparent,#000 9%,#000 91%,transparent),linear-gradient(to bottom,transparent,#000 12%);
+        -webkit-mask-composite:source-in;mask-image:linear-gradient(to right,transparent,#000 9%,#000 91%,transparent),linear-gradient(to bottom,transparent,#000 12%);mask-composite:intersect}
+      .tu-cabeza{position:absolute;inset:0;transform-origin:50% 92%;will-change:transform}
+      .tu-cuerpo .tu-fig img{object-fit:fill}
+      .tu-cuerpo img.capa{transition:opacity 70ms linear}
       .tu-sincara{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 45%,#1f3f7a,#0b1634 70%)}
       .tu-sincara span{width:104px;height:104px;border-radius:50%;background:#0d1b3d;border:3px solid #7cc4ff;display:flex;align-items:center;justify-content:center;
         color:#fff;font:800 44px/1 "Segoe UI",system-ui,sans-serif;box-shadow:0 0 24px rgba(124,196,255,.55);transition:transform .08s}
@@ -102,7 +106,7 @@
         .tu-panel.pagina .tu-rotulo{bottom:18px;left:18px}.tu-panel.pagina .tu-rotulo b{font-size:22px}
       }
       @media (max-height:640px){.tu-panel:not(.pagina) .tu-escena{height:170px}}
-      @media (prefers-reduced-motion:reduce){.tu-cuerpo,.tu-chispa{animation:none!important}}`;
+      @media (prefers-reduced-motion:reduce){.tu-cuerpo,.tu-chispa{animation:none!important}.tu-cuerpo img.capa{transition:none}}`;
     document.head.appendChild(s);
   }
 
@@ -115,31 +119,63 @@
       const logo = cuerpo.querySelector("span");
       return { ponBoca: (n) => { logo.style.transform = `scale(${1 + n * 0.06})`; }, cerrar: () => {} };
     }
-    const dir = AVATARES[avatar] || "";
+    const dir = AVATARES[avatar] || AVATARES.amelia;
+    cuerpo.classList.add("dibujo");
+    escena.classList.add("dibujo");
+    cuerpo.innerHTML = `<div class="tu-fig"><div class="tu-cabeza"></div></div>`;
+    const cabeza = cuerpo.querySelector(".tu-cabeza");
     const capa = (archivo, clase) => {
-      const i = new Image(); i.src = IMG + dir + archivo; i.alt = ""; if (clase) i.className = clase; cuerpo.appendChild(i); return i;
+      const i = new Image(); i.src = IMG + dir + archivo; i.alt = ""; if (clase) i.className = clase; cabeza.appendChild(i); return i;
     };
-    let media, abierta, ojos;
-    if (dir) {                                     // dibujo: cuadros completos, ya recortados en la zona que cambia
-      cuerpo.classList.add("dibujo");
-      capa("base.webp");
-      media = capa("media.webp", "capa"); abierta = capa("abierta.webp", "capa"); ojos = capa("parpadeo.webp", "capa");
-    } else {
-      capa("amelia.webp");
-      media = capa("amelia_media.webp", "boca"); abierta = capa("amelia_abierta.webp", "boca"); ojos = capa("amelia_parpadeo.webp", "ojos");
-    }
-    let boca = 0;                                   // 0 cerrada, 1 media, 2 abierta
+    capa("base.webp");
+    const media = capa("media.webp", "capa"), abierta = capa("abierta.webp", "capa"), ojos = capa("parpadeo.webp", "capa");
+    let boca = 0, energia = 0;                      // boca: 0 cerrada, 1 media, 2 abierta; energia: cuánto «habla» ahora
     const ponBoca = (n) => {
+      if (n === 2 && boca < 2 && Math.random() < 0.22) mov.asiente = Math.min(1, mov.asiente + 0.55);   // énfasis en algunas sílabas
+      energia = energia * 0.7 + n * 0.15;
       if (n === boca) return;
       boca = n; media.classList.toggle("ver", n === 1); abierta.classList.toggle("ver", n === 2);
     };
     let vivo = true;
+    /* parpadeo con ritmo humano: a veces doble, a veces más lento, y casi siempre al empezar a hablar */
+    const pestanear = (dur) => { ojos.classList.add("ver"); setTimeout(() => ojos.classList.remove("ver"), dur); };
     (function parpadear() {
       if (!vivo) return;
-      ojos.classList.add("ver");
-      setTimeout(() => ojos.classList.remove("ver"), 130);
-      setTimeout(parpadear, 2600 + Math.random() * 3800);
+      pestanear(90 + Math.random() * 70);
+      if (Math.random() < 0.18) setTimeout(() => pestanear(90), 260);
+      setTimeout(parpadear, 2200 + Math.random() * 4200);
     })();
+    /* movimiento de la cabeza: varias ondas lentas que no se repiten (nada de vaivén fijo), y gestos según lo que hace:
+       al hablar se mueve un poco más y asiente en algunas sílabas; al pensar inclina la cabeza y mira hacia arriba;
+       al escuchar se acerca un poquito; al terminar de hablar asiente una vez */
+    const mov = { rot: 0, x: 0, y: 0, esc: 1, asiente: 0, antes: "" };
+    const fase = [0, 1, 2, 3, 4].map(() => Math.random() * 6.28);
+    const quieto = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const suave = (a, b, k) => a + (b - a) * k;
+    function cuadro(ms) {
+      if (!vivo) return;
+      if (cabeza.isConnected) mov.visto = true; else if (mov.visto) { vivo = false; return; }
+      const t = ms / 1000;
+      const modo = escena.classList.contains("habla") ? "habla" : escena.classList.contains("piensa") ? "piensa" : escena.classList.contains("escucha") ? "escucha" : "";
+      if (mov.antes === "habla" && modo !== "habla") mov.asiente = 1;              // cierra la frase con un gesto
+      if (modo === "habla" && mov.antes !== "habla") pestanear(110);
+      mov.antes = modo;
+      const amp = modo === "habla" ? 1.25 + energia * 0.4 : 0.6;
+      const ola = Math.sin(t * 0.41 + fase[0]) * 0.6 + Math.sin(t * 0.97 + fase[1]) * 0.3 + Math.sin(t * 1.73 + fase[2]) * 0.1;
+      const sube = Math.sin(t * 0.53 + fase[3]) * 0.6 + Math.sin(t * 1.31 + fase[4]) * 0.4;
+      const obj = {
+        rot: ola * amp + (modo === "piensa" ? 3.2 : modo === "escucha" ? -1.4 : 0),
+        x: ola * amp * 1.6,
+        y: sube * amp * 1.4 + (modo === "piensa" ? -5 : 0) + mov.asiente * 4,
+        esc: 1 + Math.sin(t * 1.15) * 0.005 + (modo === "escucha" ? 0.02 : 0),
+      };
+      const k = modo === "piensa" || mov.antes === "piensa" ? 0.05 : 0.09;
+      mov.rot = suave(mov.rot, obj.rot, k); mov.x = suave(mov.x, obj.x, k); mov.y = suave(mov.y, obj.y, 0.14); mov.esc = suave(mov.esc, obj.esc, 0.06);
+      mov.asiente *= 0.9; energia *= 0.97;
+      cabeza.style.transform = `translate(${mov.x.toFixed(2)}px,${mov.y.toFixed(2)}px) rotate(${mov.rot.toFixed(2)}deg) scale(${mov.esc.toFixed(4)})`;
+      requestAnimationFrame(cuadro);
+    }
+    if (!quieto) requestAnimationFrame(cuadro);
     for (let i = 0; i < 7; i++) {                   // chispas de luz que suben por el fondo
       const c = document.createElement("i");
       c.className = "tu-chispa";
@@ -235,18 +271,23 @@
         let s = 0;
         for (let i = 0; i < datos.length; i++) { const v = (datos[i] - 128) / 128; s += v * v; }
         nivelSuave = nivelSuave * 0.4 + Math.sqrt(s / datos.length) * 0.6;
-        cara.ponBoca(nivelSuave < 0.025 ? 0 : nivelSuave < 0.085 ? 1 : 2);
+        /* con un poco de «histéresis»: la boca no salta entre dos formas por cambios mínimos de volumen */
+        const b = bocaConVolumen.b || 0;
+        const n = b === 2 ? (nivelSuave < 0.065 ? 1 : 2) : b === 1 ? (nivelSuave < 0.02 ? 0 : nivelSuave > 0.095 ? 2 : 1) : (nivelSuave > 0.03 ? (nivelSuave > 0.095 ? 2 : 1) : 0);
+        bocaConVolumen.b = n;
+        cara.ponBoca(n);
       }, 70);
     }
     /* voz del celular: no se puede medir su volumen, así que la boca sigue un ritmo de sílabas */
     function bocaSimulada() {
-      const patron = [1, 2, 1, 2, 2, 1, 0, 1, 2, 1, 0];
-      let k = 0, salto = 0;
+      /* sílabas de largo variable y pausas cortas entre palabras, como al hablar de verdad */
+      let quedan = 0, sil = 0;
       clearInterval(animar);
       animar = setInterval(() => {
-        if (salto-- > 0) return;
-        cara.ponBoca(patron[k++ % patron.length]); salto = Math.random() < 0.3 ? 1 : 0;
-      }, 75);
+        if (quedan-- > 0) return;
+        if (++sil > 2 + Math.random() * 4) { sil = 0; cara.ponBoca(0); quedan = Math.random() < 0.25 ? 2 : 1; return; }
+        cara.ponBoca(Math.random() < 0.55 ? 2 : 1); quedan = Math.random() < 0.4 ? 1 : 0;
+      }, 70);
       return () => { clearInterval(animar); cara.ponBoca(0); };
     }
     async function tocarAudio(buf) {
