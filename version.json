@@ -1,12 +1,11 @@
 {
-  "version": "2.24.0",
+  "version": "2.24.1",
   "descarga": "https://github.com/Batucas/CalificadorIA/releases/latest/download/Instalar_Calificador_IA.exe",
   "portal": "https://batucas.github.io/CalificadorIA/",
   "novedades": [
-    "Mi semana: botón «Editar» en cada clase para anotar el tema que de verdad diste, una nota y el material (una presentación de AmelIA con las diapositivas que usaste, o un enlace a Drive, PowerPoint o un video)",
-    "«Correr los temas siguientes»: si ampliaste un tema, lo planificado (con sus entregas) pasa a la clase siguiente; y puedes volver a lo planificado cuando quieras",
-    "La Tutora AmelIA ahora habla de lo que de verdad se vio en clase, no solo de lo planificado",
-    "Tutora: los personajes se ven enteros (plano más abierto) y se mueven de forma más natural: asienten, inclinan la cabeza al pensar y parpadean como personas",
-    "La Tutora AmelIA pasa a ser una opción del plan premium: el administrador la habilita en cada cuenta"
+    "Pulso de la clase: si la computadora se duerme en el receso o se corta internet, la conexión vuelve sola (también en la Pizarra y las Presentaciones en vivo)",
+    "Nuevo botón «☕ Receso»: los celulares muestran «volvemos a las …», el semáforo no cuenta ese tiempo y al volver sigue la misma clase con el mismo QR",
+    "Si terminas la clase y la reabres, sirve el mismo código y QR",
+    "«🔗 Unir con la clase anterior»: junta en una sola las clases del mismo día que quedaron partidas en dos"
   ]
 }
