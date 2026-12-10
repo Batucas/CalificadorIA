@@ -1,11 +1,12 @@
 {
-  "version": "2.24.1",
+  "version": "2.25.0",
   "descarga": "https://github.com/Batucas/CalificadorIA/releases/latest/download/Instalar_Calificador_IA.exe",
   "portal": "https://batucas.github.io/CalificadorIA/",
   "novedades": [
-    "Pulso de la clase: si la computadora se duerme en el receso o se corta internet, la conexión vuelve sola (también en la Pizarra y las Presentaciones en vivo)",
-    "Nuevo botón «☕ Receso»: los celulares muestran «volvemos a las …», el semáforo no cuenta ese tiempo y al volver sigue la misma clase con el mismo QR",
-    "Si terminas la clase y la reabres, sirve el mismo código y QR",
-    "«🔗 Unir con la clase anterior»: junta en una sola las clases del mismo día que quedaron partidas en dos"
+    "Entrar con Google: el botón «Continuar con Google» crea tu cuenta o te deja entrar con tu Gmail",
+    "Los docentes nuevos empiezan al instante con el plan gratuito, sin esperar que los habiliten",
+    "Plan gratuito con cupos por mes en cada herramienta (se renuevan el día 1); en Ajustes ves cuánto usaste",
+    "⭐ Premium: sin límites y con la Tutora AmelIA; el administrador lo activa y edita los cupos en «Plan gratuito»",
+    "Arreglo: en Pulso de la clase ya no aparece «Apuntes no encontrados» al abrir una clase"
   ]
 }
