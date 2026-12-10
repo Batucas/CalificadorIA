@@ -1118,19 +1118,34 @@
 
   /* temas: lista de canales a escuchar. alEvento(tema, evento, datos). alEstado(conectado) */
   function Canal(temas, { alEvento, alEstado } = {}) {
-    let ws = null, ref = 1, latido = null, cerrado = false, intento = 0, listo = false;
+    let ws = null, ref = 1, latido = null, cerrado = false, intento = 0, listo = false, tRe = null;
+    let visto = Date.now(), tic = Date.now(), abierto = 0;
     const unidos = new Set();
+    function caido() {   // la conexión se cortó: avisa y deja todo listo para volver a unirse
+      clearInterval(latido); unidos.clear();
+      if (listo) { listo = false; if (alEstado) alEstado(false); }
+    }
+    function soltar() {   // suelta el socket viejo sin esperar a que se cierre (puede estar «muerto» tras dormir)
+      if (!ws) return;
+      const v = ws; ws = null;
+      v.onopen = v.onmessage = v.onclose = v.onerror = null;
+      try { v.close(); } catch { /* nada */ }
+    }
+    function reiniciar() { if (cerrado) return; soltar(); caido(); clearTimeout(tRe); intento = 0; conectar(); }
     function conectar() {
       if (cerrado) return;
-      ws = new WebSocket(`${RT_URL}?apikey=${RT_CLAVE}&vsn=1.0.0`);
-      ws.onopen = () => {
-        intento = 0;
-        temas.forEach((t) => ws.send(JSON.stringify({ topic: `realtime:${t}`, event: "phx_join", ref: String(ref++), join_ref: "1",
+      clearTimeout(tRe); soltar();
+      abierto = visto = Date.now();
+      const w = ws = new WebSocket(`${RT_URL}?apikey=${RT_CLAVE}&vsn=1.0.0`);
+      w.onopen = () => {
+        intento = 0; visto = Date.now();
+        temas.forEach((t) => w.send(JSON.stringify({ topic: `realtime:${t}`, event: "phx_join", ref: String(ref++), join_ref: "1",
           payload: { config: { broadcast: { self: false, ack: false }, presence: { key: "" }, private: false } } })));
         clearInterval(latido);
-        latido = setInterval(() => { if (ws && ws.readyState === 1) ws.send(JSON.stringify({ topic: "phoenix", event: "heartbeat", payload: {}, ref: String(ref++) })); }, 25000);
+        latido = setInterval(() => { if (ws === w && w.readyState === 1) w.send(JSON.stringify({ topic: "phoenix", event: "heartbeat", payload: {}, ref: String(ref++) })); }, 25000);
       };
-      ws.onmessage = (m) => {
+      w.onmessage = (m) => {
+        visto = Date.now();
         let d; try { d = JSON.parse(m.data); } catch { return; }
         const tema = String(d.topic || "").replace(/^realtime:/, "");
         if (d.event === "phx_reply" && d.payload && d.payload.status === "ok" && temas.includes(tema) && !unidos.has(tema)) {
@@ -1140,12 +1155,32 @@
           try { alEvento(tema, d.payload.event, d.payload.payload); } catch (e) { console.error(e); }
         }
       };
-      ws.onclose = () => {
-        clearInterval(latido); unidos.clear();
-        if (listo) { listo = false; if (alEstado) alEstado(false); }
-        if (!cerrado) setTimeout(conectar, Math.min(10000, 800 * 2 ** intento++));
+      w.onclose = () => {
+        if (ws !== w) return;
+        ws = null; caido();
+        if (!cerrado) tRe = setTimeout(conectar, Math.min(10000, 800 * 2 ** intento++));
       };
-      ws.onerror = () => { try { ws.close(); } catch { /* nada */ } };
+      w.onerror = () => { try { w.close(); } catch { /* nada */ } };
+    }
+    /* vigía: si la computadora o el celular se durmieron (receso, tapa cerrada) o la conexión quedó muda, se reconecta sola */
+    const vigia = setInterval(() => {
+      const ahora = Date.now(), oculto = document.visibilityState === "hidden";
+      const durmio = ahora - tic > (oculto ? 150000 : 20000);
+      tic = ahora;
+      if (cerrado) return;
+      if (durmio) { reiniciar(); return; }
+      if (ws && ws.readyState === 1 && ahora - visto > (oculto ? 150000 : 60000)) reiniciar();
+      else if (ws && ws.readyState === 0 && ahora - abierto > 15000) reiniciar();
+    }, 5000);
+    const alVolver = () => { if (!cerrado && document.visibilityState === "visible" && (!listo || Date.now() - visto > 30000)) reiniciar(); };
+    const alRed = () => { if (!cerrado && !listo) reiniciar(); };
+    document.addEventListener("visibilitychange", alVolver);
+    window.addEventListener("online", alRed);
+    window.addEventListener("pageshow", alVolver);
+    function apagar() {
+      cerrado = true; clearInterval(vigia); clearTimeout(tRe); clearInterval(latido);
+      document.removeEventListener("visibilitychange", alVolver); window.removeEventListener("online", alRed); window.removeEventListener("pageshow", alVolver);
+      soltar();
     }
     conectar();
     return {
@@ -1156,7 +1191,7 @@
         return true;
       },
       conectado: () => listo,
-      cerrar() { cerrado = true; clearInterval(latido); if (ws) try { ws.close(); } catch { /* nada */ } },
+      cerrar: apagar,
     };
   }
   /* envío sin unirse al tema (los estudiantes al docente): así solo lo recibe el docente */
