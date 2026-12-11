@@ -4,450 +4,495 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AmelIA</title>
-<meta name="description" content="Califica tareas con IA, arma tu materia y el aula de Moodle, corrige exámenes escaneando, y da vida a tu clase con juegos y laboratorios en vivo, simuladores, calculadoras y videos explicativos con voz. Para docentes universitarios.">
-<meta property="og:title" content="AmelIA — menos horas calificando, más horas enseñando">
-<meta property="og:description" content="Califica con IA, arma tu materia, corrige exámenes y da vida a tu clase: juegos y laboratorios en vivo, simuladores, calculadoras y videos con voz. Para docentes.">
-<meta property="og:image" content="img/revision.jpg">
+<meta name="description" content="AmelIA, la asistente de clase para docentes universitarios: clases en vivo con QR, una tutora para tus estudiantes, calificación con IA y tu materia lista para Moodle. Gratis para empezar.">
+<meta property="og:title" content="AmelIA — menos horas corrigiendo, más horas enseñando">
+<meta property="og:description" content="Clases en vivo con QR, una tutora para tus estudiantes y calificación con IA que tú apruebas. Para docentes universitarios, en Windows.">
+<meta property="og:image" content="img/app_inicio.webp">
 <link rel="icon" href="img/icono.png">
+<link rel="preload" as="image" href="img/app_inicio.webp">
 <style>
-  /* ============================================================ configuración */
   :root {
-    --navy: #0f1b3d; --azul: #2f54eb; --azul-2: #1d3bb3; --azul-suave: #eef2ff; --verde: #0f9d58; --verde-suave: #e8f7ef;
-    --ambar: #b45309; --ambar-suave: #fff7ed; --tinta: #111827; --texto-2: #4b5563; --texto-3: #6b7280; --borde: #e5e7eb;
-    --fondo: #ffffff; --fondo-2: #f6f8fc; --sombra: 0 10px 30px rgba(15, 27, 61, .10); --radio: 16px;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
-      --navy: #070d22; --azul: #6f8cff; --azul-2: #8ea4ff; --azul-suave: #1a2550; --verde: #34d399; --verde-suave: #0d2e22;
-      --ambar: #fbbf24; --ambar-suave: #2e2410; --tinta: #eef1f7; --texto-2: #c3c9d6; --texto-3: #9aa3b5; --borde: #283149;
-      --fondo: #0d1324; --fondo-2: #111a30; --sombra: 0 10px 30px rgba(0, 0, 0, .35);
-    }
+    --tinta: #0b1220; --tinta-2: #475069; --tinta-3: #6b7489; --linea: #e6e9f0; --fondo: #ffffff; --fondo-2: #f5f7fb;
+    --azul: #2f54eb; --azul-2: #1f3fc4; --azul-suave: #eef2ff; --oro: #b3830f; --verde: #12a150; --rojo: #e5484d; --amarillo: #f5b400;
+    --noche: #0b1430;
+    --ease: cubic-bezier(.16, 1, .3, 1);
+    --radio: 18px;
   }
   * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
-  body { margin: 0; font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; color: var(--tinta); background: var(--fondo);
-         line-height: 1.6; font-size: 17px; -webkit-font-smoothing: antialiased; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; font: 400 1.0625rem/1.6 "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+         color: var(--tinta); background: var(--fondo); -webkit-font-smoothing: antialiased; overflow-x: clip; }
   img { max-width: 100%; display: block; }
   a { color: var(--azul); }
-  .contenedor { max-width: 1160px; margin: 0 auto; padding: 0 20px; }
-  .btn { display: inline-flex; align-items: center; gap: 10px; padding: 14px 26px; border-radius: 12px; font-weight: 700; font-size: 17px;
-         text-decoration: none; border: 2px solid transparent; transition: transform .12s, box-shadow .12s; cursor: pointer; }
-  .btn:hover { transform: translateY(-1px); }
-  .btn.primario { background: var(--azul); color: #fff; box-shadow: 0 8px 22px rgba(47, 84, 235, .35); }
-  .btn.claro { background: #fff; color: var(--azul-2); }
-  .btn.borde { border-color: rgba(255,255,255,.55); color: #fff; }
-  .btn svg { width: 20px; height: 20px; }
-  .etiqueta { display: inline-block; font-size: 13px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--azul); margin-bottom: 8px; }
-  h1, h2, h3 { line-height: 1.15; margin: 0 0 14px; }
-  h2 { font-size: clamp(28px, 4vw, 40px); }
-  .sub { color: var(--texto-2); font-size: 18px; max-width: 720px; }
-  section { padding: 84px 0; }
-  section.gris { background: var(--fondo-2); }
+  .ancho { width: min(1180px, 100% - 40px); margin-inline: auto; }
+  h1, h2, h3 { font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; margin: 0; text-wrap: balance; }
+  h2 { font-size: clamp(2rem, 1.2rem + 3vw, 3.4rem); line-height: 1.05; letter-spacing: -.025em; font-weight: 750; }
+  .bajada { color: var(--tinta-2); font-size: clamp(1.05rem, 1rem + .3vw, 1.25rem); max-width: 58ch; margin: 18px 0 0; text-wrap: pretty; }
+  .ejemplo { display: inline-block; font-size: .75rem; font-weight: 650; color: var(--tinta-3); background: var(--fondo-2); border: 1px solid var(--linea);
+             border-radius: 999px; padding: 2px 10px; }
+  :focus-visible { outline: 3px solid var(--azul); outline-offset: 3px; border-radius: 6px; }
 
-  /* ============================================================ cabecera */
-  header { position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--fondo) 88%, transparent); backdrop-filter: blur(10px);
-           border-bottom: 1px solid var(--borde); }
-  header .contenedor { display: flex; align-items: center; justify-content: space-between; height: 66px; gap: 16px; }
-  .marca { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 25px; color: #14254a; text-decoration: none; }
-  .marca img { width: 34px; height: 34px; border-radius: 9px; }
-  nav.menu { display: flex; gap: 22px; align-items: center; }
-  nav.menu a { color: var(--texto-2); text-decoration: none; font-weight: 600; font-size: 15px; }
-  nav.menu a.btn { color: #fff; padding: 9px 18px; font-size: 15px; }
-  @media (max-width: 820px) { nav.menu a:not(.btn) { display: none; } }
+  /* ---------- botones */
+  .btn { display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 26px; border-radius: 14px; font-weight: 700; font-size: 1.0625rem;
+         text-decoration: none; border: 1.5px solid transparent; cursor: pointer; transition: transform .16s var(--ease), box-shadow .2s, background .2s; }
+  .btn:active { transform: scale(.97); transition-duration: 80ms; }
+  .btn svg { width: 20px; height: 20px; flex: none; }
+  .btn-azul { background: var(--azul); color: #fff; box-shadow: 0 10px 24px -8px rgba(47, 84, 235, .55), inset 0 1px 0 rgba(255,255,255,.18); }
+  .btn-azul:hover { background: var(--azul-2); }
+  .btn-borde { border-color: var(--linea); color: var(--tinta); background: #fff; }
+  .btn-borde:hover { border-color: #c8cfdc; }
 
-  /* ============================================================ portada */
-  .heroe { background: radial-gradient(1200px 500px at 85% -10%, #6d5cff 0%, transparent 60%), linear-gradient(135deg, #0f1b3d 0%, #1d3bb3 55%, #2f54eb 100%);
-           color: #fff; padding: 72px 0 0; overflow: hidden; }
-  .heroe .contenedor { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 40px; align-items: center; }
-  .heroe h1 { font-size: clamp(34px, 5vw, 54px); letter-spacing: -.02em; }
-  .heroe p { font-size: 19px; color: #dbe3ff; max-width: 560px; }
-  .heroe .acciones { display: flex; gap: 14px; flex-wrap: wrap; margin: 28px 0 14px; }
-  .heroe .nota { font-size: 14px; color: #c7d2fe; }
-  .heroe .captura { border-radius: 14px 14px 0 0; box-shadow: 0 -10px 60px rgba(0,0,0,.35); border: 1px solid rgba(255,255,255,.18); border-bottom: 0;
-                    transform: translateY(12px); }
-  .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 18px; }
-  .chip { background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.22); padding: 6px 12px; border-radius: 999px; font-size: 14px; font-weight: 600; }
-  @media (max-width: 900px) { .heroe .contenedor { grid-template-columns: 1fr; } .heroe { padding-top: 48px; } }
+  /* ---------- barra superior */
+  .barra { position: fixed; inset: 0 0 auto; z-index: 50; transition: background .3s, box-shadow .3s; }
+  .barra.solida { background: rgba(255, 255, 255, .78); backdrop-filter: blur(18px) saturate(170%); -webkit-backdrop-filter: blur(18px) saturate(170%);
+                  box-shadow: 0 1px 0 rgba(11, 18, 32, .07); }
+  .barra .ancho { display: flex; align-items: center; justify-content: space-between; height: 68px; }
+  .marca { font: 800 1.5rem/1 "Segoe UI Variable Display", "Segoe UI", sans-serif; color: var(--tinta); text-decoration: none; letter-spacing: -.02em; }
+  .marca span { color: var(--oro); }
+  .barra nav { display: flex; align-items: center; gap: 26px; }
+  .barra nav a:not(.btn) { color: var(--tinta-2); text-decoration: none; font-weight: 600; font-size: .95rem; }
+  .barra nav a:not(.btn):hover { color: var(--tinta); }
+  .barra .btn { min-height: 42px; padding: 0 18px; font-size: .95rem; border-radius: 11px; }
+  .progreso { position: absolute; left: 0; bottom: 0; height: 2px; width: 100%; background: var(--azul); transform-origin: 0 50%; transform: scaleX(var(--pg, 0)); }
+  @media (max-width: 820px) { .barra nav a:not(.btn) { display: none; } }
 
-  /* ============================================================ video y cifras */
-  .video { aspect-ratio: 16 / 9; border-radius: var(--radio); overflow: hidden; box-shadow: var(--sombra); background: #000; position: relative; border: 1px solid var(--borde); }
-  .video iframe { width: 100%; height: 100%; border: 0; }
-  .video .pronto { position: absolute; inset: 0; display: grid; place-items: center; background: linear-gradient(0deg, rgba(15,27,61,.82), rgba(15,27,61,.35)), url(img/revision.jpg) center/cover; color: #fff; text-align: center; padding: 20px; }
-  .video .pronto b { display: block; font-size: 24px; }
-  .cifras { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 36px; }
-  .cifra { background: var(--fondo); border: 1px solid var(--borde); border-radius: var(--radio); padding: 20px; }
-  .cifra b { font-size: 30px; display: block; color: var(--azul-2); }
-  .cifra span { color: var(--texto-2); font-size: 15px; }
-  @media (max-width: 820px) { .cifras { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  /* ---------- portada */
+  .portada { padding: 150px 0 0; text-align: center; position: relative; }
+  .portada::before { content: ""; position: absolute; inset: 0 0 auto; height: 900px; z-index: -1;
+    background: radial-gradient(60% 50% at 50% 0%, #e9eeff 0%, rgba(233, 238, 255, 0) 70%); }
+  .portada h1 { font-size: clamp(2.6rem, 1.2rem + 5.6vw, 5.4rem); line-height: 1; letter-spacing: -.04em; font-weight: 800; margin: 0 auto; max-width: 14ch; }
+  .portada h1 .w { display: inline-block; }
+  .portada h1 em { font-style: normal; color: var(--azul); }
+  .portada .bajada { margin: 22px auto 0; text-align: center; }
+  .acciones { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 32px; }
+  .nota { margin-top: 16px; font-size: .92rem; color: var(--tinta-3); }
+  .nota b { color: var(--tinta); }
 
-  /* ============================================================ funciones */
-  .funcion { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 48px; align-items: center; margin-top: 64px; }
-  .funcion.inversa { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
-  .funcion.inversa .texto { order: 2; }
-  .funcion ul { padding: 0; list-style: none; margin: 18px 0 0; }
-  .funcion li { padding-left: 32px; position: relative; margin-bottom: 10px; color: var(--texto-2); }
-  .funcion li::before { content: "✓"; position: absolute; left: 0; top: 0; width: 22px; height: 22px; border-radius: 50%; background: var(--verde-suave);
-                        color: var(--verde); font-weight: 900; font-size: 13px; display: grid; place-items: center; margin-top: 3px; }
-  .funcion li b { color: var(--tinta); }
-  .marco { border-radius: 14px; overflow: hidden; box-shadow: var(--sombra); border: 1px solid var(--borde); background: var(--fondo); }
-  .mosaico { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .mosaico .marco:first-child { grid-column: span 2; }
-  .pie-img { font-size: 13px; color: var(--texto-3); margin-top: 8px; text-align: center; }
-  .icono-f { width: 54px; height: 54px; border-radius: 14px; display: grid; place-items: center; font-size: 28px; background: var(--azul-suave); margin-bottom: 16px; }
-  @media (max-width: 900px) { .funcion, .funcion.inversa { grid-template-columns: 1fr; gap: 24px; } .funcion.inversa .texto { order: 0; } }
+  /* captura que se endereza al bajar */
+  .escena { perspective: 1600px; margin-top: 64px; padding-bottom: 40px; }
+  .ventana { --t: 0; width: min(1180px, 100% - 40px); margin-inline: auto; border-radius: 16px; background: #fff; position: relative;
+    transform: translateY(calc((1 - var(--t)) * 40px)) rotateX(calc((1 - var(--t)) * 22deg)) scale(calc(.9 + var(--t) * .1));
+    transform-origin: 50% 0%; box-shadow: 0 50px 100px -30px rgba(11, 20, 48, .35), 0 0 0 1px rgba(11, 18, 32, .08); will-change: transform; }
+  .ventana .tope { height: 34px; display: flex; gap: 7px; align-items: center; padding: 0 14px; border-bottom: 1px solid var(--linea); }
+  .ventana .tope i { width: 11px; height: 11px; border-radius: 50%; background: #e3e6ee; }
+  .ventana img { border-radius: 0 0 16px 16px; width: 100%; height: auto; aspect-ratio: 1440 / 900; }
+  .flota { position: absolute; z-index: 2; background: rgba(255, 255, 255, .9); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+           border-radius: 16px; padding: 14px 16px; box-shadow: 0 24px 50px -18px rgba(11, 20, 48, .35), 0 0 0 1px rgba(11, 18, 32, .06);
+           text-align: left; font-size: .9rem; opacity: var(--t); }
+  .flota b { display: block; font-size: .95rem; }
+  .flota.f1 { left: -3%; top: 26%; transform: translateY(calc((1 - var(--t)) * 80px)); }
+  .flota.f2 { right: -3%; top: 52%; transform: translateY(calc((1 - var(--t)) * 140px)); }
+  .semaforo { display: flex; gap: 10px; margin-top: 8px; font-weight: 700; }
+  .semaforo span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; background: currentColor; }
+  @media (max-width: 820px) { .flota { display: none; } }
 
-  /* ============================================================ todo en una app */
-  .todo { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 36px; }
-  .todo a { background: var(--fondo); border: 1px solid var(--borde); border-radius: var(--radio); padding: 22px; text-decoration: none; color: var(--tinta);
-            transition: transform .12s, box-shadow .12s; display: block; }
-  .todo a:hover { transform: translateY(-2px); box-shadow: var(--sombra); }
-  .todo .ic { font-size: 30px; display: block; margin-bottom: 8px; }
-  .todo b { display: block; font-size: 18px; margin-bottom: 4px; }
-  .todo span.d { color: var(--texto-2); font-size: 15px; line-height: 1.45; display: block; }
-  .todo .nuevo { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #fff; background: var(--verde);
-                 padding: 2px 8px; border-radius: 999px; margin-left: 6px; vertical-align: middle; }
-  @media (max-width: 980px) { .todo { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 520px) { .todo { grid-template-columns: 1fr; } }
-  .duo { display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+  /* ---------- clases en vivo: escena fija que cambia al bajar */
+  .vivo { position: relative; height: 420vh; background: var(--noche); color: #fff; }
+  .vivo .fijo { position: sticky; top: 0; height: 100vh; overflow: hidden; display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+                gap: 48px; align-items: center; width: min(1240px, 100% - 40px); margin-inline: auto; }
+  .vivo h2 { color: #fff; }
+  .vivo .bajada { color: #b8c2e0; }
+  .pasos { list-style: none; margin: 30px 0 0; padding: 0; display: grid; gap: 6px; }
+  .pasos li { padding: 14px 16px 14px 44px; border-radius: 14px; color: #8f9abb; position: relative;
+              transition: color .4s var(--ease), background .4s var(--ease); }
+  .pasos li::before { content: ""; position: absolute; left: 18px; top: 22px; width: 10px; height: 10px; border-radius: 50%;
+                      background: rgba(255, 255, 255, .2); transition: background .4s, transform .4s var(--ease); }
+  .pasos li.activo::before { background: #8ea4ff; transform: scale(1.35); }
+  .pasos li b { display: block; color: inherit; font-size: 1.08rem; }
+  .pasos li span { display: block; font-size: .95rem; max-height: 0; overflow: hidden; opacity: 0; transition: max-height .5s var(--ease), opacity .4s; }
+  .pasos li.activo { color: #fff; background: rgba(255, 255, 255, .06); }
+  .pasos li.activo span { max-height: 90px; opacity: 1; color: #c7d0ec; }
 
-  /* ============================================================ pasos, precios, instalar */
-  .pasos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: 36px; counter-reset: paso; }
-  .paso { background: var(--fondo); border: 1px solid var(--borde); border-radius: var(--radio); padding: 24px; position: relative; }
-  .paso::before { counter-increment: paso; content: counter(paso); width: 38px; height: 38px; border-radius: 50%; background: var(--azul); color: #fff;
-                  display: grid; place-items: center; font-weight: 800; margin-bottom: 12px; }
-  .paso p { color: var(--texto-2); margin: 0; font-size: 16px; }
-  @media (max-width: 820px) { .pasos { grid-template-columns: 1fr; } }
-  .precios { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 36px; }
-  .plan { background: var(--fondo); border: 1px solid var(--borde); border-radius: var(--radio); padding: 26px; display: flex; flex-direction: column; gap: 6px; }
-  .plan.destacado { border: 2px solid var(--azul); box-shadow: 0 12px 30px rgba(47, 84, 235, .18); position: relative; }
-  .plan.destacado::after { content: "Más elegido"; position: absolute; top: -12px; right: 18px; background: var(--azul); color: #fff; font-size: 12px; font-weight: 800; padding: 3px 10px; border-radius: 999px; }
-  .plan .precio { font-size: 34px; font-weight: 800; }
-  .plan .rinde { color: var(--texto-2); font-size: 15px; }
-  .plan.gratis { background: var(--verde-suave); border-color: transparent; }
-  @media (max-width: 900px) { .precios { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 520px) { .precios { grid-template-columns: 1fr; } }
-  .tabla-costos { width: 100%; border-collapse: collapse; margin-top: 24px; background: var(--fondo); border-radius: 12px; overflow: hidden; border: 1px solid var(--borde); font-size: 16px; }
-  .tabla-costos th, .tabla-costos td { padding: 12px 16px; text-align: left; border-bottom: 1px solid var(--borde); }
-  .tabla-costos th { background: var(--fondo-2); font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--texto-3); }
-  .instalar { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 36px; align-items: start; margin-top: 30px; }
-  .smartscreen { background: #0067b8; color: #fff; border-radius: 10px; padding: 22px; font-family: "Segoe UI", sans-serif; box-shadow: var(--sombra); }
-  .smartscreen h4 { font-size: 22px; font-weight: 400; margin: 0 0 10px; }
-  .smartscreen p { font-size: 14px; color: #e5f1fb; margin: 0 0 10px; }
-  .smartscreen .enlace { text-decoration: underline; font-size: 14px; font-weight: 600; outline: 3px dashed #ffd400; outline-offset: 3px; display: inline-block; }
-  .smartscreen .botones { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
-  .smartscreen .botones span { border: 1px solid #fff; padding: 6px 18px; font-size: 14px; }
-  .smartscreen .botones span.marcado { outline: 3px dashed #ffd400; outline-offset: 3px; background: rgba(255,255,255,.12); }
-  .flecha { font-size: 14px; color: var(--ambar); font-weight: 700; margin: 8px 0 18px; }
-  ol.instrucciones { padding-left: 22px; margin: 0; }
-  ol.instrucciones li { margin-bottom: 12px; color: var(--texto-2); }
-  ol.instrucciones li b { color: var(--tinta); }
+  .escenario { position: relative; height: min(560px, 70vh); }
+  .proyector { position: absolute; inset: 0 0 22% 0; border-radius: 18px; background: #fff; overflow: hidden;
+               box-shadow: 0 40px 90px -30px rgba(0, 0, 0, .7), 0 0 0 1px rgba(255, 255, 255, .08); }
+  .cuadro { position: absolute; inset: 0; opacity: 0; transform: scale(1.04); transition: opacity .6s var(--ease), transform .8s var(--ease); }
+  .cuadro.activo { opacity: 1; transform: none; }
+  .cuadro img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  /* pulso */
+  .pulso { display: grid; grid-template-rows: auto 1fr; height: 100%; padding: 28px 32px; color: var(--tinta); background: #fff; }
+  .pulso .tit { font-weight: 700; margin: 0; font-size: 1.35rem; letter-spacing: -.01em; }
+  .pulso .tit small { display: block; font-size: .85rem; font-weight: 500; color: var(--tinta-3); }
+  .barras { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; align-items: end; padding-top: 18px; height: 100%; }
+  .barras div { display: grid; gap: 8px; justify-items: center; align-self: end; }
+  .barras i { display: block; width: 100%; border-radius: 12px 12px 4px 4px; height: calc(var(--h) * var(--k, 0) * 2.4px); min-height: 6px;
+              transition: height .9s var(--ease); }
+  .barras b { font-size: 1.6rem; font-variant-numeric: tabular-nums; }
+  .barras span { font-size: .85rem; color: var(--tinta-3); }
+  /* pizarra */
+  .pizarra { position: absolute; inset: 0; background: #fbfbf8; background-image: radial-gradient(#d9dde6 1px, transparent 1px); background-size: 22px 22px; padding: 26px; }
+  .pizarra .tit { font-weight: 700; margin: 0 0 6px; color: var(--tinta); font-size: 1.2rem; }
+  .post { position: absolute; width: 150px; padding: 12px; font-size: .85rem; color: #2a2a22; border-radius: 4px; box-shadow: 0 10px 20px -8px rgba(0,0,0,.3);
+          opacity: 0; transform: translateY(-30px) rotate(var(--r)) scale(.9); transition: opacity .5s var(--ease), transform .7s var(--ease); transition-delay: calc(var(--i) * 120ms); }
+  .cuadro.activo .post { opacity: 1; transform: rotate(var(--r)); }
+  /* celulares */
+  .celus { position: absolute; left: 0; right: 0; bottom: 0; height: 34%; }
+  .celu { position: absolute; bottom: 0; width: 62px; height: 112px; border-radius: 14px; background: #fff; border: 3px solid #1c2440;
+          box-shadow: 0 20px 30px -12px rgba(0,0,0,.6); left: var(--x); transform: translateY(calc((1 - var(--e, 0)) * 160px)) rotate(var(--r));
+          opacity: var(--e, 0); transition: transform .8s var(--ease), opacity .5s; overflow: hidden; }
+  .celu > div { position: absolute; inset: 7px 6px; display: none; gap: 4px; align-content: center; }
+  .celus[data-paso="0"] .v0, .celus[data-paso="1"] .v1, .celus[data-paso="2"] .v2, .celus[data-paso="3"] .v3 { display: grid; }
+  .v0 i { height: 16px; border-radius: 8px; opacity: .3; } .v0 i.si { opacity: 1; }
+  .v1 { grid-template-columns: 1fr 1fr; } .v1 i { height: 30px; border-radius: 5px; opacity: .45; } .v1 i.si { opacity: 1; outline: 2px solid #0b1220; outline-offset: -2px; }
+  .v2 u { height: 5px; border-radius: 3px; background: #e6e9f0; position: relative; text-decoration: none; }
+  .v2 u::after { content: ""; position: absolute; left: var(--s); top: -4px; width: 12px; height: 12px; border-radius: 50%; background: var(--azul); }
+  .v2 b { margin-top: 10px; height: 18px; border-radius: 5px; background: var(--azul); }
+  .v3 span { background: var(--c); border-radius: 3px; height: 54px; padding: 6px; display: grid; gap: 4px; align-content: start; }
+  .v3 span i { height: 3px; border-radius: 2px; background: rgba(0,0,0,.25); } .v3 span i:last-child { width: 60%; }
+  .contador { position: absolute; right: 0; top: -52px; z-index: 4; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); border-radius: 999px;
+              padding: 8px 14px; font-weight: 700; font-size: .95rem; backdrop-filter: blur(8px); }
+  .contador b { font-variant-numeric: tabular-nums; color: #7ee2a8; }
+  .qr { position: absolute; right: 22px; top: 22px; width: 92px; height: 92px; padding: 8px; background: #fff; border-radius: 12px; z-index: 3;
+        box-shadow: 0 10px 24px -8px rgba(0,0,0,.35); }
+  @media (max-width: 900px) {
+    .vivo { height: 340vh; }
+    .vivo .fijo { grid-template-columns: 1fr; gap: 14px; align-content: center; padding-top: 56px; }
+    .vivo .bajada { display: none; }
+    .vivo h2 { font-size: 1.9rem; }
+    .pasos { margin-top: 10px; } .pasos li:not(.activo) { display: none; }
+    .escenario { height: min(360px, 46vh); margin-top: 48px; }
+    .celu { width: 50px; height: 92px; border-radius: 12px; left: calc(var(--x) * 1.55); }
+    .v1 i { height: 24px; } .v3 span { height: 44px; }
+    .celu:nth-child(n+7) { display: none; }
+    .qr { width: 64px; height: 64px; right: 14px; top: 14px; padding: 5px; }
+    .pulso { padding: 20px 18px; } .pulso .tit, .pizarra .tit { padding-right: 70px; font-size: 1.1rem; }
+    .proyector { inset: 0 0 18% 0; }
+  }
+
+  /* ---------- tutora y colega */
+  .seccion { padding: clamp(90px, 12vw, 150px) 0; }
+  .dos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; margin-top: 54px; }
+  .panel { border: 1px solid var(--linea); border-radius: 24px; padding: 28px; background: var(--fondo); position: relative; overflow: hidden; }
+  .panel h3 { font-size: 1.5rem; letter-spacing: -.015em; }
+  .panel > p { color: var(--tinta-2); margin: 8px 0 22px; }
+  .chat { display: grid; gap: 10px; min-height: 300px; align-content: start; }
+  .msj { max-width: 86%; padding: 11px 15px; border-radius: 18px; font-size: .97rem; line-height: 1.45; opacity: 0; transform: translateY(14px) scale(.98);
+         transition: opacity .45s var(--ease), transform .6s var(--ease); }
+  .msj.ve { opacity: 1; transform: none; }
+  .msj.est { justify-self: end; background: var(--azul); color: #fff; border-bottom-right-radius: 6px; }
+  .msj.ia { background: var(--fondo-2); border-bottom-left-radius: 6px; }
+  .msj.ia small { display: block; margin-top: 6px; color: var(--tinta-3); font-size: .8rem; }
+  .escribe { display: inline-flex; gap: 4px; padding: 13px 15px; background: var(--fondo-2); border-radius: 18px; width: max-content; opacity: 0; transition: opacity .3s; }
+  .escribe.ve { opacity: 1; }
+  .escribe i { width: 7px; height: 7px; border-radius: 50%; background: #9aa3b5; animation: punto 1s infinite; }
+  .escribe i:nth-child(2) { animation-delay: .15s; } .escribe i:nth-child(3) { animation-delay: .3s; }
+  @keyframes punto { 50% { transform: translateY(-4px); opacity: .5; } }
+  .aviso { display: grid; grid-template-columns: auto 1fr; gap: 14px; padding: 16px 0; border-top: 1px solid var(--linea);
+           opacity: 0; transform: translateX(-16px); transition: opacity .5s var(--ease), transform .6s var(--ease); }
+  .aviso.ve { opacity: 1; transform: none; }
+  .aviso .ic { width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; }
+  .aviso .ic svg { width: 20px; height: 20px; }
+  .aviso b { display: block; font-size: .98rem; }
+  .aviso span { color: var(--tinta-2); font-size: .9rem; }
+  .cara { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; border: 3px solid #fff; box-shadow: 0 6px 14px -6px rgba(0,0,0,.4); }
+  .cabeza { display: flex; gap: 14px; align-items: center; margin-bottom: 4px; }
+  @media (max-width: 900px) { .dos { grid-template-columns: 1fr; } }
+
+  /* ---------- tú decides la nota */
+  .nota-demo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; align-items: center; }
+  .rubrica { border: 1px solid var(--linea); border-radius: 22px; padding: 26px; box-shadow: 0 30px 60px -36px rgba(11,20,48,.35); background: #fff; }
+  .rubrica .est { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 18px; }
+  .rubrica .est b { font-size: 1.1rem; }
+  .crit { display: grid; grid-template-columns: 1fr auto; gap: 6px 14px; align-items: center; padding: 12px 0; border-top: 1px solid var(--linea); font-size: .95rem; }
+  .crit .barra-c { grid-column: 1 / -1; height: 8px; border-radius: 99px; background: var(--fondo-2); overflow: hidden; }
+  .crit .barra-c i { display: block; height: 100%; width: calc(var(--v) * var(--k, 0) * 1%); background: var(--azul); border-radius: 99px; transition: width .25s linear; }
+  .crit em { font-style: normal; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .total { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; padding-top: 16px; border-top: 2px solid var(--tinta); }
+  .total b { font-size: 2.2rem; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+  .aprobar { min-height: 44px; padding: 0 18px; border-radius: 12px; border: 0; background: var(--verde); color: #fff; font-family: inherit; font-weight: 700; font-size: 1rem; cursor: pointer;
+             transition: transform .15s var(--ease); }
+  .aprobar:active { transform: scale(.96); }
+  .aprobar[aria-pressed="true"] { background: #e8f7ef; color: var(--verde); }
+  .lista-ok { list-style: none; padding: 0; margin: 26px 0 0; display: grid; gap: 12px; }
+  .lista-ok li { padding-left: 32px; position: relative; color: var(--tinta-2); }
+  .lista-ok li::before { content: ""; position: absolute; left: 0; top: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--azul-suave)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.5l3 3 6-7' fill='none' stroke='%232f54eb' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat; }
+  .lista-ok b { color: var(--tinta); }
+  @media (max-width: 900px) { .nota-demo { grid-template-columns: 1fr; } }
+
+  /* ---------- todo lo demás: carrusel que avanza al bajar */
+  .resto { position: relative; height: 300vh; background: var(--fondo-2); }
+  .resto .fijo { position: sticky; top: 0; height: 100vh; overflow: hidden; display: flex; flex-direction: column; justify-content: center; }
+  .pista { display: flex; gap: 24px; padding-left: max(20px, calc((100vw - 1180px) / 2)); margin-top: 44px; will-change: transform;
+           transform: translateX(calc(var(--x, 0) * -1px)); }
+  .tarjeta { flex: none; width: min(460px, 78vw); background: #fff; border-radius: 22px; overflow: hidden; border: 1px solid var(--linea);
+             box-shadow: 0 24px 50px -34px rgba(11,20,48,.4); }
+  .tarjeta img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; border-bottom: 1px solid var(--linea); }
+  .tarjeta div { padding: 20px 22px 24px; }
+  .tarjeta h3 { font-size: 1.25rem; letter-spacing: -.01em; }
+  .tarjeta p { margin: 6px 0 0; color: var(--tinta-2); font-size: .97rem; }
+  @media (max-width: 900px) {
+    .resto { height: auto; padding: 90px 0; }
+    .resto .fijo { position: static; height: auto; }
+    .pista { transform: none; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 16px; padding-right: 20px; }
+    .tarjeta { scroll-snap-align: start; }
+  }
+
+  /* ---------- video, instalar, preguntas, cierre */
+  .video { margin-top: 44px; aspect-ratio: 16 / 9; border-radius: 22px; overflow: hidden; background: var(--noche); box-shadow: 0 40px 80px -40px rgba(11,20,48,.5); }
+  .video iframe { width: 100%; height: 100%; border: 0; display: block; }
+  .instalar { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; margin-top: 44px; align-items: start; }
+  .pasos-i { list-style: none; counter-reset: p; padding: 0; margin: 0; display: grid; gap: 18px; }
+  .pasos-i li { counter-increment: p; display: grid; grid-template-columns: 44px 1fr; gap: 14px; color: var(--tinta-2); }
+  .pasos-i li::before { content: counter(p); width: 44px; height: 44px; border-radius: 14px; background: var(--azul-suave); color: var(--azul-2); transition: background .4s var(--ease), color .4s, transform .5s var(--ease);
+                        display: grid; place-items: center; font-weight: 800; font-size: 1.1rem; }
+  .pasos-i b { color: var(--tinta); }
+  .pasos-i li.activo::before { background: var(--azul); color: #fff; transform: scale(1.06); }
+  .smartscreen { background: #0067b8; color: #fff; border-radius: 14px; padding: 24px; box-shadow: 0 30px 60px -30px rgba(0, 60, 120, .6); }
+  .smartscreen .tit { font-size: 1.4rem; font-weight: 400; margin: 0 0 10px; }
+  .smartscreen p { font-size: .9rem; color: #e5f1fb; margin: 0 0 12px; }
+  .smartscreen .enlace { text-decoration: underline; font-size: .9rem; font-weight: 600; outline: 3px dashed #ffd400; outline-offset: 3px; display: inline-block; }
+  .smartscreen .botones { display: flex; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+  .smartscreen .botones span { border: 1px solid #fff; padding: 6px 18px; font-size: .9rem; }
+  .smartscreen .botones .marcado { outline: 3px dashed #ffd400; outline-offset: 3px; background: rgba(255,255,255,.12); }
+  .pie-nota { font-size: .9rem; color: var(--tinta-3); margin-top: 12px; }
   @media (max-width: 900px) { .instalar { grid-template-columns: 1fr; } }
+  .preguntas { max-width: 820px; }
+  details { border-bottom: 1px solid var(--linea); padding: 20px 0; }
+  details summary { cursor: pointer; font-weight: 700; font-size: 1.08rem; list-style: none; display: flex; justify-content: space-between; gap: 16px; }
+  details summary::-webkit-details-marker { display: none; }
+  details summary::after { content: ""; flex: none; width: 12px; height: 12px; margin-top: 7px; border-right: 2px solid var(--tinta-3); border-bottom: 2px solid var(--tinta-3);
+                           transform: rotate(45deg); transition: transform .3s var(--ease); }
+  details[open] summary::after { transform: rotate(-135deg); }
+  details p { color: var(--tinta-2); margin: 12px 0 0; }
+  .cierre { text-align: center; background: var(--noche); color: #fff; border-radius: 32px; padding: clamp(56px, 8vw, 96px) 24px; position: relative; overflow: hidden; }
+  .cierre::before { content: ""; position: absolute; inset: -40% -10% auto; height: 120%; background: radial-gradient(50% 50% at 50% 50%, rgba(47,84,235,.55), transparent 70%);
+                    transform: translateY(calc(var(--t, 0) * 30%)); }
+  .cierre > * { position: relative; }
+  .cierre h2 { color: #fff; max-width: 18ch; margin-inline: auto; }
+  .cierre .bajada { color: #b8c2e0; margin-inline: auto; }
+  footer { padding: 44px 0; color: var(--tinta-3); font-size: .93rem; }
+  footer .ancho { display: flex; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
+  footer a { color: inherit; }
 
-  /* ============================================================ preguntas y pie */
-  details { background: var(--fondo); border: 1px solid var(--borde); border-radius: 12px; padding: 16px 20px; margin-bottom: 10px; }
-  details summary { cursor: pointer; font-weight: 700; font-size: 17px; list-style: none; display: flex; justify-content: space-between; gap: 12px; }
-  details summary::after { content: "+"; font-size: 22px; line-height: 1; color: var(--azul); }
-  details[open] summary::after { content: "–"; }
-  details p { color: var(--texto-2); margin: 10px 0 0; }
-  .cta-final { background: linear-gradient(135deg, #0f1b3d, #2f54eb); color: #fff; border-radius: 24px; padding: 48px; text-align: center; }
-  .cta-final p { color: #dbe3ff; }
-  footer { padding: 40px 0; color: var(--texto-3); font-size: 15px; border-top: 1px solid var(--borde); }
-  footer .contenedor { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
-  .solo-windows { font-size: 14px; color: var(--texto-3); margin-top: 6px; }
+  /* ---------- aparición al entrar */
+  .sube { opacity: 0; transform: translateY(26px); transition: opacity .8s var(--ease), transform 1s var(--ease); transition-delay: calc(var(--i, 0) * 80ms); }
+  .sube.ve { opacity: 1; transform: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; transition-delay: 0s !important; }
+    .ventana { transform: none !important; }
+    .flota { opacity: 1 !important; transform: none !important; }
+    .sube, .msj, .aviso, .post { opacity: 1 !important; transform: none !important; }
+    .celu { opacity: 1 !important; transform: rotate(var(--r)) !important; }
+    .resto { height: auto; padding: 90px 0; }
+    .resto .fijo { position: static; height: auto; }
+    .pista { transform: none; overflow-x: auto; padding-bottom: 16px; padding-right: 20px; }
+  }
 </style>
 </head>
 <body>
-<header>
-  <div class="contenedor">
-    <a class="marca" href="#"><span>Amel<span style="color:#d9a227">IA</span></span></a>
-    <nav class="menu">
-      <a href="#todo">Funciones</a><a href="#videos">Videos</a><a href="#instalar">Instalar</a><a href="#preguntas">Preguntas</a>
-      <a class="btn primario" href="#" data-descarga>Descargar</a>
+
+<header class="barra" id="barra">
+  <div class="ancho">
+    <a class="marca" href="#arriba">Amel<span>IA</span></a>
+    <nav aria-label="Secciones">
+      <a href="#vivo">Clases en vivo</a><a href="#tutora">Tutora</a><a href="#nota">Calificar</a><a href="#instalar">Instalar</a>
+      <a class="btn btn-azul" href="#" data-descarga>Descargar</a>
     </nav>
   </div>
+  <div class="progreso" aria-hidden="true"></div>
 </header>
 
-<section class="heroe">
-  <div class="contenedor">
+<main id="arriba">
+<section class="portada">
+  <div class="ancho">
+    <h1 id="titular">Menos horas corrigiendo, más horas <em>enseñando</em>.</h1>
+    <p class="bajada sube" style="--i:3">Tus estudiantes entran a la clase con un QR desde el celular, una tutora les responde con tu material y la IA te propone las notas. Tú revisas y decides.</p>
+    <div class="acciones sube" style="--i:4">
+      <a class="btn btn-azul" href="#" data-descarga><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>Descargar para Windows</a>
+      <a class="btn btn-borde" href="#video">Ver cómo funciona</a>
+    </div>
+    <p class="nota sube" style="--i:5"><span data-version>Versión 2.26</span> · Windows 10 y 11 · Gratis para empezar, con <b data-bienvenida>10</b> créditos de regalo</p>
+  </div>
+  <div class="escena">
+    <div class="ventana" id="ventana">
+      <div class="tope" aria-hidden="true"><i></i><i></i><i></i></div>
+      <img src="img/app_inicio.webp" width="1440" height="900" alt="Pantalla de inicio de AmelIA: menú por grupos (Evaluar, Preparar la materia, En clase) y acceso a la Tutora AmelIA">
+      <div class="flota f1" aria-hidden="true"><b>Pulso de la clase</b>¿Se entendió el tema?
+        <div class="semaforo"><span style="color:var(--verde)">28</span><span style="color:var(--amarillo)">6</span><span style="color:var(--rojo)">2</span></div></div>
+      <div class="flota f2" aria-hidden="true"><b>Tutora AmelIA</b>Respondió 14 preguntas anoche<br><span class="ejemplo" style="margin-top:6px">Ejemplo</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="vivo" id="vivo" aria-labelledby="t-vivo">
+  <div class="fijo">
     <div>
-      <div class="chip" style="display:inline-block;margin-bottom:16px">Para docentes universitarios · Moodle</div>
-      <h1>Menos horas calificando,<br>más horas enseñando.</h1>
-      <p>La IA califica las tareas de tus estudiantes —incluso fotos de trabajos hechos a mano—, arma tu materia y el aula de Moodle, y corrige exámenes escaneando las hojas. Y para la clase: <b>juegos y laboratorios en vivo con QR, simuladores, calculadoras y videos explicativos con voz.</b> Tú revisas y decides la nota.</p>
-      <div class="acciones">
-        <a class="btn claro" href="#" data-descarga><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>Descargar para Windows</a>
-        <a class="btn borde" href="#video">Ver cómo funciona</a>
-      </div>
-      <div class="nota"><span data-version>Versión 2.4</span> · Gratis para empezar: <b data-bienvenida>10</b> créditos de regalo al crear tu cuenta</div>
-      <div class="chips"><span class="chip">📝 Califica con IA</span><span class="chip">📚 Arma tu materia</span><span class="chip">🧾 Escanea exámenes</span><span class="chip">🎮 Juegos en vivo</span><span class="chip">🧪 Laboratorios</span><span class="chip">📈 Simuladores</span><span class="chip">🧮 Calculadoras</span><span class="chip">🎬 Videos con voz</span></div>
-    </div>
-    <img class="captura" src="img/revision.jpg" alt="Revisión de calificaciones: nota, confianza y botón de aprobar por estudiante">
-  </div>
-</section>
-
-<section id="video">
-  <div class="contenedor">
-    <div style="text-align:center"><span class="etiqueta">En 3 minutos</span><h2>Mira cómo funciona</h2>
-      <p class="sub" style="margin:0 auto 28px">De las entregas de Moodle a las notas publicadas, con tu rúbrica y tu revisión.</p></div>
-    <div class="video" id="cajaVideo"><div class="pronto"><div><b>Video explicativo</b>Muy pronto aquí. Mientras tanto, mira las capturas de abajo.</div></div></div>
-    <div class="cifras">
-      <div class="cifra"><b>2 clics</b><span>para traer las entregas desde Moodle</span></div>
-      <div class="cifra"><b>Fotos</b><span>lee trabajos hechos a mano</span></div>
-      <div class="cifra"><b>100 %</b><span>de las notas las apruebas tú</span></div>
-      <div class="cifra"><b>Gratis</b><span>corregir exámenes de opción múltiple</span></div>
-    </div>
-  </div>
-</section>
-
-<section id="todo" class="gris" style="padding-bottom:0">
-  <div class="contenedor">
-    <span class="etiqueta">Todo en una sola app</span><h2>Ocho herramientas para tu semestre</h2>
-    <p class="sub">Desde planificar la materia hasta poner la nota final en Moodle, pasando por clases que tus estudiantes no olvidan.</p>
-    <div class="todo">
-      <a href="#f-calificar"><span class="ic">📝</span><b>Califica con IA</b><span class="d">Tareas de Moodle con tu rúbrica, incluso fotos de trabajos a mano.</span></a>
-      <a href="#f-materia"><span class="ic">📚</span><b>Arma tu materia</b><span class="d">Proyecto Formativo, aula de Moodle, libros y diapositivas.</span></a>
-      <a href="#f-examenes"><span class="ic">🧾</span><b>Exámenes escaneados</b><span class="d">Hoja de respuestas, fotos con el celular y notas a Moodle. Gratis.</span></a>
-      <a href="#f-juegos"><span class="ic">🎮</span><b>Juegos en vivo</b><span class="d">Quiz, torre por equipos, carrera y más, con QR desde el celular.</span></a>
-      <a href="#f-laboratorios"><span class="ic">🧪</span><b>Laboratorios<span class="nuevo">Nuevo</span></b><span class="d">Clases completas listas para proyectar, con sala en vivo para los equipos.</span></a>
-      <a href="#f-simuladores"><span class="ic">📈</span><b>Simuladores</b><span class="d">Tus equipos dirigen una empresa durante varios periodos.</span></a>
-      <a href="#f-calculadoras"><span class="ic">🧮</span><b>Calculadoras</b><span class="d">28 calculadoras con el desarrollo paso a paso, por QR o en Moodle.</span></a>
-      <a href="#videos"><span class="ic">🎬</span><b>Videos con voz<span class="nuevo">Nuevo</span></b><span class="d">La IA escribe el guion y la app arma el video con voz y gráficos.</span></a>
-    </div>
-  </div>
-</section>
-
-<section class="gris" id="funciones">
-  <div class="contenedor">
-    <span class="etiqueta">En detalle</span><h2>Lo pesado, resuelto. La clase, más viva.</h2>
-    <p class="sub">Pensado para la forma real en que trabajamos los docentes: Moodle, trabajos a mano, rúbricas y fechas que se cruzan.</p>
-
-    <div class="funcion" id="f-calificar">
-      <div class="texto">
-        <div class="icono-f">📝</div><h3 style="font-size:28px">Califica tareas con IA</h3>
-        <p class="sub" style="font-size:17px">Elige la actividad de Moodle y la app descarga las entregas solas. La IA aplica tu rúbrica criterio por criterio y redacta la retroalimentación con tu estilo.</p>
-        <ul>
-          <li><b>Lee fotos y PDF escaneados</b> de trabajos hechos a mano, Word, PDF y texto en línea.</li>
-          <li><b>Sin rúbrica, también:</b> la arma con la instrucción y los archivos de la actividad.</li>
-          <li><b>Pone 0</b> a quien no entregó, con un comentario que tú defines.</li>
-          <li><b>Aprueba con un clic</b> (uno por uno o todos) y publica las notas en Moodle.</li>
-          <li>Te avisa de lo que debes mirar: fotos borrosas, trabajos incompletos o fuera de tema.</li>
-        </ul>
-      </div>
-      <div><div class="marco"><img src="img/revision.jpg" alt="Tabla de revisión con notas propuestas"></div><div class="pie-img">Revisión: nota propuesta, confianza y alertas por estudiante.</div></div>
-    </div>
-
-    <div class="funcion inversa" id="f-materia">
-      <div class="texto">
-        <div class="icono-f">📚</div><h3 style="font-size:28px">Arma tu materia completa</h3>
-        <p class="sub" style="font-size:17px">Sube el Programa Analítico y la app propone el Proyecto Formativo con fechas del módulo, y prepara el aula de Moodle lista para restaurar.</p>
-        <ul>
-          <li><b>Excel del Proyecto Formativo</b> en la plantilla oficial 2026, validado contra las reglas del manual (puntajes, horas, ODS).</li>
-          <li><b>Aula de Moodle con diseño</b>: banners, tarjetas, libro por bloque con fórmulas y gráficos, y autoevaluaciones.</li>
-          <li><b>Presentaciones PowerPoint</b> con gráficos reales y ejercicios resueltos paso a paso.</li>
-          <li>Semipresencial o presencial: las fechas salen solas del calendario del módulo.</li>
-        </ul>
-      </div>
-      <div class="mosaico">
-        <div class="marco"><img src="img/aula_moodle.jpg" alt="Aula de Moodle generada"></div>
-        <div class="marco"><img src="img/diapo_grafico.jpg" alt="Diapositiva con gráfico"></div>
-        <div class="marco"><img src="img/diapo_ejemplo.jpg" alt="Diapositiva con ejemplo resuelto"></div>
-      </div>
-    </div>
-
-    <div class="funcion" id="f-examenes">
-      <div class="texto">
-        <div class="icono-f">🧾</div><h3 style="font-size:28px">Corrige exámenes escaneando</h3>
-        <p class="sub" style="font-size:17px">Como ZipGrade, pero integrado con Moodle. Imprime la hoja de respuestas, fotografía las hojas con el celular o escanéalas en PDF, y listo.</p>
-        <ul>
-          <li><b>Sin IA y sin costo</b>: la lectura de burbujas es automática.</li>
-          <li>Reconoce al estudiante por su <b>carnet</b> y lo une con su usuario de Moodle.</li>
-          <li>Hasta 100 preguntas, 2 a 5 opciones y varias versiones (A, B, C, D).</li>
-          <li><b>Análisis por pregunta</b>: cuál falló más y cuál conviene revisar.</li>
-        </ul>
-      </div>
-      <div class="mosaico">
-        <div class="marco"><img src="img/examen_resultados.jpg" alt="Resultados del examen con análisis por pregunta"></div>
-        <div class="marco"><img src="img/hoja_respuestas.jpg" alt="Hoja de respuestas imprimible"></div>
-        <div class="marco"><img src="img/hoja_revisada.jpg" alt="Hoja leída con aciertos y errores marcados"></div>
-      </div>
-    </div>
-
-    <div class="funcion inversa" id="f-juegos">
-      <div class="texto">
-        <div class="icono-f">🎮</div><h3 style="font-size:28px">Juegos en vivo para tu clase</h3>
-        <p class="sub" style="font-size:17px">Arma las preguntas con IA o a mano, proyecta un código QR y tus estudiantes juegan desde el celular, sin instalar nada. Al final, la nota pasa a una Tarea de Moodle.</p>
-        <ul>
-          <li><b>Quiz en vivo</b>: la pregunta en el proyector, puntos por rapidez, rachas, posiciones y podio.</li>
-          <li><b>Torre por equipos</b> (Lobo, Zorro, Gato, Águila): cada acierto suma bloques… y cuidado con el mono.</li>
-          <li><b>A tu ritmo</b>: cada uno avanza en su celular y tú ves la carrera y qué preguntas costaron más.</li>
-          <li><b>Y más</b>: Conquista del mapa por equipos, Gran carrera, Apuesta segura (×1, ×2 o ×3), Cofres del saber y Mural de la clase.</li>
-          <li><b>8 tipos de pregunta</b>: opción múltiple, verdadero o falso, escribir, ordenar, escala, encuesta, nube de palabras y respuesta abierta, con imágenes.</li>
-          <li><b>Llévalo a Moodle</b> como paquete SCORM: cada estudiante juega a su ritmo y la nota va sola al libro de calificaciones.</li>
-        </ul>
-      </div>
-      <div class="mosaico">
-        <div class="marco"><img src="img/vivo_quiz.jpg" alt="Quiz en vivo proyectado: pregunta con cuatro opciones de colores"></div>
-        <div class="marco"><img src="img/vivo_torre.jpg" alt="Torre por equipos: torres de bloques de cada equipo y el mono"></div>
-        <div class="marco"><img src="img/vivo_ritmo.jpg" alt="A tu ritmo: carrera de los estudiantes y preguntas que más costaron"></div>
-      </div>
-    </div>
-
-    <div class="funcion" id="f-laboratorios">
-      <div class="texto">
-        <div class="icono-f">🧪</div><h3 style="font-size:28px">Laboratorios: clases completas, listas para proyectar</h3>
-        <p class="sub" style="font-size:17px">Una biblioteca compartida entre docentes con actividades de aula de una o varias sesiones, cada una con su guía del docente, hojas de trabajo y rúbrica. Bájalas con un clic o sube la tuya.</p>
-        <ul>
-          <li><b>Sala en vivo con QR</b>: cada equipo entra desde el celular, toma sus decisiones y tú ves todo en el proyector.</li>
-          <li><b>Casos para varias carreras</b>: trading en Wall Street, gobernar una economía, una investigación judicial, estadística con datos reales, estudios de mercado y más.</li>
-          <li><b>Sin azar</b>: todos los equipos enfrentan los mismos eventos; gana quien decide mejor.</li>
-          <li><b>La nota sale sola</b>: por el resultado del juego, con una rúbrica o con tu criterio, y pasa a Moodle o a Excel.</li>
-        </ul>
-      </div>
-      <div class="mosaico">
-        <div class="marco"><img src="img/lab_macro.jpg" alt="Laboratorio Gobiernen una economía: indicadores, gráfico IS-LM y decisiones del equipo"></div>
-        <div class="marco"><img src="img/lab_trading.jpg" alt="Wall Street Challenge: pantalla de entrada de los equipos"></div>
-        <div class="marco"><img src="img/laboratorios.jpg" alt="Biblioteca de laboratorios por facultad y carrera"></div>
-      </div>
-    </div>
-
-    <div class="funcion inversa" id="f-simuladores">
-      <div class="texto">
-        <div class="icono-f">📈</div><h3 style="font-size:28px">Simuladores de negocios</h3>
-        <p class="sub" style="font-size:17px">Tus estudiantes, en equipos, dirigen una empresa boliviana durante varios periodos: producción, precios, marketing, finanzas y logística. El mercado responde y la IA les ayuda a entender por qué pasó lo que pasó.</p>
-        <ul>
-          <li><b>Partidas desde tu curso de Moodle</b>: armas los equipos con la lista del curso y cada uno recibe su código.</li>
-          <li><b>Ranking por periodo</b> y nota final según la posición y los resultados de la empresa.</li>
-          <li>Los estudiantes entran desde la web, sin crear cuentas ni contraseñas.</li>
-        </ul>
-      </div>
-      <div><div class="marco"><img src="img/simulador.jpg" alt="Simulador de negocios: página de entrada de los equipos"></div><div class="pie-img">Los equipos entran con el código que les da su docente.</div></div>
-    </div>
-
-    <div class="funcion" id="f-calculadoras">
-      <div class="texto">
-        <div class="icono-f">🧮</div><h3 style="font-size:28px">Calculadoras para tus estudiantes</h3>
-        <p class="sub" style="font-size:17px">28 calculadoras de estadística, finanzas y economía que muestran el resultado, el gráfico y el desarrollo paso a paso, para que el estudiante entienda y no solo copie.</p>
-        <ul>
-          <li><b>Chi-cuadrado, intervalos, pruebas de hipótesis, ANOVA, regresión</b> y más.</li>
-          <li><b>Interés, anualidades, amortización, VAN y TIR, CAPM, punto de equilibrio, elasticidad</b> y conversores.</li>
-          <li>Compártelas con un <b>QR en clase</b> o como enlace en tu aula de <b>Moodle</b>. Gratis.</li>
-        </ul>
-      </div>
-      <div><div class="marco"><img src="img/calculadoras.jpg" alt="Lista de calculadoras de estadística, finanzas, economía y conversores"></div></div>
-    </div>
-  </div>
-</section>
-
-<section id="videos">
-  <div class="contenedor">
-    <div class="funcion inversa" style="margin-top:0">
-      <div class="texto">
-        <div class="icono-f">🎬</div><span class="etiqueta">Nuevo</span><h3 style="font-size:28px">Videos explicativos con voz</h3>
-        <p class="sub" style="font-size:17px">Escribe el tema y la IA propone el guion por escenas: lo que dice la voz y lo que aparece en pantalla. Tú lo corriges y la app arma el video con textos animados, fórmulas paso a paso y gráficos que se dibujan al ritmo de la voz.</p>
-        <ul>
-          <li><b>Dos tipos</b>: explicar un concepto o un gráfico animado (oferta y demanda, IS-LM, DA-OA, punto de equilibrio, datos y barras).</li>
-          <li><b>Voz natural</b> de ElevenLabs: tu propia voz clonada o una voz latina de la biblioteca, que pruebas antes de elegir.</li>
-          <li><b>Horizontal o vertical</b>: para proyectar en clase, subir a Moodle o compartir en el celular, con subtítulos.</li>
-          <li>Sale un <b>MP4</b> listo para usar. Si cambias una escena, solo se vuelve a generar esa voz.</li>
-        </ul>
-      </div>
-      <div class="duo">
-        <div class="pila" style="display:grid;gap:12px">
-          <div class="marco"><img src="img/video_grafico.jpg" alt="Video: el punto de equilibrio dibujado paso a paso"></div>
-          <div class="marco"><img src="img/video_editor.jpg" alt="Editor del guion: voz, texto en pantalla y paso del gráfico"></div>
-        </div>
-        <div class="marco"><img src="img/video_vertical.jpg" alt="Video vertical para celular: modelo IS-LM con más gasto público"></div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section>
-  <div class="contenedor">
-    <span class="etiqueta">Cómo funciona</span><h2>Empieza en 10 minutos</h2>
-    <div class="pasos">
-      <div class="paso"><h3>Instala y crea tu cuenta</h3><p>Descarga el instalador, ábrelo y crea tu cuenta desde la app. Recibes <b data-bienvenida>10</b> créditos de regalo.</p></div>
-      <div class="paso"><h3>Conecta tu Moodle</h3><p>Inicia sesión con tu cuenta institucional (Microsoft) en un clic. Solo una vez.</p></div>
-      <div class="paso"><h3>Califica, revisa y publica</h3><p>Elige la actividad, deja que la IA proponga las notas, apruébalas y publícalas en Moodle.</p></div>
-    </div>
-  </div>
-</section>
-
-<section class="gris" id="precios" hidden><!-- oculta por ahora (2026-11-26): volver a mostrar quitando «hidden» y el enlace del menú -->
-  <div class="contenedor">
-    <span class="etiqueta">Precios</span><h2>Pagas solo lo que usas</h2>
-    <p class="sub">Sin suscripciones ni tarjetas internacionales. Compras créditos con QR desde la app y se acreditan en el día.</p>
-    <div class="precios" id="planes">
-      <div class="plan gratis"><b>Para empezar</b><div class="precio">Gratis</div><div class="rinde"><b data-bienvenida>10</b> créditos de regalo al crear tu cuenta. Los exámenes escaneados no consumen créditos.</div></div>
-    </div>
-    <table class="tabla-costos">
-      <thead><tr><th>Uso</th><th>Créditos aproximados</th></tr></thead>
-      <tbody>
-        <tr><td>Calificar 1 trabajo (Claude Haiku, con fotos)</td><td>0,03 – 0,1</td></tr>
-        <tr><td>Calificar una tarea de 40 estudiantes</td><td>2 – 4</td></tr>
-        <tr><td>Armar una materia completa (Claude Sonnet)</td><td>10 – 20</td></tr>
-        <tr><td>Corregir exámenes escaneados</td><td><b>0 (gratis)</b></td></tr>
-        <tr><td>Juegos en vivo, laboratorios de la biblioteca y calculadoras</td><td><b>0 (gratis)</b></td></tr>
-        <tr><td>Guion de un video explicativo (Claude Sonnet)</td><td>0,4 – 0,6 · la voz se paga en tu cuenta de ElevenLabs (tiene plan gratis)</td></tr>
-      </tbody>
-    </table>
-    <p class="solo-windows">Los créditos dependen del largo de los trabajos y del modelo elegido. La app muestra el costo estimado antes de calificar.</p>
-  </div>
-</section>
-
-<section id="instalar">
-  <div class="contenedor">
-    <span class="etiqueta">Instalación</span><h2>Instalar en Windows</h2>
-    <div class="instalar">
-      <ol class="instrucciones">
-        <li><b>Descarga</b> «Instalar_Calificador_IA.exe» con el botón de abajo (unos 180 MB).</li>
-        <li><b>Ábrelo.</b> Windows puede mostrar «Windows protegió su PC», porque el programa es nuevo y todavía no tiene firma comercial. Pulsa <b>«Más información»</b> y luego <b>«Ejecutar de todas formas»</b>.</li>
-        <li>Pulsa <b>Instalar</b>. No pide permisos de administrador y crea el acceso en el escritorio.</li>
-        <li>Abre la app y entra a <b>Ajustes → Cuenta</b> para crear tu cuenta.</li>
-        <li>Cuando haya una versión nueva, la app te avisará con un botón verde.</li>
+      <h2 id="t-vivo">Toda la clase participa desde el celular.</h2>
+      <p class="bajada">Proyectas, ellos escanean el QR y entran. Sin instalar nada ni crear cuentas.</p>
+      <ol class="pasos" id="pasos">
+        <li class="activo"><b>Pulso de la clase</b><span>Un semáforo te dice en vivo si entendieron. Y pueden preguntar sin miedo.</span></li>
+        <li><b>Juegos y quiz</b><span>Preguntas en el proyector, puntos por rapidez, rachas y podio.</span></li>
+        <li><b>Laboratorios</b><span>Clases completas listas para proyectar: cada equipo decide desde su celular.</span></li>
+        <li><b>Pizarra compartida</b><span>Escriben sus ideas y aparecen en tu pantalla, por equipos.</span></li>
       </ol>
-      <div>
-        <div class="smartscreen">
-          <h4>Windows protegió su PC</h4>
+    </div>
+    <div class="escenario" aria-hidden="true">
+      <div class="proyector">
+        <div class="cuadro activo">
+          <div class="pulso">
+            <div class="tit">¿Se entendió la elasticidad?<small>Pulso de la clase · Microeconomía · ejemplo</small></div>
+            <div class="barras" id="barras">
+              <div><b data-n="28">0</b><i style="--h:78;background:var(--verde)"></i><span>Entendí</span></div>
+              <div><b data-n="6">0</b><i style="--h:30;background:var(--amarillo)"></i><span>Más o menos</span></div>
+              <div><b data-n="2">0</b><i style="--h:12;background:var(--rojo)"></i><span>No entendí</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="cuadro"><img src="img/vivo_quiz.jpg" alt="" loading="lazy"></div>
+        <div class="cuadro"><img src="img/lab_macro.jpg" alt="" loading="lazy"></div>
+        <div class="cuadro">
+          <div class="pizarra">
+            <div class="tit">¿Qué le pasa a la demanda si sube el precio?</div><span class="ejemplo">Ejemplo</span>
+            <div class="post" style="--i:0;--r:-3deg;left:6%;top:30%;background:#fff1a8">Baja la cantidad demandada</div>
+            <div class="post" style="--i:1;--r:2deg;left:30%;top:46%;background:#c9f2d7">Depende de si es un bien necesario</div>
+            <div class="post" style="--i:2;--r:-1deg;left:54%;top:28%;background:#d8e3ff">Buscan sustitutos</div>
+            <div class="post" style="--i:3;--r:4deg;left:72%;top:52%;background:#ffd6d6">Con el pan casi no cambia</div>
+          </div>
+        </div>
+        <svg class="qr" viewBox="0 0 21 21" shape-rendering="crispEdges"><path fill="#0b1220" d="M0 0h7v7H0zM1 1v5h5V1zM2 2h3v3H2zM14 0h7v7h-7zM15 1v5h5V1zM16 2h3v3h-3zM0 14h7v7H0zM1 15v5h5v-5zM2 16h3v3H2zM8 0h1v1H8zM10 0h2v2h-2zM8 2h2v1H8zM12 3h1v2h-1zM9 4h2v2H9zM8 7h2v1H8zM11 7h3v1h-3zM0 8h2v1H0zM3 8h3v1H3zM7 9h3v2H7zM12 9h2v1h-2zM15 8h2v2h-2zM18 8h3v1h-3zM1 10h2v2H1zM4 11h2v1H4zM11 11h3v2h-3zM15 11h1v3h-1zM17 11h4v1h-4zM8 13h2v1H8zM18 13h2v2h-2zM9 15h3v1H9zM13 14h2v2h-2zM16 16h3v2h-3zM8 17h2v3H8zM11 17h2v1h-2zM12 19h4v2h-4zM20 17h1v4h-1zM17 19h2v1h-2z"/></svg>
+      </div>
+      <div class="contador"><b id="conectados">0</b> estudiantes conectados</div>
+      <div class="celus" id="celus"></div>
+    </div>
+  </div>
+</section>
+
+<section class="seccion" id="tutora" aria-labelledby="t-tutora">
+  <div class="ancho">
+    <h2 id="t-tutora" class="sube">Una tutora para ellos.<br>Una colega para ti.</h2>
+    <p class="bajada sube" style="--i:1">AmelIA acompaña a tus estudiantes fuera de clase y te ayuda a ti a mantener tu materia al día.</p>
+    <div class="dos">
+      <div class="panel sube" style="--i:2">
+        <div class="cabeza"><img class="cara" src="img/tutora_cara.webp" width="56" height="56" alt=""><div><h3>Tutora AmelIA</h3><span class="ejemplo">Conversación de ejemplo</span></div></div>
+        <p>Responde a cualquier hora, escribiendo o hablando, <b>solo con el libro del aula y tus apuntes</b>. Si algo no está en tu material, les dice que te consulten.</p>
+        <div class="chat" id="chat">
+          <div class="msj est">No entendí la diferencia entre costo fijo y variable 😅</div>
+          <div class="escribe"><i></i><i></i><i></i></div>
+          <div class="msj ia">El costo fijo no cambia aunque produzcas más, como el alquiler. El variable sube con cada unidad, como la materia prima.<small>Según tus apuntes del tema 3</small></div>
+          <div class="msj est">¿Y la luz de la fábrica?</div>
+          <div class="msj ia">Una parte es fija y otra variable. Pregúntale a tu docente cómo lo verán en el examen.</div>
+        </div>
+      </div>
+      <div class="panel sube" style="--i:3">
+        <div class="cabeza"><img class="cara" src="img/icono.png" width="56" height="56" alt="">
+          <div><h3>AmelIA, tu colega</h3><span class="ejemplo">Avisos de ejemplo</span></div></div>
+        <p>Solo para ti y en privado: revisa si tus apuntes y tu bibliografía siguen al día, con fuentes que puedes comprobar.</p>
+        <div id="avisos">
+          <div class="aviso"><div class="ic" style="background:#fff5d6;color:#8a6200"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20v3H6.5"/></svg></div><div><b>Tu bibliografía</b><span>Dos libros tienen una edición más nueva. Te dejo los enlaces.</span></div></div>
+          <div class="aviso"><div class="ic" style="background:var(--azul-suave);color:var(--azul)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0 0 14.3 4.9L20 16"/><path d="M20 21v-5h-5"/></svg></div><div><b>Para actualizar</b><span>Hay un cambio reciente en una norma de tu tema 5. Revísalo antes de la clase.</span></div></div>
+          <div class="aviso"><div class="ic" style="background:#e8f7ef;color:#0d7a3c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M9.8 9.6a2.3 2.3 0 0 1 4.4.9c0 1.5-2.2 2-2.2 3.2"/><path d="M12 16.5h.01"/></svg></div><div><b>Explícamelo</b><span>Pregúntale lo que quieras sobre tu materia y te responde con fuentes.</span></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="seccion" id="nota" style="padding-top:0" aria-labelledby="t-nota">
+  <div class="ancho nota-demo">
+    <div>
+      <h2 id="t-nota" class="sube">La IA propone la nota.<br>Tú la apruebas.</h2>
+      <p class="bajada sube" style="--i:1">Califica entregas de Moodle, archivos o fotos de trabajos hechos a mano con tu rúbrica, y corrige exámenes escaneando la hoja.</p>
+      <ul class="lista-ok sube" style="--i:2">
+        <li><b>Nota por criterio</b> con la evidencia del trabajo y un borrador de retroalimentación.</li>
+        <li><b>Nada se publica</b> en Moodle hasta que tú lo apruebas.</li>
+        <li><b>Exámenes de opción múltiple</b> en papel: se corrigen con una foto, sin costo.</li>
+      </ul>
+    </div>
+    <div class="rubrica sube" style="--i:2" id="rubrica">
+      <div class="est"><b>Mamani Quispe, Ana</b><span class="ejemplo">Ejemplo</span></div>
+      <div class="crit"><span>Comprende el problema</span><em data-n="18">0</em><div class="barra-c"><i style="--v:90"></i></div></div>
+      <div class="crit"><span>Aplica el método</span><em data-n="24">0</em><div class="barra-c"><i style="--v:80"></i></div></div>
+      <div class="crit"><span>Interpreta resultados</span><em data-n="21">0</em><div class="barra-c"><i style="--v:70"></i></div></div>
+      <div class="crit"><span>Presentación</span><em data-n="9">0</em><div class="barra-c"><i style="--v:90"></i></div></div>
+      <div class="total"><div><span style="color:var(--tinta-3);font-size:.9rem">Nota propuesta</span><br><b id="totalNota">0</b><b style="font-size:1.2rem;color:var(--tinta-3)"> / 100</b></div>
+        <button class="aprobar" type="button" aria-pressed="false" id="aprobar">Aprobar nota</button></div>
+    </div>
+  </div>
+</section>
+
+<section class="resto" id="resto" aria-labelledby="t-resto">
+  <div class="fijo">
+    <div class="ancho">
+      <h2 id="t-resto" class="sube">Y todo lo que tu semestre necesita.</h2>
+      <p class="bajada sube" style="--i:1">Desde planificar la materia hasta la nota final en Moodle.</p>
+    </div>
+    <div class="pista" id="pista">
+      <article class="tarjeta"><img src="img/materia_aula.jpg" alt="Aula de Moodle armada por AmelIA" loading="lazy"><div><h3>Arma tu materia</h3><p>Del programa al plan y al aula de Moodle completa, con apuntes y libro.</p></div></article>
+      <article class="tarjeta"><img src="img/diapo_portada.jpg" alt="Diapositiva de una presentación interactiva" loading="lazy"><div><h3>Presentaciones</h3><p>Interactivas, como libro o historia, con fotos reales y votaciones en vivo.</p></div></article>
+      <article class="tarjeta"><img src="img/hoja_revisada.jpg" alt="Hoja de respuestas corregida con una foto" loading="lazy"><div><h3>Exámenes</h3><p>En papel con una foto, o en línea y vigilados desde el celular.</p></div></article>
+      <article class="tarjeta"><img src="img/simulador.jpg" alt="Simulador de negocios con decisiones por equipo" loading="lazy"><div><h3>Simuladores de negocios</h3><p>Tus equipos dirigen una empresa boliviana durante varios periodos.</p></div></article>
+      <article class="tarjeta"><img src="img/calculadoras.jpg" alt="Calculadoras para estudiantes" loading="lazy"><div><h3>Calculadoras</h3><p>Herramientas listas para tus estudiantes, con QR y enlace para Moodle.</p></div></article>
+      <article class="tarjeta"><img src="img/video_editor.jpg" alt="Editor de videos explicativos con voz" loading="lazy"><div><h3>Videos con voz</h3><p>Videos explicativos con tu voz o una voz latina, listos para YouTube.</p></div></article>
+      <article class="tarjeta"><img src="img/vivo_torre.jpg" alt="Juego de la torre por equipos" loading="lazy"><div><h3>Escape rooms y juegos</h3><p>Torre por equipos, carrera, ahorcado, rosco y casos con decisiones.</p></div></article>
+    </div>
+  </div>
+</section>
+
+<section class="seccion" id="video" aria-labelledby="t-video">
+  <div class="ancho">
+    <h2 id="t-video" class="sube">Mira cómo funciona.</h2>
+    <p class="bajada sube" style="--i:1">De las entregas de Moodle a las notas publicadas, con tu rúbrica y tu revisión.</p>
+    <div class="video sube" style="--i:2" id="cajaVideo"></div>
+  </div>
+</section>
+
+<section class="seccion" id="instalar" style="padding-top:0" aria-labelledby="t-instalar">
+  <div class="ancho">
+    <h2 id="t-instalar" class="sube">Empieza en 10 minutos.</h2>
+    <div class="instalar">
+      <ol class="pasos-i">
+        <li class="sube"><div><b>Descarga</b> «Instalar_Calificador_IA.exe» (unos 180 MB).</div></li>
+        <li class="sube" style="--i:1"><div><b>Ábrelo.</b> Windows puede mostrar «Windows protegió su PC» porque el programa es nuevo. Pulsa <b>«Más información»</b> y luego <b>«Ejecutar de todas formas»</b>.</div></li>
+        <li class="sube" style="--i:2"><div><b>Pulsa Instalar.</b> No pide permisos de administrador y crea el acceso en el escritorio.</div></li>
+        <li class="sube" style="--i:3"><div><b>Entra con Google</b> o con tu correo. Si es tu primera vez, tu cuenta se crea sola.</div></li>
+      </ol>
+      <div class="sube" style="--i:2">
+        <div class="smartscreen" aria-label="Ejemplo del aviso de Windows">
+          <div class="tit">Windows protegió su PC</div>
           <p>Microsoft Defender SmartScreen impidió el inicio de una aplicación no reconocida. Ejecutar esta aplicación puede poner en riesgo su PC.</p>
           <span class="enlace">Más información</span>
           <div class="botones"><span class="marcado">Ejecutar de todas formas</span><span>No ejecutar</span></div>
         </div>
-        <div class="flecha">↑ Primero «Más información», luego «Ejecutar de todas formas».</div>
-        <a class="btn primario" href="#" data-descarga><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>Descargar para Windows</a>
-        <div class="solo-windows">Windows 10 u 11 con Microsoft Edge (viene con Windows). No disponible para Mac.</div>
+        <p class="pie-nota">Primero «Más información», luego «Ejecutar de todas formas».</p>
+        <a class="btn btn-azul" href="#" data-descarga style="margin-top:8px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>Descargar para Windows</a>
+        <p class="pie-nota">Windows 10 u 11. No disponible para Mac.</p>
       </div>
     </div>
   </div>
 </section>
 
-<section class="gris" id="preguntas">
-  <div class="contenedor" style="max-width:860px">
-    <span class="etiqueta">Preguntas frecuentes</span><h2>Lo que suelen preguntar</h2>
-    <details><summary>¿La IA pone la nota sola?</summary><p>No. La IA propone la nota por criterio con la evidencia del trabajo y un borrador de retroalimentación. Nada se publica en Moodle hasta que tú lo apruebas.</p></details>
-    <details><summary>¿Qué pasa con los datos de mis estudiantes?</summary><p>Las tareas, materias y exámenes se guardan en tu computadora. Para calificar, el contenido del trabajo se envía a la IA a través del servidor de AmelIA y no se almacena allí: solo se registra cuántos créditos se usaron.</p></details>
-    <details><summary>¿Necesito una clave de IA o una tarjeta internacional?</summary><p>No. Solo creas tu cuenta en la app y ya puedes usarla.</p></details>
-    <details><summary>¿Funciona con mi Moodle?</summary><p>Funciona con Moodle 4 de la universidad, iniciando sesión con tu cuenta institucional (Microsoft). Para publicar notas usa los mismos permisos que tienes como docente.</p></details>
-    <details><summary>¿«Armar materia» sirve para cualquier universidad?</summary><p>El Excel y el aula siguen el formato del Proyecto Formativo de la UPDS (plantilla 2026). Las presentaciones, libros, ejercicios y autoevaluaciones sirven para cualquier materia.</p></details>
-    <details><summary>¿Qué necesito para hacer videos?</summary><p>Una cuenta de ElevenLabs para la voz (tiene plan gratis, con unos 10.000 caracteres al mes: unos 7 videos cortos). La primera vez, la app descarga sola el motor de video (unos 400 MB); no tienes que instalar nada más.</p></details>
-    <details><summary>¿Puedo subir mis propios laboratorios?</summary><p>Sí. Desde «Laboratorios → Subir el mío» compartes tu actividad (un HTML con sus documentos) con los demás docentes, indicando la facultad, la carrera y la materia.</p></details>
-    <details><summary>¿Es una herramienta oficial de la universidad?</summary><p>No. Es una herramienta independiente creada por un docente para docentes. Tú decides cómo usarla en tus materias.</p></details>
-    <details><summary>¿Puedo usarlo en Mac?</summary><p>Por ahora solo en Windows 10 u 11.</p></details>
-  </div>
-</section>
-
-<section>
-  <div class="contenedor">
-    <div class="cta-final">
-      <h2>Prueba gratis con <span data-bienvenida>10</span> créditos</h2>
-      <p>Descarga la app, crea tu cuenta y prueba hoy: califica una tarea, proyecta un laboratorio o arma tu primer video.</p>
-      <a class="btn claro" href="#" data-descarga style="margin-top:12px"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>Descargar para Windows</a>
+<section class="seccion" id="preguntas" style="padding-top:0" aria-labelledby="t-preguntas">
+  <div class="ancho preguntas">
+    <h2 id="t-preguntas" class="sube">Lo que suelen preguntar.</h2>
+    <div style="margin-top:30px">
+      <details><summary>¿La IA pone la nota sola?</summary><p>No. La IA propone la nota por criterio con la evidencia del trabajo y un borrador de retroalimentación. Nada se publica en Moodle hasta que tú lo apruebas.</p></details>
+      <details><summary>¿Mis estudiantes necesitan instalar algo?</summary><p>No. Para las clases en vivo escanean un QR con el celular y entran desde el navegador, sin crear cuentas.</p></details>
+      <details><summary>¿La tutora puede inventar respuestas?</summary><p>Responde solo con el libro del aula y tus apuntes. Si algo no está en tu material, les dice que te consulten.</p></details>
+      <details><summary>¿Qué pasa con los datos de mis estudiantes?</summary><p>Las tareas, materias y exámenes se guardan en tu computadora. Para calificar, el contenido del trabajo se envía a la IA a través del servidor de AmelIA y no se almacena allí.</p></details>
+      <details><summary>¿Necesito una tarjeta internacional?</summary><p>No. Entras con Google o con tu correo y empiezas gratis.</p></details>
+      <details><summary>¿Funciona con mi Moodle?</summary><p>Funciona con Moodle 4 de la universidad, iniciando sesión con tu cuenta institucional. Para publicar notas usa los mismos permisos que tienes como docente.</p></details>
+      <details><summary>¿Es una herramienta oficial de la universidad?</summary><p>No. Es una herramienta independiente creada por un docente para docentes. Tú decides cómo usarla en tus materias.</p></details>
+      <details><summary>¿Puedo usarlo en Mac?</summary><p>Por ahora solo en Windows 10 u 11.</p></details>
     </div>
   </div>
 </section>
 
+<section style="padding-bottom:40px">
+  <div class="ancho">
+    <div class="cierre" id="cierre">
+      <h2 class="sube">Tu próxima clase puede empezar con un QR.</h2>
+      <p class="bajada sube" style="--i:1">Descarga AmelIA y empieza gratis con <span data-bienvenida>10</span> créditos de regalo.</p>
+      <div class="acciones sube" style="--i:2"><a class="btn btn-azul" href="#" data-descarga style="background:#fff;color:var(--azul-2)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>Descargar para Windows</a></div>
+    </div>
+  </div>
+</section>
+</main>
+
 <footer>
-  <div class="contenedor">
-    <div><b>Amel<span style="color:#d9a227">IA</span></b> · Diseñado por Lic. Salvador Ortega Pardo · <a href="privacidad.html" style="color:inherit">Política de privacidad</a></div>
+  <div class="ancho">
+    <div><b style="color:var(--tinta)">Amel<span style="color:#8f6a00">IA</span></b> · Diseñado por Lic. Salvador Ortega Pardo · <a href="privacidad.html">Política de privacidad</a></div>
     <div id="contacto"></div>
   </div>
 </footer>
@@ -460,37 +505,149 @@
     whatsapp: "59172450325",   // con código de país (Bolivia: 591), sin espacios
     servidor: "https://waznmuxboomdezeqvkil.supabase.co/functions/v1/calificador",
   };
-  const fmt = (n, d = 0) => Number(n).toLocaleString("es-BO", { minimumFractionDigits: d, maximumFractionDigits: d });
 
   // Descarga y versión (version.json lo lee también la app para avisar de actualizaciones)
   fetch("version.json", { cache: "no-store" }).then((r) => r.json()).then((v) => {
     document.querySelectorAll("[data-descarga]").forEach((a) => (a.href = v.descarga));
     document.querySelectorAll("[data-version]").forEach((e) => (e.textContent = `Versión ${v.version}`));
   }).catch(() => {});
-
-  // Precios en vivo (los mismos que ve el docente en la app)
+  // Créditos de regalo (los mismos que ve el docente en la app)
   fetch(PORTAL.servidor + "/publico").then((r) => r.json()).then((p) => {
-    document.querySelectorAll("[data-bienvenida]").forEach((e) => (e.textContent = p.bienvenida));
-    const precio = parseFloat(p.precio_bs_credito), usd = p.usd_por_credito || 0.1;
-    const planes = document.getElementById("planes");
-    p.paquetes.forEach((n, i) => {
-      const tareas = Math.floor(n / 3);
-      planes.insertAdjacentHTML("beforeend", `<div class="plan ${i === 1 ? "destacado" : ""}"><b>${n} créditos</b>
-        <div class="precio">Bs ${fmt(n * precio)}</div><div class="rinde">≈ ${tareas} tareas de 40 estudiantes con Haiku</div></div>`);
-    });
-  }).catch(() => {
-    document.getElementById("planes").insertAdjacentHTML("beforeend",
-      `<div class="plan"><b>Paquetes de créditos</b><div class="rinde">Desde Bs 1,50 por crédito. Mira los paquetes en la app.</div></div>`);
-  });
+    if (p && p.bienvenida) document.querySelectorAll("[data-bienvenida]").forEach((e) => (e.textContent = p.bienvenida));
+  }).catch(() => {});
 
   if (PORTAL.youtube) {
-    document.getElementById("cajaVideo").innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${PORTAL.youtube}" title="AmelIA" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+    document.getElementById("cajaVideo").innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${PORTAL.youtube}" title="AmelIA en 3 minutos" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
   }
   const contacto = [
     PORTAL.whatsapp && `<a href="https://wa.me/${PORTAL.whatsapp}?text=${encodeURIComponent("Hola, tengo una consulta sobre AmelIA")}" target="_blank" rel="noopener">WhatsApp ${PORTAL.whatsapp.replace(/^591/, "")}</a>`,
     PORTAL.correo && `<a href="mailto:${PORTAL.correo}">${PORTAL.correo}</a>`,
   ].filter(Boolean);
   if (contacto.length) document.getElementById("contacto").innerHTML = "Contacto: " + contacto.join(" · ");
+
+  // ======================================================= movimiento con el scroll
+  const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const lim = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+
+  // Titular palabra por palabra
+  const tit = $("#titular");
+  tit.innerHTML = tit.innerHTML.replace(/(<em>.*?<\/em>|[^\s<]+)/g, '<span class="w sube">$1</span>');
+  $$(".w", tit).forEach((w, i) => w.style.setProperty("--i", i));
+  requestAnimationFrame(() => $$(".portada .sube").forEach((e) => e.classList.add("ve")));
+
+  // Contadores que suben
+  const contar = (el, fin, ms = 900) => {
+    if (quieto) { el.textContent = fin; return; }
+    const t0 = performance.now();
+    const paso = (t) => { const k = lim((t - t0) / ms); el.textContent = Math.round(fin * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(paso); };
+    requestAnimationFrame(paso);
+  };
+
+  // Aparecer al entrar en pantalla
+  const vista = new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return;
+    e.target.classList.add("ve"); vista.unobserve(e.target);
+  }), { rootMargin: "0px 0px -12% 0px" });
+  $$(".sube").forEach((e) => { if (!e.closest(".portada")) vista.observe(e); });
+
+  // Chat de la tutora: se escribe solo cuando aparece
+  const chat = $("#chat");
+  new IntersectionObserver((es, o) => {
+    if (!es[0].isIntersecting) return; o.disconnect();
+    const piezas = $$(".msj, .escribe", chat);
+    let t = 200;
+    piezas.forEach((p, i) => {
+      if (p.classList.contains("escribe")) { setTimeout(() => p.classList.add("ve"), t); t += 900; setTimeout(() => p.remove(), t); return; }
+      setTimeout(() => p.classList.add("ve"), quieto ? 0 : t); t += 750;
+    });
+    $$(".aviso").forEach((a, i) => setTimeout(() => a.classList.add("ve"), quieto ? 0 : 400 + i * 260));
+  }, { threshold: .35 }).observe(chat);
+
+  // Rúbrica: las barras se llenan con el scroll y la nota suma
+  const rub = $("#rubrica"), crits = $$(".crit", rub);
+  $("#aprobar").addEventListener("click", (e) => {
+    const b = e.currentTarget, si = b.getAttribute("aria-pressed") !== "true";
+    b.setAttribute("aria-pressed", si); b.textContent = si ? "✓ Aprobada por ti" : "Aprobar nota";
+  });
+
+  // Celulares que se conectan en la escena en vivo
+  const colores = ["#2f54eb", "#12a150", "#f5b400", "#e5484d", "#8b5cf6", "#06b6d4", "#f97316", "#ec4899", "#22c55e", "#3b82f6"];
+  const celus = $("#celus");
+  const CELUS = 10;
+  for (let i = 0; i < CELUS; i++) {
+    const c = document.createElement("div");
+    c.className = "celu";
+    c.style.cssText = `--x:${3 + i * 9.4}%;--r:${(i % 2 ? 1 : -1) * (2 + (i * 7) % 6)}deg;--c:${["#fff1a8", "#c9f2d7", "#d8e3ff", "#ffd6d6"][i % 4]};--s:${20 + (i * 23) % 60}%`;
+    const voto = i === 3 || i === 8 ? 1 : i === 6 ? 2 : 0, resp = [1, 1, 2, 1, 0, 1, 3, 1, 1, 2][i];
+    c.innerHTML = `<div class="v0">${["var(--verde)", "var(--amarillo)", "var(--rojo)"].map((k, j) => `<i style="background:${k}" class="${j === voto ? "si" : ""}"></i>`).join("")}</div>`
+      + `<div class="v1">${["#e5484d", "#2f54eb", "#f5b400", "#12a150"].map((k, j) => `<i style="background:${k}" class="${j === resp ? "si" : ""}"></i>`).join("")}</div>`
+      + `<div class="v2"><u></u><u style="--s:${70 - (i * 17) % 50}%"></u><b></b></div><div class="v3"><span><i></i><i></i><i></i></span></div>`;
+    celus.appendChild(c);
+  }
+  const celdas = $$(".celu", celus), cuadros = $$(".cuadro"), pasos = $$("#pasos li");
+  let pasoActual = -1;
+  const pasosI = $$(".pasos-i li"), barrasP = $$("#barras > div").map((d) => [d.querySelector("i"), d.querySelector("b"), +d.querySelector("b").dataset.n]);
+
+  const barra = $("#barra"), progreso = $(".progreso"), ventana = $("#ventana"), vivo = $("#vivo"), resto = $("#resto"), pista = $("#pista"), cierre = $("#cierre");
+  const ancho = () => innerWidth > 900;
+
+  function pintar() {
+    const h = innerHeight, y = scrollY;
+    barra.classList.toggle("solida", y > 20);
+    progreso.style.setProperty("--pg", lim(y / (document.documentElement.scrollHeight - h)));
+
+    // la ventana de la app se endereza
+    const rv = ventana.getBoundingClientRect();
+    ventana.style.setProperty("--t", quieto ? 1 : lim(1 - (rv.top - h * .18) / (h * .62)));
+
+    // escena en vivo
+    const r = vivo.getBoundingClientRect();
+    const p = lim(-r.top / (r.height - h));
+    const llegada = quieto ? 1 : lim((h - r.top) / h * .45 + p * 1.6);   // los estudiantes entran al acercarse y en el primer tramo
+    const n = Math.round(llegada * 36);
+    celdas.forEach((c, i) => c.style.setProperty("--e", i < Math.round(llegada * CELUS) ? 1 : 0));
+    $("#conectados").parentNode.lastChild.textContent = n === 1 ? " estudiante conectado" : " estudiantes conectados";
+    $("#conectados").textContent = n;
+    barrasP.forEach(([i, b, fin]) => { i.style.setProperty("--k", llegada); b.textContent = Math.round(fin * llegada); });
+    const paso = Math.min(3, Math.floor(p * 4));
+    if (paso !== pasoActual) {
+      pasoActual = paso;
+      celus.dataset.paso = paso;
+      cuadros.forEach((c, i) => c.classList.toggle("activo", i === paso));
+      pasos.forEach((l, i) => l.classList.toggle("activo", i === paso));
+    }
+
+    // la rúbrica se llena al bajar y la nota suma
+    const rr0 = rub.getBoundingClientRect();
+    const kr = quieto ? 1 : lim((h * .9 - rr0.top) / (rr0.height * .9));
+    let total = 0;
+    crits.forEach((c, i) => {
+      const k = lim(kr * 1.6 - i * .2), em = c.querySelector("em"), v = Math.round(+em.dataset.n * k);
+      c.querySelector("i").style.setProperty("--k", k); em.textContent = v; total += v;
+    });
+    $("#totalNota").textContent = total;
+
+    // los pasos de instalación se encienden uno a uno
+    pasosI.forEach((l) => l.classList.toggle("activo", quieto || l.getBoundingClientRect().top < h * .62));
+
+    // el carrusel avanza al bajar
+    if (ancho()) {
+      const rr = resto.getBoundingClientRect();
+      const q = lim(-rr.top / (rr.height - h));
+      const sobra = pista.scrollWidth - innerWidth + Math.max(20, (innerWidth - 1180) / 2);
+      pista.style.setProperty("--x", quieto ? 0 : Math.max(0, sobra) * q);
+    }
+
+    const rc = cierre.getBoundingClientRect();
+    cierre.style.setProperty("--t", lim(1 - rc.top / h));
+  }
+  let pendiente = false;
+  const pedir = () => { if (!pendiente) { pendiente = true; requestAnimationFrame(() => { pendiente = false; pintar(); }); } };
+  addEventListener("scroll", pedir, { passive: true });
+  addEventListener("resize", pedir);
+  pintar();
 </script>
 </body>
 </html>
