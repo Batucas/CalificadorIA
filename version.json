@@ -1,13 +1,12 @@
 {
-  "version": "2.26.0",
+  "version": "2.26.1",
   "descarga": "https://github.com/Batucas/CalificadorIA/releases/latest/download/Instalar_Calificador_IA.exe",
   "portal": "https://batucas.github.io/CalificadorIA/",
   "novedades": [
-    "Licencias para universidades: el coordinador de la institución reparte las licencias Premium entre sus docentes desde «Mi institución» y puede pasarlas de uno a otro",
-    "Los docentes con licencia reciben cada mes los créditos de su institución (se renuevan el día 1) y se usan antes que los propios",
-    "Cada cuenta tiene su propio material: si otra persona entra con su cuenta en tu computadora, empieza vacía y con su nombre; al volver a tu cuenta reaparece todo lo tuyo",
-    "Entrar con Google: el botón «Continuar con Google» crea tu cuenta o te deja entrar con tu Gmail",
-    "Los docentes nuevos empiezan al instante con el plan gratuito, sin esperar que los habiliten",
-    "Plan gratuito con cupos por mes en cada herramienta (se renuevan el día 1); en Ajustes ves cuánto usaste"
+    "Apuntes de clase en Moodle: un enlace fijo por materia; tú eliges qué clases y qué partes (apuntes, infografía, mapa, pódcast) ven tus estudiantes",
+    "«Para actualizar» en cada apunte: AmelIA revisa tu clase con fuentes actuales (sobre todo normas bolivianas) y te avisa en privado qué conviene actualizar",
+    "«AmelIA, tu colega» en Tutora AmelIA → «Para mí»: pregúntale qué cambió en un tema, qué leer o cómo preparar tu próxima clase, con fuentes",
+    "«¿Tu bibliografía está al día?» en Armar materia: revisa cada libro del programa y sugiere libros actuales con enlace",
+    "Pódcast y audio de la clase: si falta ffmpeg, la app lo baja sola"
   ]
 }
