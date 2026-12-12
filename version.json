@@ -1,12 +1,13 @@
 {
-  "version": "2.26.1",
+  "version": "2.27.0",
   "descarga": "https://github.com/Batucas/CalificadorIA/releases/latest/download/Instalar_Calificador_IA.exe",
   "portal": "https://batucas.github.io/CalificadorIA/",
   "novedades": [
-    "Apuntes de clase en Moodle: un enlace fijo por materia; tú eliges qué clases y qué partes (apuntes, infografía, mapa, pódcast) ven tus estudiantes",
-    "«Para actualizar» en cada apunte: AmelIA revisa tu clase con fuentes actuales (sobre todo normas bolivianas) y te avisa en privado qué conviene actualizar",
-    "«AmelIA, tu colega» en Tutora AmelIA → «Para mí»: pregúntale qué cambió en un tema, qué leer o cómo preparar tu próxima clase, con fuentes",
-    "«¿Tu bibliografía está al día?» en Armar materia: revisa cada libro del programa y sugiere libros actuales con enlace",
-    "Pódcast y audio de la clase: si falta ffmpeg, la app lo baja sola"
+    "Presentaciones con «Lámina ilustrada»: diseño minimalista, una idea por lámina y dibujos hechos con IA con el mismo trazo en toda la presentación",
+    "Mi institución (Ajustes): elige tu universidad o sube tu propio logo; tus apuntes, micrositio y presentaciones llevan su logo y colores",
+    "Tutora AmelIA: dale indicaciones (por ejemplo, qué entra al examen) con fecha de vigencia, y ahora también responde dentro de los apuntes",
+    "Pulso de la clase: votación en vivo y ruleta para elegir a un estudiante",
+    "Calificar tareas: rúbrica por niveles (opcional); cambias el nivel de un criterio con un clic",
+    "Biblioteca compartida: arreglado el buscador que no dejaba escribir"
   ]
 }
