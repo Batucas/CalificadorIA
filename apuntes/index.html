@@ -36,12 +36,24 @@
     article { box-shadow: none; padding: 0; margin: 0; } article:not(.imprimir) { display: none; } .solo-pdf { display: block !important; }
   }
   .solo-pdf { display: none; }
+  .reg-velo { position: fixed; inset: 0; background: rgba(15,26,46,.55); display: flex; align-items: center; justify-content: center; z-index: 2000; padding: 16px; }
+  .reg-caja { background: #fff; border-radius: 18px; padding: 22px; max-width: 420px; width: 100%; box-shadow: 0 14px 40px rgba(0,0,0,.25); }
+  .reg-caja h2 { margin: 0 0 6px; font-size: 20px; } .reg-caja p { color: #5f6b85; margin: 0 0 10px; line-height: 1.5; font-size: 14px; }
+  .reg-caja label { display: block; font-weight: 600; margin: 10px 0 4px; font-size: 14px; }
+  .reg-caja input { width: 100%; box-sizing: border-box; border: 1px solid #cfd8ea; border-radius: 10px; padding: 10px 12px; font: inherit; }
+  .reg-caja .fila { display: flex; gap: 8px; margin-top: 14px; } .reg-caja .fila .btn { flex: 1; }
+  .reg-msg { color: #c0392b; min-height: 18px; font-size: 13px; margin-top: 6px; }
+  header .in { display: flex; align-items: center; gap: 16px; } header .in > div:first-child { flex: 1; min-width: 0; }
+  .inst-logo { flex: none; background: #fff; border-radius: 12px; padding: 6px 10px; display: grid; place-items: center; height: 56px; box-sizing: border-box; }
+  .inst-logo img { max-height: 44px; max-width: 150px; display: block; }
+  .tutora-aviso { background: #eef3ff; border: 1px solid #c9d7ff; border-radius: 14px; padding: 12px 14px; margin-bottom: 16px; font-size: 14px; color: #14254a; }
 </style>
 </head>
 <body>
-<header><div class="in"><small>Apuntes de clase</small><h1 id="tit">Cargando…</h1><p id="sub"></p></div></header>
+<header><div class="in"><div><small id="sobre">Apuntes de clase</small><h1 id="tit">Cargando…</h1><p id="sub"></p></div></div></header>
 <main id="app"></main>
 <script src="../pizarra/pizarra.js?v=2.13.1"></script>
+<script src="../tutora/tutora.js?v=2.27.0"></script>
 <script>
 "use strict";
 const P = new URLSearchParams(location.search);
@@ -85,6 +97,7 @@ async function cargar() {
   document.title = `Apuntes · ${d.materia || j.titulo}`;
   document.getElementById("tit").textContent = d.materia || j.titulo || "Apuntes de clase";
   document.getElementById("sub").textContent = [d.docente, `${lista.length} clase${lista.length === 1 ? "" : "s"}`].filter(Boolean).join(" · ");
+  marcaInstitucion(d.institucion);
   app.innerHTML = (lista.length > 1 ? `<nav class="indice">${lista.map((a, i) => `<a href="#a${i}"><span>${esc(a.fecha)}</span>${esc(a.titulo)}</a>`).join("")}</nav>` : "")
     + (lista.length ? lista.map(apunte).join("") : `<div class="vacio">Todavía no hay apuntes publicados.</div>`)
     + `<footer>Hecho con <b>Amel<span>IA</span></b></footer>`;
@@ -102,6 +115,63 @@ async function cargar() {
     art.classList.remove("imprimir"); document.title = antes;
   });
   if (location.hash) document.querySelector(location.hash)?.scrollIntoView();
+  if (d.tutora) tutora(String(d.tutora), d.materia || j.titulo || "la materia");
+}
+
+/* 2.27.0: logo y colores de la institución del docente */
+function marcaInstitucion(m) {
+  if (!m || typeof m !== "object") return;
+  const color = (c) => /^#[0-9a-fA-F]{6}$/.test(c || "") ? c : "";
+  const c1 = color(m.color), c2 = color(m.color2);
+  if (c1) document.querySelector("header").style.background = c1;
+  if (c2) { document.querySelector("header small").style.color = "#fff"; document.documentElement.style.setProperty("--acento-inst", c2);
+    const est = document.createElement("style"); est.textContent = `.res{border-left-color:${c2}} .btn:not(.cl){background:${c1 || "#14254a"}}`; document.head.appendChild(est); }
+  if (m.nombre) document.getElementById("sobre").textContent = `Apuntes de clase · ${m.sigla || m.nombre}`;
+  if (typeof m.logo === "string" && m.logo.startsWith("data:image/png;base64,")) {
+    const caja = document.createElement("div"); caja.className = "inst-logo";
+    const img = document.createElement("img"); img.src = m.logo; img.alt = `Logo de ${m.nombre || "la institución"}`;
+    caja.appendChild(img); document.querySelector("header .in").appendChild(caja);
+  }
+}
+
+/* 2.27.0: la tutora AmelIA de la materia, en la misma página de los apuntes (botón flotante). Usa el mismo registro que
+   la página de la tutora y el micrositio: quien ya se registró allí no vuelve a hacerlo. */
+const NUBE_TUTORA = "https://waznmuxboomdezeqvkil.supabase.co/functions/v1/calificador-sitios";
+async function tutora(codigo, materia) {
+  codigo = codigo.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8);
+  if (!codigo || !window.TutoraAmelIA) return;
+  let s;
+  try { const r = await fetch(`${NUBE_TUTORA}/sitio?c=${codigo}`); s = await r.json(); if (!r.ok) return; } catch (e) { return; }
+  if (!s.tutora || !s.tutora.activa) return;
+  const CLAVE = "micrositio." + codigo;
+  let yo = null;
+  try { yo = JSON.parse(localStorage.getItem(CLAVE) || "null"); } catch (e) { yo = null; }
+  yo = yo || { token: "", nombre: "", carnet: "", notas: {}, visto: {} };
+  const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(yo)); } catch (e) {} };
+  const registro = () => {
+    const v = document.createElement("div"); v.className = "reg-velo";
+    v.innerHTML = `<div class="reg-caja"><h2>🤖 Pregúntale a AmelIA</h2><p>Tu tutora de ${esc(materia)} te explica lo de estos apuntes. Escribe tu nombre y tu carnet para empezar (sin contraseña).</p>
+      <label>Nombre completo</label><input id="rN" value="${esc(yo.nombre)}" placeholder="Ej.: Ana María Quispe" autocomplete="name">
+      <label>Carnet de identidad</label><input id="rC" value="${esc(yo.carnet)}" inputmode="numeric" placeholder="Ej.: 8456123">
+      <div class="reg-msg" id="rM"></div><div class="fila"><button class="btn cl" id="rNo">Ahora no</button><button class="btn" id="rOk">Entrar ›</button></div></div>`;
+    document.body.appendChild(v);
+    v.querySelector("#rNo").onclick = () => v.remove();
+    v.querySelector("#rOk").onclick = async () => {
+      const n = v.querySelector("#rN").value.trim(), c = v.querySelector("#rC").value.replace(/\D/g, "");
+      if (n.length < 3 || c.length < 5) { v.querySelector("#rM").textContent = "Escribe tu nombre completo y tu carnet (solo números)."; return; }
+      try {
+        const r = await fetch(`${NUBE_TUTORA}/registro`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ c: codigo, nombre: n, carnet: c }) });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(j.mensaje || "No hay conexión. Intenta de nuevo.");
+        yo = { ...yo, token: j.token, nombre: j.nombre, carnet: j.carnet }; guardar(); v.remove();
+      } catch (e) { v.querySelector("#rM").textContent = e.message; }
+    };
+  };
+  const aviso = document.createElement("div"); aviso.className = "tutora-aviso nopdf";
+  aviso.innerHTML = `🤖 <b>¿Algo no quedó claro?</b> Pregúntale a AmelIA, tu tutora de la materia: es el botón redondo de abajo a la derecha.`;
+  app.prepend(aviso);
+  TutoraAmelIA.montar({ nube: NUBE_TUTORA, codigo, materia, estado: s.tutora, token: () => yo.token, nombre: () => yo.nombre,
+    alSinRegistro: () => { yo.token = ""; guardar(); registro(); } });
 }
 cargar();
 </script>

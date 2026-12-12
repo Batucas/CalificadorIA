@@ -119,7 +119,7 @@ const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<
 const PARAM = new URLSearchParams(location.search);
 const leer = (k) => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch { return null; } };
 const guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* sin almacenamiento */ } };
-const LETRA = "ABCD";
+const LETRA = "ABCDEF";
 
 /* ---------------------------------------------------------------- canal en tiempo real (Supabase Realtime) */
 const RT_URL = "wss://waznmuxboomdezeqvkil.supabase.co/realtime/v1/websocket";
@@ -393,9 +393,9 @@ function pintarVentanas() {
   if (c && c.abierto) {
     const mia = yo.resp[c.id];
     if (mia === undefined) {
-      velo(`<div class="marca">Chequeo rápido</div><h1 style="font-size:20px">${esc(c.pregunta)}</h1>
+      velo(`<div class="marca">${c.votacion ? "Votación" : "Chequeo rápido"}</div><h1 style="font-size:20px">${esc(c.pregunta)}</h1>
         ${c.opciones.map((o, i) => `<button class="opcion" data-op="${i}"><span class="l">${LETRA[i]}</span><span>${esc(o)}</span></button>`).join("")}
-        <div class="nota">Elige una respuesta. Tu docente verá cuántos acertaron.</div>`);
+        <div class="nota">${c.votacion ? "Elige una opción. Tu voto es anónimo para tus compañeros." : "Elige una respuesta. Tu docente verá cuántos acertaron."}</div>`);
       $("#veloCaja").onclick = (e) => {
         const b = e.target.closest("[data-op]");
         if (!b) return;
@@ -404,20 +404,37 @@ function pintarVentanas() {
         pintarVentanas();
       };
     } else {
-      velo(`<div class="marca">Chequeo rápido</div><h1 style="font-size:20px">${esc(c.pregunta)}</h1>
+      velo(`<div class="marca">${c.votacion ? "Votación" : "Chequeo rápido"}</div><h1 style="font-size:20px">${esc(c.pregunta)}</h1>
         ${c.opciones.map((o, i) => `<div class="opcion ${i === mia ? "elegida" : ""}"><span class="l">${LETRA[i]}</span><span>${esc(o)}</span></div>`).join("")}
-        <p style="text-align:center;margin-top:14px">✅ Respuesta enviada. Espera a que tu docente muestre los resultados.</p>`);
+        <p style="text-align:center;margin-top:14px">✅ ${c.votacion ? "Voto enviado" : "Respuesta enviada"}. Espera a que tu docente muestre los resultados.</p>`);
     }
     return;
   }
   if (c && c.resultado && !yo.vistos?.includes(c.id)) {
     const mia = yo.resp[c.id], tot = c.resultado.cuenta.reduce((a, b) => a + b, 0) || 1;
-    velo(`<div class="marca">Resultados del chequeo</div><h1 style="font-size:20px">${esc(c.pregunta)}</h1>
-      ${mia === undefined ? "" : `<div class="resultado">${mia === c.resultado.correcta ? "🎉 ¡Acertaste!" : "😅 Esta vez no. Mira la correcta:"}</div>`}
+    velo(`<div class="marca">${c.votacion ? "Resultados de la votación" : "Resultados del chequeo"}</div><h1 style="font-size:20px">${esc(c.pregunta)}</h1>
+      ${mia === undefined || c.votacion ? "" : `<div class="resultado">${mia === c.resultado.correcta ? "🎉 ¡Acertaste!" : "😅 Esta vez no. Mira la correcta:"}</div>`}
       ${c.opciones.map((o, i) => { const pc = Math.round(100 * c.resultado.cuenta[i] / tot); return `<div class="barra ${i === c.resultado.correcta ? "ok" : ""}"><i style="width:${pc}%"></i>
         <span><span>${i === c.resultado.correcta ? "✅" : LETRA[i]} ${esc(o)}${i === mia ? " <b>(tú)</b>" : ""}</span><b>${pc}%</b></span></div>`; }).join("")}
       <button class="grande" id="vistoOk">Seguir</button>`);
     $("#vistoOk").onclick = () => { yo.vistos = [...(yo.vistos || []), c.id]; guardar(`pu.${codigo}`, yo); cerrarVelo(); pintarVentanas(); };
+    return;
+  }
+  const ru = est.ruleta;   // 2.27.0: la ruleta del docente (a quién eligió o en qué grupo quedé)
+  if (ru && yo.rulVista !== ru.id) {
+    const llano = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+    const mio = (n) => llano(n) === llano(yo.nombre);
+    let html;
+    if (ru.tipo === "uno") html = `<div class="marca">Ruleta</div><h1 style="font-size:22px">🎡 ${mio(ru.elegido) ? "¡Te tocó a ti!" : "La ruleta eligió a…"}</h1>
+      <div class="resultado" style="font-size:24px">🎯 ${esc(ru.elegido)}</div>`;
+    else {
+      const k = (ru.grupos || []).findIndex((g) => g.some(mio));
+      html = `<div class="marca">Grupos</div><h1 style="font-size:22px">👥 ${k >= 0 ? `Estás en el Grupo ${k + 1}` : "Se armaron los grupos"}</h1>
+        ${k >= 0 ? `<p style="text-align:center">Con: ${ru.grupos[k].filter((n) => !mio(n)).map(esc).join(", ") || "—"}</p>`
+          : `<p style="text-align:center">Busca tu nombre en la pantalla de tu docente.</p>`}`;
+    }
+    velo(`${html}<button class="grande" id="rulOk">Seguir</button>`);
+    $("#rulOk").onclick = () => { yo.rulVista = ru.id; guardar(`pu.${codigo}`, yo); cerrarVelo(); pintarVentanas(); };
     return;
   }
   if (est.boleto && !yo.boleto) {
@@ -445,7 +462,7 @@ function pintarVentanas() {
     };
     return;
   }
-  if (!$("#bolOk") && !$("#vistoOk")) cerrarVelo();
+  if (!$("#bolOk") && !$("#vistoOk") && !$("#rulOk")) cerrarVelo();
 }
 
 let veloEspera = false;

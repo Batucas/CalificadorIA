@@ -273,6 +273,7 @@ async function arrancar() {
   if (SITIO.solo_tutora) { location.replace(`../tutora/?c=${CODIGO}`); return; }   // la materia solo tiene tutora, sin micrositio
   document.title = `${SITIO.materia} · Micrositio`;
   $("#barraMateria").innerHTML = `${esc(SITIO.materia)}<small>${esc([SITIO.sigla, SITIO.docente].filter(Boolean).join(" · "))}</small>`;
+  marcaInstitucion(SITIO.institucion);
   $("#btnInicio").onclick = () => inicio();
   $("#btnResultados").onclick = () => resultados();
   yo = leerYo() || { token: "", nombre: "", carnet: "", notas: {}, visto: {} };
@@ -284,5 +285,23 @@ async function arrancar() {
   }
   if (!yo.token) registro(inicio);
   else nube(`/mis?token=${encodeURIComponent(yo.token)}`).then((r) => { yo.notas = { ...yo.notas, ...r.notas }; guardar(); }).catch((e) => { if (e.codigo === "sin_registro") { yo.token = ""; guardar(); registro(inicio); } });
+}
+/* 2.27.0: logo y colores de la institución del docente (los elige en Ajustes → Mi institución) */
+function marcaInstitucion(m) {
+  if (!m || typeof m !== "object") return;
+  const color = (c) => /^#[0-9a-fA-F]{6}$/.test(c || "") ? c : "";
+  const c1 = color(m.color), c2 = color(m.color2), raiz = document.documentElement.style;
+  if (c1) { raiz.setProperty("--marca", c1); document.querySelector(".barra").style.background = c1; }
+  if (c2) { raiz.setProperty("--acento", c2); raiz.setProperty("--marca2", c2); }
+  if (typeof m.logo === "string" && m.logo.startsWith("data:image/png;base64,")) {
+    const caja = document.querySelector(".barra .logo");
+    if (caja) {
+      caja.textContent = "";
+      caja.style.cssText = "width:auto;min-width:38px;max-width:130px;padding:3px 8px;background:#fff";
+      const img = document.createElement("img"); img.src = m.logo; img.alt = `Logo de ${m.nombre || "la institución"}`;
+      img.style.cssText = "max-height:32px;max-width:114px;display:block";
+      caja.appendChild(img);
+    }
+  }
 }
 arrancar();

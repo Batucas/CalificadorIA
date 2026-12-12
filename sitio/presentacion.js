@@ -71,7 +71,7 @@
   const ACOMODOS_TEXTO = ["auto", "lista", "columnas", "numeros", "imagen-derecha", "imagen-izquierda", "fondo"];
   const TEMAS = {
     papel: "Papel (claro, para proyectar)", pizarra: "Pizarra de aula", pixel: "Arcade pixel", pegatinas: "Pegatinas",
-    antiguo: "De época (pergamino)", terminal: "Terminal financiero",
+    antiguo: "De época (pergamino)", terminal: "Terminal financiero", lamina: "Lámina ilustrada (minimalista)",
   };
 
   /* ---------------------------------------------------------------- gráficos */
@@ -205,7 +205,10 @@
     if (rol && forma === "historia") forma = "diapositivas";
     raiz.className = `pi tema-${tema} formato-${forma}${rol ? ` vivo-${rol}` : ""}`;
     let nTexto = 0;   // para alternar el acomodo de las diapositivas de texto
-    raiz.innerHTML = `<div class="pi-barra"><button class="pi-btn" data-accion="indice">☰ Índice</button><span class="marca">${esc(P.materia || "AmelIA")}</span>
+    /* 2.27.0: logo de la institución del docente (solo imágenes incrustadas, nunca direcciones de afuera) */
+    const inst = P.institucion && typeof P.institucion.logo === "string" && /^data:image\/(png|jpeg|webp);base64,/.test(P.institucion.logo) ? P.institucion : null;
+    const logoInst = (clase) => inst ? `<img class="${clase}" src="${inst.logo}" alt="Logo de ${esc(inst.nombre || inst.sigla || "la institución")}">` : "";
+    raiz.innerHTML = `<div class="pi-barra"><button class="pi-btn" data-accion="indice">☰ Índice</button>${logoInst("pi-inst")}<span class="marca">${esc(P.materia || "AmelIA")}</span>
         <span class="titulo">${esc(P.titulo || "")}</span><button class="pi-btn" data-accion="pantalla">⛶ Pantalla completa</button></div>
       <div class="pi-escenario">${FONDO[tema] || ""}</div>
       <div class="pi-pie"><button class="pi-nav" data-accion="ant" title="Anterior (←)">‹</button><div class="pi-puntos"></div><span class="pi-contador"></span>
@@ -222,16 +225,16 @@
     const DIBUJAR = {
       portada(d, el) {
         el.classList.add("pi-portada");
-        const fondo = d.imagen && (d.acomodo === "fondo" || (d.acomodo !== "lado" && forma === "historia"));
+        const fondo = d.imagen && (d.acomodo === "fondo" || (d.acomodo !== "lado" && forma === "historia" && tema !== "lamina"));
         if (fondo) {
           el.classList.add("pi-con-fondo");
           el.style.setProperty("--foto", `url("${img(d.imagen)}")`);
-          el.innerHTML = `<div class="pi-fondo-foto"></div>${d.etiqueta ? `<span class="etiqueta">${esc(d.etiqueta)}</span>` : ""}<h1>${rico(d.titulo || P.titulo || "")}</h1>
+          el.innerHTML = `<div class="pi-fondo-foto"></div>${logoInst("pi-inst-portada")}${d.etiqueta ? `<span class="etiqueta">${esc(d.etiqueta)}</span>` : ""}<h1>${rico(d.titulo || P.titulo || "")}</h1>
             ${d.subtitulo ? `<p class="sub">${rico(d.subtitulo)}</p>` : ""}${forma === "historia" ? `<div class="pi-bajar">Desliza hacia abajo ↓</div>` : `<button class="pi-boton" data-ir="1">Empezar →</button>`}
             ${P.autor ? `<div class="autor">${esc(P.autor)}</div>` : ""}`;
           return;
         }
-        el.innerHTML = `${d.etiqueta ? `<span class="etiqueta">${esc(d.etiqueta)}</span>` : ""}<h1>${rico(d.titulo || P.titulo || "")}</h1>
+        el.innerHTML = `${logoInst("pi-inst-portada")}${d.etiqueta ? `<span class="etiqueta">${esc(d.etiqueta)}</span>` : ""}<h1>${rico(d.titulo || P.titulo || "")}</h1>
           ${d.subtitulo ? `<p class="sub">${rico(d.subtitulo)}</p>` : ""}${forma === "historia" ? `<div class="pi-bajar">Desliza hacia abajo ↓</div>` : `<button class="pi-boton" data-ir="1">Empezar →</button>`}
           ${P.autor ? `<div class="autor">${esc(P.autor)}</div>` : ""}${d.imagen ? `<img class="ilus" src="${img(d.imagen)}" alt="" style="border-radius:var(--radio);max-height:60vh;object-fit:contain">` : ILUS[tema] || ""}`;
       },
@@ -239,7 +242,7 @@
         const con = !!d.imagen, k = nTexto++;
         // acomodo: el que eligió el docente o, en «auto», uno que va cambiando para que no todas se vean iguales
         let a = ACOMODOS_TEXTO.includes(d.acomodo) ? d.acomodo : "auto";
-        if (a === "auto") a = con ? (forma === "historia" ? "fondo" : k % 2 ? "imagen-izquierda" : "imagen-derecha") : ["lista", "columnas", "numeros"][k % 3];
+        if (a === "auto") a = con ? (forma === "historia" && tema !== "lamina" ? "fondo" : k % 2 ? "imagen-izquierda" : "imagen-derecha") : ["lista", "columnas", "numeros"][k % 3];
         if (!con && a.startsWith("imagen")) a = "lista";
         if (!con && a === "fondo") a = "lista";
         const items = (d.puntos || []).map((p, i) => {
