@@ -1,11 +1,12 @@
 {
-  "version": "2.28.0",
+  "version": "2.29.0",
   "descarga": "https://github.com/Batucas/CalificadorIA/releases/latest/download/Instalar_Calificador_IA.exe",
   "portal": "https://batucas.github.io/CalificadorIA/",
   "novedades": [
-    "Mi institución: primero eliges tu país y después tu universidad; ya están las de Bolivia, Perú, Ecuador, Chile, Argentina, Paraguay, Uruguay, Colombia, Venezuela y Brasil",
-    "Los nombres y logos de las universidades ya no muestran la ciudad",
-    "Mi perfil (Ajustes): agrega tu foto y tu cumpleaños, y actualiza tu celular; las cuentas nuevas dejan su celular al entrar",
-    "Avisos más claros: AmelIA te habla de «la IA», sin nombres técnicos"
+    "Nueva sección «Investigación»: tu artículo o tu libro de cualquier tema, de la idea a la pregunta, con artículos reales y su cita APA lista",
+    "Encuesta en línea con enlace y QR: las respuestas llegan solas a tus datos, y AmelIA te explica el análisis en palabras sencillas",
+    "Escritura por secciones con borrador y revisión de AmelIA, y manuscrito en Word con las referencias",
+    "Revistas donde publicar, con señales de confianza y un detector de revistas depredadoras",
+    "Mi producción: tus publicaciones y tu CV en Word · Tutor de tesis: avances revisados, referencias verificadas e informe en Word"
   ]
 }
