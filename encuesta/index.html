@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Encuesta</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="../img/icono.png">
+<style>
+  html, body { margin: 0; background: #f4f6fb; color: #1b2440; font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; }
+  header { background: #14254a; color: #fff; padding: 22px 16px 18px; }
+  header .in, main { max-width: 680px; margin: 0 auto; }
+  header small { color: #d9a227; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+  header h1 { margin: 4px 0 2px; font-size: 24px; line-height: 1.25; }
+  main { padding: 16px 12px 40px; }
+  .caja { background: #fff; border-radius: 16px; padding: 18px; margin-bottom: 14px; box-shadow: 0 6px 20px rgba(20,37,74,.08); }
+  .intro { line-height: 1.55; white-space: pre-line; }
+  .consent { background: #f3f6fd; border-left: 4px solid #d9a227; padding: 12px; border-radius: 8px; font-size: 14px; line-height: 1.5; white-space: pre-line; }
+  .sec { margin: 20px 4px 8px; color: #14254a; font-size: 15px; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; }
+  .preg { font-weight: 600; margin-bottom: 10px; line-height: 1.4; } .preg .ob { color: #c0392b; }
+  .op { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid #dfe5f1; border-radius: 10px; margin: 6px 0; cursor: pointer; }
+  .op input { width: 20px; height: 20px; accent-color: #14254a; flex: none; }
+  .op:has(input:checked) { border-color: #14254a; background: #eef2fa; }
+  .escala { display: flex; gap: 6px; } .escala label { flex: 1; text-align: center; border: 1px solid #dfe5f1; border-radius: 10px; padding: 10px 2px; cursor: pointer; font-weight: 700; }
+  .escala input { display: none; } .escala label:has(input:checked) { background: #14254a; color: #fff; border-color: #14254a; }
+  .extremos { display: flex; justify-content: space-between; font-size: 12px; color: #6b7590; margin-top: 6px; gap: 10px; }
+  input.txt, textarea { width: 100%; box-sizing: border-box; border: 1px solid #cfd8ea; border-radius: 10px; padding: 10px 12px; font: inherit; }
+  .btn { border: 0; border-radius: 12px; background: #14254a; color: #fff; padding: 14px 18px; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; width: 100%; }
+  .btn:disabled { opacity: .6; }
+  .msg { color: #c0392b; min-height: 20px; margin: 10px 2px; font-size: 14px; }
+  .falta { outline: 2px solid #e8a3a3; }
+  .fin { text-align: center; padding: 40px 18px; } .fin div { font-size: 54px; }
+  footer { text-align: center; color: #8a93a8; font-size: 12px; margin-top: 20px; } footer b { color: #14254a; } footer b span { color: #d9a227; }
+</style>
+</head>
+<body>
+<header><div class="in"><small>Encuesta de investigación</small><h1 id="tit">Cargando…</h1></div></header>
+<main id="app"></main>
+<footer>Hecho con <b>Amel<span>IA</span></b> · tus respuestas son anónimas</footer>
+<script>
+"use strict";
+const P = new URLSearchParams(location.search);
+const NUBE = (/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(P.get("nube") || "") ? P.get("nube")
+  : "https://waznmuxboomdezeqvkil.supabase.co/functions/v1/calificador-encuestas");
+const CODIGO = (P.get("c") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 10);
+const app = document.getElementById("app");
+const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const CLAVE = "amelia-encuesta-" + CODIGO;
+const huella = () => {
+  let h = localStorage.getItem(CLAVE + "-h");
+  if (!h) { h = Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, "0")).join(""); localStorage.setItem(CLAVE + "-h", h); }
+  return h;
+};
+
+function pregunta(p, i) {
+  const ob = p.obligatoria ? ' <span class="ob">*</span>' : "";
+  let campo = "";
+  if (p.tipo === "unica") campo = p.opciones.map((o) => `<label class="op"><input type="radio" name="${p.id}" value="${esc(o)}"> ${esc(o)}</label>`).join("");
+  else if (p.tipo === "varias") campo = `<div style="font-size:13px;color:#6b7590">Puedes marcar varias.</div>` + p.opciones.map((o) => `<label class="op"><input type="checkbox" name="${p.id}" value="${esc(o)}"> ${esc(o)}</label>`).join("");
+  else if (p.tipo === "escala") {
+    const n = p.opciones.length || 5;
+    campo = `<div class="escala">${Array.from({ length: n }, (_, k) => `<label title="${esc(p.opciones[k] || "")}"><input type="radio" name="${p.id}" value="${k + 1}">${k + 1}</label>`).join("")}</div>
+      <div class="extremos"><span>${esc(p.opciones[0] || "Muy en desacuerdo")}</span><span>${esc(p.opciones[n - 1] || "Muy de acuerdo")}</span></div>`;
+  } else if (p.tipo === "numero") campo = `<input class="txt" type="text" inputmode="decimal" name="${p.id}">`;
+  else campo = `<textarea name="${p.id}" rows="3" maxlength="2000"></textarea>`;
+  return `<div class="caja" data-p="${p.id}"><div class="preg">${i + 1}. ${esc(p.texto)}${ob}</div>${campo}</div>`;
+}
+
+function leer(e) {
+  const r = {};
+  for (const p of e.preguntas) {
+    if (p.tipo === "varias") r[p.id] = [...app.querySelectorAll(`[name="${p.id}"]:checked`)].map((x) => x.value);
+    else if (p.tipo === "unica" || p.tipo === "escala") { const x = app.querySelector(`[name="${p.id}"]:checked`); r[p.id] = x ? (p.tipo === "escala" ? +x.value : x.value) : ""; }
+    else r[p.id] = (app.querySelector(`[name="${p.id}"]`).value || "").trim();
+  }
+  return r;
+}
+
+function gracias(texto) {
+  app.innerHTML = `<div class="caja fin"><div>🙌</div><h2>¡Gracias por responder!</h2><p>${esc(texto || "Tus respuestas se guardaron. Ya puedes cerrar esta página.")}</p></div>`;
+}
+
+async function iniciar() {
+  if (!CODIGO) { app.innerHTML = `<div class="caja">Falta el código de la encuesta en el enlace.</div>`; document.getElementById("tit").textContent = "Encuesta"; return; }
+  let e;
+  try {
+    const r = await fetch(`${NUBE}/ver?c=${CODIGO}`);
+    e = await r.json();
+    if (!r.ok) throw new Error(e.mensaje || "No se pudo abrir la encuesta.");
+  } catch (err) { app.innerHTML = `<div class="caja">${esc(err.message)}</div>`; document.getElementById("tit").textContent = "Encuesta"; return; }
+  document.getElementById("tit").textContent = e.titulo || "Encuesta";
+  document.title = e.titulo || "Encuesta";
+  if (!e.abierta) { app.innerHTML = `<div class="caja fin"><div>🔒</div><h2>Esta encuesta ya cerró</h2><p>Gracias por tu interés.</p></div>`; return; }
+  if (localStorage.getItem(CLAVE + "-ok")) {
+    app.innerHTML = `<div class="caja fin"><div>✅</div><h2>Ya respondiste esta encuesta</h2><p>Gracias. Si quieres cambiar tus respuestas, puedes volver a enviarla.</p>
+      <button class="btn" id="otra" style="margin-top:12px">Responder otra vez</button></div>`;
+    document.getElementById("otra").onclick = () => { localStorage.removeItem(CLAVE + "-ok"); iniciar(); };
+    return;
+  }
+  let sec = "";
+  app.innerHTML = `
+    ${e.intro ? `<div class="caja intro">${esc(e.intro)}</div>` : ""}
+    ${e.consentimiento ? `<div class="caja"><div class="consent">${esc(e.consentimiento)}</div>
+      <label class="op" style="margin-top:12px"><input type="checkbox" id="acepto"> Acepto participar</label></div>` : ""}
+    <form id="f">${e.preguntas.map((p, i) => { const s = p.seccion && p.seccion !== sec ? `<div class="sec">${esc(p.seccion)}</div>` : ""; sec = p.seccion || sec; return s + pregunta(p, i); }).join("")}
+      <div class="msg" id="msg"></div><button class="btn" id="enviar" type="submit">Enviar mis respuestas</button></form>`;
+  document.getElementById("f").onsubmit = async (ev) => {
+    ev.preventDefault();
+    const msg = document.getElementById("msg");
+    app.querySelectorAll(".falta").forEach((x) => x.classList.remove("falta"));
+    if (e.consentimiento && !document.getElementById("acepto").checked) { msg.textContent = "Para responder, marca «Acepto participar»."; return; }
+    const r = leer(e);
+    const falta = e.preguntas.find((p) => p.obligatoria && (r[p.id] === "" || (Array.isArray(r[p.id]) && !r[p.id].length)));
+    if (falta) {
+      const c = app.querySelector(`[data-p="${falta.id}"]`); c.classList.add("falta"); c.scrollIntoView({ behavior: "smooth", block: "center" });
+      msg.textContent = "Falta responder una pregunta (marcada con *)."; return;
+    }
+    const b = document.getElementById("enviar"); b.disabled = true; b.textContent = "Enviando…";
+    try {
+      const resp = await fetch(`${NUBE}/responder`, { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ c: CODIGO, respuestas: r, huella: huella() }) });
+      const j = await resp.json().catch(() => ({}));
+      if (!resp.ok) throw new Error(j.mensaje || "No se pudo enviar. Revisa tu internet.");
+      localStorage.setItem(CLAVE + "-ok", "1");
+      gracias();
+      scrollTo(0, 0);
+    } catch (err) { msg.textContent = err.message; b.disabled = false; b.textContent = "Enviar mis respuestas"; }
+  };
+}
+iniciar();
+</script>
+</body>
+</html>
