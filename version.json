@@ -1,13 +1,11 @@
 {
-  "version": "2.27.0",
+  "version": "2.28.0",
   "descarga": "https://github.com/Batucas/CalificadorIA/releases/latest/download/Instalar_Calificador_IA.exe",
   "portal": "https://batucas.github.io/CalificadorIA/",
   "novedades": [
-    "Presentaciones con «Lámina ilustrada»: diseño minimalista, una idea por lámina y dibujos hechos con IA con el mismo trazo en toda la presentación",
-    "Mi institución (Ajustes): elige tu universidad o sube tu propio logo; tus apuntes, micrositio y presentaciones llevan su logo y colores",
-    "Tutora AmelIA: dale indicaciones (por ejemplo, qué entra al examen) con fecha de vigencia, y ahora también responde dentro de los apuntes",
-    "Pulso de la clase: votación en vivo y ruleta para elegir a un estudiante",
-    "Calificar tareas: rúbrica por niveles (opcional); cambias el nivel de un criterio con un clic",
-    "Biblioteca compartida: arreglado el buscador que no dejaba escribir"
+    "Mi institución: primero eliges tu país y después tu universidad; ya están las de Bolivia, Perú, Ecuador, Chile, Argentina, Paraguay, Uruguay, Colombia, Venezuela y Brasil",
+    "Los nombres y logos de las universidades ya no muestran la ciudad",
+    "Mi perfil (Ajustes): agrega tu foto y tu cumpleaños, y actualiza tu celular; las cuentas nuevas dejan su celular al entrar",
+    "Avisos más claros: AmelIA te habla de «la IA», sin nombres técnicos"
   ]
 }
