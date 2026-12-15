@@ -1,12 +1,12 @@
 {
-  "version": "2.29.0",
+  "version": "2.30.0",
   "descarga": "https://github.com/Batucas/CalificadorIA/releases/latest/download/Instalar_Calificador_IA.exe",
   "portal": "https://batucas.github.io/CalificadorIA/",
   "novedades": [
-    "Nueva sección «Investigación»: tu artículo o tu libro de cualquier tema, de la idea a la pregunta, con artículos reales y su cita APA lista",
-    "Encuesta en línea con enlace y QR: las respuestas llegan solas a tus datos, y AmelIA te explica el análisis en palabras sencillas",
-    "Escritura por secciones con borrador y revisión de AmelIA, y manuscrito en Word con las referencias",
-    "Revistas donde publicar, con señales de confianza y un detector de revistas depredadoras",
-    "Mi producción: tus publicaciones y tu CV en Word · Tutor de tesis: avances revisados, referencias verificadas e informe en Word"
+    "Nuevo «Crear tu CV»: sube tu CV actual y AmelIA lo ordena; mejora la redacción sin inventar nada y tú aceptas cada cambio",
+    "5 plantillas modernas (entre ellas una para convocatorias docentes), 6 colores, versión completa o corta, en Word o PDF",
+    "Mi producción: conecta tu ORCID y tus publicaciones llegan solas, sin repetirse",
+    "Menú más ordenado: «Cuenta y ayuda» y grupos que se pliegan con un toque",
+    "Arreglos: «Soy yo» en Mi producción y aviso claro cuando la base de publicaciones llega a su límite diario"
   ]
 }
