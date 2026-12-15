@@ -87,6 +87,19 @@
       .tu-m.ella{align-self:flex-start;background:#fff;border:1px solid #e3e7f0;border-bottom-left-radius:4px;color:#1b2440}
       .tu-m.fuera{border-color:#f2c14e;background:#fffbeb}
       .tu-m.tuaviso{align-self:center;background:transparent;color:#5f6b85;font-size:12.5px;text-align:center;padding:2px 8px}
+      .tu-figs{display:flex;gap:8px;margin:8px 0 2px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px}
+      .tu-fg{flex:0 0 auto;width:min(230px,78%);margin:0;scroll-snap-align:start;border:1px solid #d5deee;border-radius:12px;overflow:hidden;background:#f8fafc}
+      .tu-fg button{display:block;width:100%;height:150px;padding:0;border:0;background:#eef2f9;cursor:zoom-in}
+      .tu-fg img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 0}
+      .tu-fg figcaption{font-size:12px;line-height:1.35;color:#42506d;padding:6px 9px}
+      .tu-visor{position:fixed;inset:0;z-index:90;background:rgba(8,14,32,.93);display:flex;flex-direction:column;font-family:"Segoe UI",system-ui,Roboto,Arial,sans-serif}
+      .tu-visor header{display:flex;align-items:center;gap:10px;color:#fff;padding:10px 14px;font-size:14px}
+      .tu-visor header span{flex:1;min-width:0}
+      .tu-visor header button{border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:#fff;border-radius:10px;min-width:44px;height:44px;font-size:17px;cursor:pointer}
+      .tu-visor header button:disabled{opacity:.35}
+      .tu-visor>div{flex:1;min-height:0;overflow:auto;display:flex;padding:0 10px 14px}
+      .tu-visor>div img{margin:auto;max-width:min(100%,900px);height:auto;border-radius:8px;cursor:zoom-in}
+      .tu-visor>div img.grande{max-width:none;width:max(190%,1500px);margin:0;cursor:zoom-out}
       .tu-oir{border:0;background:none;color:#1f3f7a;font-size:12.5px;cursor:pointer;padding:4px 0 0;font-weight:600}
       .tu-escribiendo{display:inline-flex;gap:4px}.tu-escribiendo i{width:7px;height:7px;border-radius:50%;background:#94a3b8;animation:tuP 1s infinite}
       .tu-escribiendo i:nth-child(2){animation-delay:.15s}.tu-escribiendo i:nth-child(3){animation-delay:.3s}
@@ -406,7 +419,7 @@
       const hola = `¡Hola${nombre ? " " + nombre : ""}! Soy AmelIA, tu tutora de ${op.materia || "la materia"}. Pregúntame lo que no entendiste del libro o de las clases y te lo explico paso a paso.`;
       agregar("ella", formato(hola));
       if (op.estado && op.estado.pausada) agregar("tuaviso", "⏸️ La tutora está en pausa por ahora (por ejemplo, durante un examen).");
-      hist.forEach((h) => { agregar("yo", esc(h.p)); respuestaEn(agregar("ella" + (h.f ? " fuera" : ""), ""), h.r, h.d, null); });
+      hist.forEach((h) => { agregar("yo", esc(h.p)); respuestaEn(agregar("ella" + (h.f ? " fuera" : ""), ""), h.r, h.d, null, h.i); });
       if (!hist.length) {
         const sug = agregar("tuaviso", `<div class="tu-sug"><button>Explícame el tema más importante</button><button>Dame un ejemplo con números</button><button>¿Qué error es frecuente?</button></div>`);
         sug.querySelectorAll("button").forEach((b) => { b.onclick = () => { ta.value = b.textContent; sug.remove(); enviar(); }; });
@@ -420,9 +433,51 @@
       ta.focus();
     }
 
+    /* imágenes de la clase (infografía o fotos de la pizarra): miniaturas que se abren en grande */
+    function figuras(m, imagenes) {
+      const todas = (Array.isArray(imagenes) ? imagenes : []).flatMap((x) => (x.urls || []).filter((u) => /^https?:\/\//.test(u)).map((u, i, l) => ({ u,
+        t: `${x.tipo === "pizarra" ? `📷 Pizarra${l.length > 1 ? ` ${i + 1} de ${l.length}` : ""}` : "🖼️ Infografía"} · clase del ${x.fecha || ""}` })));
+      if (!todas.length) return;
+      const tira = document.createElement("div");
+      tira.className = "tu-figs";
+      todas.forEach((x, i) => {
+        const f = document.createElement("figure");
+        f.className = "tu-fg";
+        f.innerHTML = `<button title="Ver en grande"><img src="${esc(x.u)}" alt="${esc(x.t)}" loading="lazy"></button><figcaption>${esc(x.t)}</figcaption>`;
+        f.querySelector("img").onerror = () => { f.remove(); if (!tira.children.length) tira.remove(); };   // el docente la quitó
+        f.querySelector("button").onclick = () => visor(todas, i);
+        tira.appendChild(f);
+      });
+      m.insertBefore(tira, m.querySelector(".tu-oir"));
+    }
+    function visor(lista, n) {
+      const v = document.createElement("div"), antes = document.activeElement;
+      v.className = "tu-visor";
+      v.setAttribute("role", "dialog"); v.setAttribute("aria-modal", "true"); v.setAttribute("aria-label", "Imagen de la clase");
+      v.innerHTML = `<header><span></span>${lista.length > 1 ? `<button data-a title="Anterior">‹</button><button data-s title="Siguiente">›</button>` : ""}<button data-x title="Cerrar">×</button></header><div><img alt=""></div>`;
+      const img = v.querySelector("img"), q = (x) => v.querySelector(`[data-${x}]`);
+      const ir = (k) => {
+        n = k; img.className = ""; img.src = lista[n].u; img.alt = lista[n].t; v.querySelector("span").textContent = lista[n].t;
+        if (q("a")) { q("a").disabled = n === 0; q("s").disabled = n === lista.length - 1; }
+      };
+      const cerrar = () => { document.removeEventListener("keydown", tecla, true); v.remove(); if (antes && antes.focus) antes.focus(); };
+      const tecla = (e) => {
+        if (e.key === "Escape") { e.stopPropagation(); cerrar(); }
+        else if (e.key === "ArrowLeft" && n > 0) ir(n - 1);
+        else if (e.key === "ArrowRight" && n < lista.length - 1) ir(n + 1);
+      };
+      document.addEventListener("keydown", tecla, true);
+      if (q("a")) { q("a").onclick = () => ir(n - 1); q("s").onclick = () => ir(n + 1); }
+      q("x").onclick = cerrar;
+      img.onclick = () => img.classList.toggle("grande");
+      img.parentElement.onclick = (e) => { if (e.target !== img) cerrar(); };
+      document.body.appendChild(v); ir(n); q("x").focus();
+    }
+
     /* pinta una respuesta con su botón «Escuchar» */
-    function respuestaEn(m, texto, hablado, audio) {
+    function respuestaEn(m, texto, hablado, audio, imagenes) {
       m.innerHTML = formato(texto) + `<button class="tu-oir">🔊 Escuchar</button>`;
+      figuras(m, imagenes);
       let buf = audio;
       m.querySelector(".tu-oir").onclick = async () => {
         despertar();
@@ -448,11 +503,11 @@
       const espera = agregar("ella", `<span class="tu-escribiendo"><i></i><i></i><i></i></span>`);
       estado("piensa", "Pensando…");
       try {
-        const r = await nube("/tutora", { token, pregunta: p, historial: hist.slice(-3).map((h) => ({ p: h.p, r: h.r })) });
+        const r = await nube("/tutora", { token, pregunta: p, imagenes: true, historial: hist.slice(-3).map((h) => ({ p: h.p, r: h.r })) });
         espera.className = "tu-m ella" + (r.en_material ? "" : " fuera");
-        const guardarAudio = respuestaEn(espera, r.respuesta, r.decir, null);
+        const guardarAudio = respuestaEn(espera, r.respuesta, r.decir, null, r.imagenes);
         espera.scrollIntoView({ block: "end", behavior: "smooth" });
-        hist.push({ p, r: r.respuesta, d: r.decir || "", f: !r.en_material }); guardarHist();
+        hist.push({ p, r: r.respuesta, d: r.decir || "", f: !r.en_material, i: r.imagenes || [] }); guardarHist();
         if (r.quedan != null && r.quedan <= 3) agregar("tuaviso", r.quedan > 0 ? `Te quedan ${r.quedan} pregunta${r.quedan === 1 ? "" : "s"} por hoy.` : "Llegaste al límite de preguntas de hoy.");
         estado("");
         decir(r.decir || r.respuesta).then((b) => { if (b) guardarAudio(b); });
