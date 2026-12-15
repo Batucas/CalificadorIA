@@ -1,12 +1,12 @@
 {
-  "version": "2.30.0",
+  "version": "2.31.0",
   "descarga": "https://github.com/Batucas/CalificadorIA/releases/latest/download/Instalar_Calificador_IA.exe",
   "portal": "https://batucas.github.io/CalificadorIA/",
   "novedades": [
-    "Nuevo «Crear tu CV»: sube tu CV actual y AmelIA lo ordena; mejora la redacción sin inventar nada y tú aceptas cada cambio",
-    "5 plantillas modernas (entre ellas una para convocatorias docentes), 6 colores, versión completa o corta, en Word o PDF",
-    "Mi producción: conecta tu ORCID y tus publicaciones llegan solas, sin repetirse",
-    "Menú más ordenado: «Cuenta y ayuda» y grupos que se pliegan con un toque",
-    "Arreglos: «Soy yo» en Mi producción y aviso claro cuando la base de publicaciones llega a su límite diario"
+    "Voces gratis para tus videos (Dora, Alex y Santos): sin claves, sin límite y sin gastar créditos",
+    "Las clases grabadas se transcriben gratis en tu propia computadora; si tienes apuro, puedes hacerlo en la nube",
+    "Una sola preparación: la primera vez AmelIA descarga todo junto (unos 980 MB), sigue sola si se corta y puedes seguir trabajando",
+    "La Tutora AmelIA puede mostrar la infografía y las fotos de la pizarra de cada clase; tú eliges qué se ve",
+    "Arreglo: los apuntes de clases grabadas ya no se pierden cuando el servicio de transcripción está saturado"
   ]
 }
