@@ -19,10 +19,15 @@ let SITIO = null, B = [], yo = null;
 const CLAVE = "micrositio." + CODIGO;
 const leerYo = () => { try { return JSON.parse(localStorage.getItem(CLAVE) || "null"); } catch (e) { return null; } };
 const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(yo)); } catch (e) {} };
-const SECCIONES_TODAS = [["intro", "🎯", "Introducción"], ["libro", "📖", "Libro del bloque"], ["ejercicios", "🧮", "Ejercicios resueltos"], ["videos", "🎬", "Videos"], ["recursos", "✨", "Actividades y recursos"], ["auto", "🧠", "Autoevaluación"]];
+const SECCIONES_TODAS = [["intro", "🎯", "Introducción"], ["libro", "📖", "Libro del bloque"], ["ejercicios", "🧮", "Ejercicios resueltos"], ["estudio", "🎓", "Para estudiar"], ["videos", "🎬", "Videos"], ["recursos", "✨", "Actividades y recursos"], ["auto", "🧠", "Autoevaluación"]];
 const videosDe = (b) => (b.recursos || []).filter((r) => r.tipo === "video");
 const actividadesDe = (b) => (b.recursos || []).filter((r) => r.tipo !== "video");
-const secciones = (b) => SECCIONES_TODAS.filter(([k]) => (k === "libro" ? (b.capitulos || []).length : k === "ejercicios" ? (b.ejercicios || []).length
+const deNube = (u) => /^https:\/\/[a-z0-9.-]+\.supabase\.co\//.test(String(u || "")) ? String(u) : "";
+function verEstudio(caja, x, op) {   // guía de repaso, mapa mental, tarjetas y práctica sin nota
+  window.Estudio.crear(caja, { ...x, podcast: deNube(x.podcast), infografia: deNube(x.infografia) }, op);
+  caja.firstElementChild.style.setProperty("--est-marca", "var(--marca)");
+}
+const secciones = (b) => SECCIONES_TODAS.filter(([k]) => (k === "libro" ? (b.capitulos || []).length : k === "ejercicios" ? (b.ejercicios || []).length : k === "estudio" ? b.estudio && window.Estudio
   : k === "auto" ? (b.autoevaluacion || []).length : k === "videos" ? videosDe(b).length : k === "recursos" ? actividadesDe(b).length : true)
   && (SITIO.mostrar || {})[k] !== false);
 
@@ -69,6 +74,7 @@ function registro(despues) {
 /* ---------------- inicio */
 function inicio() {
   scrollTo(0, 0);
+  const clases = window.Estudio && (SITIO.mostrar || {}).estudio !== false ? SITIO.estudio_clases || [] : [];
   const t = avanceTotal(), preguntas = B.reduce((s, b) => s + (b.autoevaluacion || []).length, 0);
   $("#app").innerHTML = `
     <div class="portada"><div style="position:relative;z-index:1"><div class="sobre">${esc([SITIO.carrera, SITIO.semestre ? `${SITIO.semestre} semestre` : ""].filter(Boolean).join(" · "))}</div>
@@ -79,10 +85,19 @@ function inicio() {
     <div class="titulo-seccion"><h2>📚 Bloques de la materia</h2></div>
     <div class="bloques">${B.map((b, i) => `<button class="bloque-card" data-b="${i}"><span class="ico">${b.icono || "📘"}</span><span class="n">Bloque ${i + 1}</span><h3>${esc(b.titulo)}</h3>
       <div class="barra-avance"><i style="width:${avanceBloque(i)}%"></i></div><small>${avanceBloque(i)}%${(b.capitulos || []).length ? ` · ${b.capitulos.length} temas` : ""}${videosDe(b).length ? ` · ${videosDe(b).length} videos` : ""}${actividadesDe(b).length ? ` · ${actividadesDe(b).length} recursos` : ""}${yo.notas[`auto:${i}`] != null ? ` · autoevaluación: <b>${yo.notas[`auto:${i}`]}</b>` : ""}</small></button>`).join("")}</div>
+    ${clases.length ? `<div class="titulo-seccion"><h2>🎓 Para repasar cada clase</h2></div><div class="bloques">${clases.map((x, j) => `<button class="bloque-card" data-clase="${j}"><span class="n">${esc(x.sub)}</span><h3>${esc(x.titulo)}</h3>
+      <small>${esc(window.Estudio.piezas(x).join(", "))}</small></button>`).join("")}</div>` : ""}
     ${SITIO.presentacion_docente || (SITIO.reglas || []).length ? `<div class="grid2" style="margin-top:22px">
       ${SITIO.presentacion_docente ? `<div class="caja"><h3>👨‍🏫 Tu docente</h3><b>${esc(SITIO.docente)}</b><p style="margin:6px 0 0;color:var(--suave)">${esc(SITIO.presentacion_docente)}</p></div>` : ""}
       ${(SITIO.reglas || []).length ? `<div class="caja"><h3>📋 Reglas de la materia</h3>${SITIO.reglas.map((r) => `<details class="regla"><summary>${esc(r.titulo)}</summary><p style="margin:8px 0 0">${esc(r.texto)}</p></details>`).join("")}</div>` : ""}</div>` : ""}
     <div class="pie">Micrositio creado con AmelIA · ${esc(SITIO.docente || "")}</div>`;
+  $("#app").querySelectorAll("[data-clase]").forEach((b) => b.onclick = () => {
+    const x = clases[+b.dataset.clase];
+    scrollTo(0, 0);
+    $("#app").innerHTML = `<button class="btn claro" data-ir>← Volver al inicio</button><div class="cab-bloque" style="margin-top:16px"><div><div class="n">${esc(x.sub)}</div><h1>${esc(x.titulo)}</h1></div></div><div id="panel"></div>`;
+    $("[data-ir]").onclick = inicio;
+    verEstudio($("#panel"), x);
+  });
   $("#app").querySelectorAll("[data-b]").forEach((x) => x.onclick = () => bloque(+x.dataset.b, secciones(B[+x.dataset.b])[0][0]));
 }
 
@@ -199,6 +214,8 @@ function bloque(i, sec) {
       if (ocultos.length) { ocultos[0].classList.add("ver"); x.textContent = ocultos.length > 1 ? "Siguiente paso" : "Ver la respuesta"; }
       else { caja.querySelector(".respuesta").classList.add("ver"); x.remove(); }
     });
+  } else if (sec === "estudio") {
+    verEstudio(P, b.estudio);
   } else if (sec === "videos") {
     const L = videosDe(b);
     const mini = (r) => r.youtube ? `https://i.ytimg.com/vi/${encodeURIComponent(r.youtube)}/hqdefault.jpg` : `https://drive.google.com/thumbnail?id=${encodeURIComponent(r.drive)}&sz=w480`;

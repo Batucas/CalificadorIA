@@ -1,0 +1,58 @@
+/* «Para estudiar» (AmelIA): guía de repaso, mapa mental, tarjetas y práctica. Todo vive dentro de .est */
+.est { --est-marca: #1d4e89; --est-tinta: #1b2440; --est-suave: #566178; --est-linea: #dfe4ef; --est-bien: #1f7a50; --est-mal: #b83a2c;
+  color: var(--est-tinta); font: 16px/1.6 "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; overflow-wrap: break-word; }
+.est * { box-sizing: border-box; }
+.est button { font: inherit; color: inherit; cursor: pointer; }
+.est button:focus-visible { outline: 3px solid #f2a541; outline-offset: 2px; }
+.est h1, .est h2, .est h3 { line-height: 1.25; margin: 0; }
+.est-cab { background: var(--est-marca); color: #fff; padding: 20px; }
+.est-cab > div, .est-cuerpo { max-width: 980px; margin: 0 auto; }
+.est-cab h1 { font-size: clamp(22px, 4vw, 30px); } .est-cab p { margin: 0 0 4px; opacity: .9; font-size: 14px; }
+.est-con-cab .est-cuerpo { padding: 18px 20px 50px; }
+.est-nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 18px; }
+.est-nav button { border: 1px solid #c5cee0; background: #fff; padding: 8px 15px; border-radius: 10px; }
+.est .est-nav button[aria-selected=true] { background: var(--est-marca); border-color: var(--est-marca); color: #fff; font-weight: 600; }
+.est-ayuda { color: var(--est-suave); margin: 0 0 14px; } .est-centro { text-align: center; }
+/* guía */
+.est-hoja { background: #fff; border: 1px solid var(--est-linea); border-radius: 14px; padding: 26px 28px; }
+.est-hoja h2 { font-size: 19px; margin: 24px 0 6px; color: var(--est-marca); } .est-hoja h2:first-child { margin-top: 0; }
+.est-hoja p { margin: 0 0 8px; max-width: 72ch; } .est-hoja ul { margin: 0; padding-left: 20px; max-width: 72ch; } .est-hoja li { margin: 5px 0; }
+.est-hoja table { border-collapse: collapse; width: 100%; }
+.est-hoja td { text-align: left; padding: 9px 12px 9px 0; border-bottom: 1px solid var(--est-linea); vertical-align: top; }
+.est-hoja td:first-child { font-weight: 600; width: 30%; } .est-hoja td small { display: block; color: var(--est-suave); }
+.est-hoja .est-ojo { background: #fff6e5; border-radius: 10px; padding: 12px 16px; }
+.est-barra { display: flex; gap: 10px; flex-wrap: wrap; margin: 0 0 16px; align-items: center; }
+.est-b { background: #fff; border: 1px solid #c5cee0; border-radius: 10px; padding: 8px 15px; } .est-b:hover { background: #eef3fb; }
+.est .est-b.p { background: var(--est-marca); color: #fff; border-color: var(--est-marca); }
+/* mapa */
+.est-mapa { overflow-x: auto; padding: 6px 6px 14px; } .est-n { display: flex; align-items: center; }
+.est-hijos { display: flex; flex-direction: column; gap: 10px; margin-left: 26px; padding-left: 22px; border-left: 3px solid var(--c, #9fb3d1); position: relative; }
+.est-hijos::before { content: ""; position: absolute; left: -26px; top: 50%; width: 24px; border-top: 3px solid var(--c, #9fb3d1); }
+.est-hijos > .est-n { position: relative; }
+.est-hijos > .est-n::before { content: ""; position: absolute; left: -22px; top: 50%; width: 22px; border-top: 3px solid var(--c, #9fb3d1); }
+.est-nodo { border: 2px solid var(--c, var(--est-marca)); background: #fff; border-radius: 12px; padding: 8px 13px; text-align: left; max-width: 230px; line-height: 1.35; flex: none; }
+.est .est-nodo.raiz { background: var(--est-marca); color: #fff; font-weight: 700; border-color: var(--est-marca); }
+.est .est-nodo.rama { background: var(--c); color: #fff; font-weight: 600; }
+.est-nodo i { float: right; margin-left: 10px; font-weight: 700; font-style: normal; } .est-nodo.sel { box-shadow: 0 0 0 3px #f2a541; }
+.est-expl { background: #fff; border: 1px solid var(--est-linea); border-radius: 14px; padding: 14px 18px; min-height: 84px; margin-top: 8px; position: sticky; bottom: 10px; box-shadow: 0 6px 24px rgba(27, 36, 64, .14); }
+.est-expl p { margin: 4px 0 0; max-width: 72ch; }
+/* tarjetas */
+.est-carta { display: block; width: 100%; max-width: 600px; margin: 0 auto; background: none; border: 0; padding: 0; perspective: 1200px; }
+.est-carta > span { display: grid; transition: transform .45s cubic-bezier(.2, .8, .2, 1); transform-style: preserve-3d; } .est-carta.v > span { transform: rotateY(180deg); }
+.est-cara { grid-area: 1/1; min-height: 260px; border-radius: 18px; padding: 28px; display: grid; place-content: center; text-align: center; -webkit-backface-visibility: hidden; backface-visibility: hidden;
+  border: 1px solid var(--est-linea); background: #fff; font-size: 21px; line-height: 1.4; }
+.est-cara.r { transform: rotateY(180deg); background: #eaf2fc; font-size: 18px; } .est-cara small { display: block; margin-top: 16px; color: var(--est-suave); font-size: 14px; }
+.est-pie { display: flex; justify-content: center; gap: 10px; margin: 18px 0; flex-wrap: wrap; }
+/* práctica */
+.est-op { display: block; width: 100%; text-align: left; background: #fff; border: 1px solid #c5cee0; border-radius: 10px; padding: 11px 15px; margin: 8px 0; } .est-op:hover:not(:disabled) { background: #eef3fb; }
+.est .est-op.si { border: 2px solid var(--est-bien); background: #e9f6ef; } .est .est-op.no { border: 2px solid var(--est-mal); background: #fdeeec; }
+.est .est-op:disabled { cursor: default; color: inherit; opacity: 1; } .est-fb { margin-top: 12px; }
+.est audio { width: 100%; } .est-info { display: block; width: 100%; max-width: 640px; margin: 0 auto; border-radius: 12px; border: 1px solid var(--est-linea); }
+@media (max-width: 640px) {
+  .est-con-cab .est-cuerpo { padding: 14px 14px 40px; } .est-hoja { padding: 20px 18px; }
+  .est-hoja tr, .est-hoja td { display: block; } .est-hoja td:first-child { border: 0; padding-bottom: 0; width: auto; }
+  .est-nav { gap: 6px; } .est-nav button { padding: 7px 11px; font-size: 14px; }
+  .est-n { flex-direction: column; align-items: stretch; } .est-hijos { margin: 10px 0 0 14px; padding-left: 16px; } .est-hijos::before { display: none; }
+  .est-hijos > .est-n::before { left: -16px; width: 16px; top: 20px; } .est-nodo { max-width: none; width: 100%; } .est-cara { min-height: 290px; padding: 22px; }
+}
+@media (prefers-reduced-motion: reduce) { .est-carta > span { transition: none; } }

@@ -99,14 +99,20 @@ async function cargar() {
   document.getElementById("tit").textContent = d.materia || j.titulo || "Apuntes de clase";
   document.getElementById("sub").textContent = [d.docente, `${lista.length} clase${lista.length === 1 ? "" : "s"}`].filter(Boolean).join(" · ");
   marcaInstitucion(d.institucion);
-  app.innerHTML = (lista.length > 1 ? `<nav class="indice">${lista.map((a, i) => `<a href="#a${i}"><span>${esc(a.fecha)}</span>${esc(a.titulo)}</a>`).join("")}</nav>` : "")
-    + (lista.length ? lista.map(apunte).join("") : `<div class="vacio">Todavía no hay apuntes publicados.</div>`)
+  const est = d.estudio || [], aEst = (x) => `../estudio/?${new URLSearchParams({ ...Object.fromEntries(P), m: x.id })}`;
+  const deClase = new Set(lista.map((a) => a.id)), sueltos = est.filter((x) => !deClase.has(x.id));
+  app.innerHTML = (sueltos.length ? `<nav class="indice"><b>🎓 Para estudiar</b>${sueltos.map((x) => `<a href="${esc(aEst(x))}"><span>${esc(x.sub)}</span>${esc(x.titulo)}</a>`).join("")}</nav>` : "") + (lista.length > 1 ? `<nav class="indice">${lista.map((a, i) => `<a href="#a${i}"><span>${esc(a.fecha)}</span>${esc(a.titulo)}</a>`).join("")}</nav>` : "")
+    + (lista.length ? lista.map(apunte).join("") : sueltos.length ? "" : `<div class="vacio">Todavía no hay apuntes publicados.</div>`)
     + `<footer>Hecho con <b>Amel<span>IA</span></b></footer>`;
   lista.forEach((a, i) => {
     const caja = app.querySelector(`[data-mapa="${i}"]`);
     if (!caja) return;
     try { caja.innerHTML = Pizarra.svgHoja({ elementos: Pizarra.armarDiagrama(a.esquema, 0, 0, "docente"), fondo: "blanco", color: "#ffffff" }, { ancho: 900, fondo: false }).svg; }
     catch (e) { caja.remove(); }
+  });
+  lista.forEach((a, i) => {   // el material de estudio de esa clase, si el docente lo comparte
+    const x = est.find((y) => y.id === a.id), b = x && app.querySelector(`#a${i} .botones`);
+    if (b) b.insertAdjacentHTML("afterbegin", `<a class="btn" href="${esc(aEst(x))}">🎓 Para estudiar</a>`);
   });
   app.querySelectorAll("[data-pdf]").forEach((b) => b.onclick = () => {
     const art = document.getElementById("a" + b.dataset.pdf);

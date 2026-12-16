@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Para estudiar</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="../img/icono.png">
+<link rel="stylesheet" href="estudio.css?v=2.33.0">
+<style>
+  body { margin: 0; background: #f4f6fb; color: #1b2440; font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; }
+  .caja { max-width: 980px; margin: 0 auto; padding: 18px 20px 50px; }
+  .cab { background: #1d4e89; color: #fff; } .cab .caja { padding: 20px; } .cab h1 { margin: 0; font-size: clamp(22px, 4vw, 30px); line-height: 1.25; } .cab p { margin: 4px 0 0; opacity: .9; }
+  .lista { list-style: none; margin: 0; padding: 0; } .lista a { display: block; background: #fff; border: 1px solid #dfe4ef; border-radius: 14px; padding: 16px 20px; margin-bottom: 10px; color: inherit; text-decoration: none; }
+  .lista a:hover { border-color: #1d4e89; } .lista b { display: block; font-size: 18px; line-height: 1.3; } .lista span { color: #566178; font-size: 14px; }
+  .vacio { text-align: center; color: #566178; padding: 50px 10px; }
+  .pie { text-align: center; color: #566178; font-size: 13px; padding: 0 10px 30px; } .pie a { color: #1d4e89; }
+</style>
+</head>
+<body>
+<div id="app"><p class="vacio">Cargando…</p></div>
+<script src="estudio.js?v=2.33.0"></script>
+<script>
+"use strict";
+const P = new URLSearchParams(location.search);
+const NUBE = (/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(P.get("nube") || "") ? P.get("nube") : "https://waznmuxboomdezeqvkil.supabase.co/functions/v1/calificador-apuntes");
+const CODIGO = (P.get("c") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 10);
+const app = document.getElementById("app");
+const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const seguro = (u) => /^https:\/\/[a-z0-9.-]+\.supabase\.co\//.test(String(u || "")) ? String(u) : "";
+const enlace = (m) => { const q = new URLSearchParams(P); if (m) q.set("m", m); else q.delete("m"); return "?" + q; };
+(async () => {
+  let d;
+  try {
+    if (!CODIGO) throw new Error("Falta el código en el enlace. Pídele a tu docente el enlace completo.");
+    const r = await fetch(`${NUBE}/ver?c=${encodeURIComponent(CODIGO)}`).catch(() => { throw new Error("No hay conexión. Revisa tu internet y vuelve a abrir el enlace."); });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(r.status === 404 ? "Este material no existe o tu docente lo quitó." : j.mensaje || "No se pudo abrir el material.");
+    d = j.datos || {};
+  } catch (e) { app.innerHTML = `<p class="vacio">${esc(e.message)}</p>`; return; }
+  const L = d.estudio || [], x = L.find((y) => y.id === P.get("m")), c1 = /^#[0-9a-fA-F]{6}$/.test((d.institucion || {}).color || "") ? d.institucion.color : "";
+  const pie = (otros) => `<p class="pie">${otros ? `<a href="${esc(enlace())}">Todo el material de ${esc(d.materia)}</a> · ` : ""}Hecho con AmelIA${d.docente ? ` por ${esc(d.docente)}` : ""}</p>`;
+  if (x) {
+    document.title = `${x.titulo} · Para estudiar`;
+    app.innerHTML = `<div id="est"></div>${pie(L.length > 1)}`;
+    Estudio.crear(document.getElementById("est"), { ...x, podcast: seguro(x.podcast), infografia: seguro(x.infografia) }, { cabecera: true });
+    if (c1) app.querySelector(".est").style.setProperty("--est-marca", c1);
+    return;
+  }
+  document.title = `Para estudiar · ${d.materia || ""}`;
+  app.innerHTML = `<header class="cab" ${c1 ? `style="background:${c1}"` : ""}><div class="caja"><h1>${esc(d.materia)}</h1><p>Material para estudiar</p></div></header><main class="caja">
+    ${P.get("m") ? `<p>Ese material ya no está disponible. Esto es lo que hay ahora:</p>` : ""}
+    ${L.length ? `<ul class="lista">${L.map((y) => `<li><a href="${esc(enlace(y.id))}"><b>${esc(y.titulo)}</b><span>${esc([y.sub, Estudio.piezas(y).join(", ")].join(" · "))}</span></a></li>`).join("")}</ul>` : `<p class="vacio">Tu docente todavía no compartió material.</p>`}</main>${pie(false)}`;
+})();
+</script>
+</body>
+</html>
