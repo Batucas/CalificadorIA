@@ -1,12 +1,10 @@
 {
-  "version": "2.32.0",
+  "version": "2.33.0",
   "descarga": "https://github.com/Batucas/CalificadorIA/releases/latest/download/Instalar_Calificador_IA.exe",
   "portal": "https://batucas.github.io/CalificadorIA/",
   "novedades": [
-    "Tu PowerPoint con tu propio diseño: tus diapositivas quedan iguales, con puntos que se tocan y explican, preguntas, en vivo y para Moodle",
-    "Examen en papel completo: preguntas con IA, desde Word o a mano, versiones A a D con su clave y juego listo para imprimir",
-    "Examen en línea con tus apuntes de clase y preguntas de Pulso dentro de los apuntes",
-    "Cada cara de la tutora tiene su propia voz y se presenta como corresponde",
-    "Premium provisional de 24 horas al enviar tu comprobante y un video gratis al mes en el plan gratuito"
+    "Material de estudio: guía de repaso, mapa mental, tarjetas y práctica sin nota, hechos con tu materia o con los apuntes de una clase",
+    "Tú lo revisas, lo corriges y eliges qué compartir; nada se comparte hasta que tú lo digas",
+    "Llega a tus estudiantes por un enlace con QR, en tu micrositio, junto a los apuntes o en la copia para Moodle"
   ]
 }
