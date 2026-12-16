@@ -446,3 +446,44 @@ textarea.pi-entrada { resize: vertical; margin-bottom: 12px; }
 .tema-lamina .pi-punto.activo { background: var(--c1); }
 .tema-lamina .pi-punto.hecho { background: var(--c2); }
 @media (max-width: 760px) { .tema-lamina .pi-diapo { padding: 26px 22px; } .tema-lamina .pi-portada .ilus { display: block; position: static; transform: none; width: 100%; margin-top: 18px; } }
+
+.pi.larga .pi-puntos { gap: 1px; flex-wrap: nowrap; align-items: center; }
+.pi.larga .pi-punto, .pi.larga .pi-punto.activo { flex: 1; width: auto; min-width: 0; height: 6px; border-radius: 1px; }
+.pi.larga .pi-punto.activo { height: 12px; }
+
+/* ---------- diapositiva del PowerPoint del docente, con zonas que se tocan ---------- */
+.pi-diapo.pi-original { padding: 14px; align-items: center; justify-content: center; overflow: hidden; container-type: size; }
+.pi-hoja { position: relative; width: min(100%, calc(100cqh * var(--r))); aspect-ratio: var(--r); overflow: hidden; border-radius: 6px; background: #fff; box-shadow: 0 6px 24px rgba(0,0,0,.16); flex: none; }
+.pi-hoja > img { width: 100%; height: 100%; display: block; object-fit: contain; }
+.pi-hoja-espera { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 8px; align-items: center; justify-content: center; text-align: center; padding: 20px; color: #1d2a44; font-weight: 700; }
+.pi-hoja-espera small { font-weight: 400; color: #5d6880; }
+.pi button.pi-zona { position: absolute; background: transparent; border: 2px solid transparent; border-radius: 8px; padding: 0; transition: border-color .15s, background .15s; }
+.pi button.pi-zona:hover, .pi button.pi-zona:focus-visible { border-color: var(--c2); background: color-mix(in srgb, var(--c2) 10%, transparent); outline: none; }
+.pi button.pi-zona.on { border-color: #fff; background: transparent; box-shadow: 0 0 0 200vmax rgba(10,16,30,.58); z-index: 3; }
+.pi-mas { position: absolute; right: -11px; top: 50%; width: 22px; height: 22px; margin-top: -11px; border-radius: 50%; background: var(--c2); border: 2px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.3); }
+.pi-mas::before, .pi-mas::after { content: ""; position: absolute; left: 50%; top: 50%; width: 10px; height: 2px; margin: -1px 0 0 -5px; background: #fff; }
+.pi-mas::after { transform: rotate(90deg); }
+.pi-zona.vista .pi-mas { background: #6b7280; }
+.pi-zona.on .pi-mas { display: none; }
+.pi-diapo.pi-original > .pi-globo { position: absolute; z-index: 6; left: 0; right: 0; margin: 0 auto; width: min(880px, 92%); max-height: 46%; overflow: auto; background: #fff; color: #1d2a44;
+  border-radius: 14px; padding: 20px 56px 20px 26px; box-shadow: 0 18px 50px rgba(0,0,0,.4); text-align: left; animation: piAparece .2s ease; }
+.pi-diapo.pi-original > .pi-globo[hidden] { display: none; }
+.pi-globo.abajo { bottom: 4%; } .pi-globo.arriba { top: 4%; }
+.pi-diapo.pi-original > .pi-globo.derecha, .pi-diapo.pi-original > .pi-globo.izquierda { top: 6%; width: 42%; max-height: 88%; }
+.pi-diapo.pi-original > .pi-globo.derecha { left: auto; right: 3%; } .pi-diapo.pi-original > .pi-globo.izquierda { right: auto; left: 3%; }
+.pi-globo h3 { font-size: clamp(20px, 2vw, 28px); margin-bottom: 8px; color: #1d2a44; }
+.pi-globo p { margin: 0; font-size: clamp(17px, 1.55vw, 23px); line-height: 1.45; }
+.pi-globo b { color: inherit; }
+.pi-globo .pi-ejemplo { margin-top: 12px; font-size: clamp(16px, 1.4vw, 21px); background: #f4f5f7; color: #1d2a44; }
+.pi-globo .pi-cerrar { position: absolute; right: 12px; top: 12px; }
+:fullscreen .pi.en-original .pi-barra { display: none; }
+:fullscreen .pi.en-original .pi-pie { padding-top: 5px; padding-bottom: 5px; }
+:fullscreen .pi.en-original .pi-diapo.pi-original { padding: 0; }
+:fullscreen .pi.en-original .pi-hoja { border-radius: 0; box-shadow: none; }
+.formato-historia .pi-diapo.pi-original { container-type: normal; min-height: 0; padding: 5vh 5vw; overflow: visible; }
+.formato-historia .pi-hoja { width: min(100%, calc(84vh * var(--r))); }
+@media (max-width: 700px) {
+  .pi-diapo.pi-original { padding: 8px; }
+  .pi-diapo.pi-original > .pi-globo, .pi-diapo.pi-original > .pi-globo.derecha, .pi-diapo.pi-original > .pi-globo.izquierda { inset: auto 0 0 0; width: 100%; max-height: 62%; border-radius: 16px 16px 0 0; padding: 18px 52px 22px 20px; }
+  .pi-mas { width: 16px; height: 16px; margin-top: -8px; right: -15px; }
+}

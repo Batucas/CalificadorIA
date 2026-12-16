@@ -12,6 +12,7 @@
     const [e, f] = Math.abs(n).toFixed(dec).split(".");
     return (n < 0 ? "−" : "") + e.replace(/\B(?=(\d{3})+(?!\d))/g, ".") + (f ? "," + f : "");
   };
+  const num2 = (x) => Math.max(0, Math.min(100, Number(x) || 0));   // posiciones en % (con punto decimal)
   const num = (x, d = 0) => { const v = Number(String(x ?? "").replace(/\./g, "").replace(",", ".")); return isFinite(v) ? v : d; };
 
   /* ---------------------------------------------------------------- decoraciones de cada diseño */
@@ -207,6 +208,12 @@
     let nTexto = 0;   // para alternar el acomodo de las diapositivas de texto
     /* 2.27.0: logo de la institución del docente (solo imágenes incrustadas, nunca direcciones de afuera) */
     const inst = P.institucion && typeof P.institucion.logo === "string" && /^data:image\/(png|jpeg|webp);base64,/.test(P.institucion.logo) ? P.institucion : null;
+    /* 2.32.0: en un PowerPoint que conserva su diseño, las preguntas que se agregan toman los colores del docente */
+    const col = P.colores || {}, esColor = (c) => /^#[0-9a-f]{6}$/i.test(c || "");
+    if (tema === "papel" && esColor(col.titulo) && esColor(col.principal)) {
+      Object.entries({ "--fondo": "#ffffff", "--barra": "#ffffff", "--tenue": "#f4f5f7", "--linea": "#dfe3e8", "--acento": col.titulo, "--resalte": col.titulo, "--c1": col.titulo,
+        "--c2": col.principal, "--titulos": "var(--letra)" }).forEach(([k, v]) => raiz.style.setProperty(k, v));
+    }
     const logoInst = (clase) => inst ? `<img class="${clase}" src="${inst.logo}" alt="Logo de ${esc(inst.nombre || inst.sigla || "la institución")}">` : "";
     raiz.innerHTML = `<div class="pi-barra"><button class="pi-btn" data-accion="indice">☰ Índice</button>${logoInst("pi-inst")}<span class="marca">${esc(P.materia || "AmelIA")}</span>
         <span class="titulo">${esc(P.titulo || "")}</span><button class="pi-btn" data-accion="pantalla">⛶ Pantalla completa</button></div>
@@ -221,6 +228,8 @@
     $(".pi-cerrar", raiz).onclick = cerrarVentana;
     velo.onclick = (e) => { if (e.target === velo) cerrarVentana(); };
     const preguntas = D.map((d, i) => d.tipo === "pregunta" ? i : -1).filter((i) => i >= 0);
+    const sinResumen = !D.some((d) => d.tipo === "resumen");
+    const terminar = () => { if (opciones.alTerminar) opciones.alTerminar(Math.round(100 * Object.values(estado.respuestas).filter(Boolean).length / preguntas.length)); };
 
     const DIBUJAR = {
       portada(d, el) {
@@ -316,6 +325,29 @@
           <div><div class="pi-explica">${ps.length ? "Toca los puntos de la imagen 👆" : rico(d.nota || "")}</div></div></div>`;
         hotspots(el, ps);
       },
+      /* La diapositiva del docente, idéntica, con zonas que se tocan: la zona se ilumina y se abre su explicación. */
+      original(d, el) {
+        const zs = d.zonas || [];
+        el.classList.add("pi-original");
+        el.innerHTML = `<div class="pi-hoja" style="--r:${(num(d.ancho, 16) / num(d.alto, 9)).toFixed(4)}">
+          ${d.imagen ? `<img src="${img(d.imagen)}" alt="${esc(d.titulo || "Diapositiva")}">` : `<div class="pi-hoja-espera">${esc(d.titulo || "")}<small>Cargando la diapositiva…</small></div>`}
+          ${zs.map((z, i) => `<button class="pi-zona" data-z="${i}" style="left:${num2(z.x)}%;top:${num2(z.y)}%;width:${num2(z.w)}%;height:${num2(z.h)}%" aria-label="${esc(z.titulo || "Ver explicación")}"><span class="pi-mas"></span></button>`).join("")}</div>
+          <div class="pi-globo" role="dialog" hidden></div>`;
+        const globo = el.querySelector(".pi-globo"), hoja = el.querySelector(".pi-hoja");
+        const cerrar = () => { globo.hidden = true; hoja.classList.remove("enfocada"); el.querySelectorAll(".pi-zona.on").forEach((b) => b.classList.remove("on")); };
+        el.cerrarZona = cerrar;
+        el.onclick = (e) => {
+          if (e.target.closest(".pi-globo") && !e.target.closest(".pi-cerrar")) return;
+          const b = e.target.closest(".pi-zona");
+          if (!b || b.classList.contains("on")) { cerrar(); return; }
+          cerrar();
+          const z = zs[+b.dataset.z], medio = num2(z.y) + num2(z.h) / 2;
+          b.classList.add("on", "vista"); hoja.classList.add("enfocada");
+          globo.className = "pi-globo " + (num2(z.h) > 48 ? (num2(z.x) + num2(z.w) / 2 < 50 ? "derecha" : "izquierda") : medio < 50 ? "abajo" : "arriba");
+          globo.innerHTML = `<button class="pi-cerrar" title="Cerrar">×</button>${z.titulo ? `<h3>${rico(z.titulo)}</h3>` : ""}<p>${rico(z.texto || "")}</p>${z.ejemplo ? `<div class="pi-ejemplo">📌 ${rico(z.ejemplo)}</div>` : ""}`;
+          globo.hidden = false; globo.scrollTop = 0;
+        };
+      },
       destacado(d, el) {
         el.classList.add("pi-destacado");
         el.innerHTML = `${d.titulo ? `<h2>${rico(d.titulo)}</h2>` : ""}<div class="grande">${esc(d.numero || "")}</div><div class="frase">${rico(d.texto || "")}</div>${d.fuente ? `<div class="fuente">${esc(d.fuente)}</div>` : ""}`;
@@ -338,6 +370,7 @@
         el.querySelectorAll(".pi-opcion").forEach((b) => b.onclick = () => {
           const i = +b.dataset.o, ok = i === +d.correcta;
           if (!(idx in estado.respuestas)) estado.respuestas[idx] = ok;   // cuenta el primer intento
+          if (sinResumen && Object.keys(estado.respuestas).length === preguntas.length) terminar();   // sin «Resumen», la nota sale al responder la última
           el.querySelectorAll(".pi-opcion").forEach((x) => { x.disabled = true; if (+x.dataset.o === +d.correcta) x.classList.add("bien"); });
           if (!ok) b.classList.add("mal");
           const r = el.querySelector(".pi-retro");
@@ -511,6 +544,7 @@
     });
 
     const puntos = $(".pi-puntos", raiz), indice = $(".pi-indice", raiz);
+    raiz.classList.toggle("larga", D.length > 24);   // con muchas diapositivas, una barra de avance en vez de puntos
     puntos.innerHTML = D.map((d, i) => `<button class="pi-punto" data-p="${i}" title="${esc(d.titulo || "")}"></button>`).join("");
     indice.innerHTML = `<h3>Índice</h3>` + D.map((d, i) => `<button data-p="${i}"><span>${i + 1}</span>${esc(d.tipo === "portada" ? "Portada" : d.titulo || d.enunciado || "Diapositiva")}</button>`).join("");
 
@@ -518,7 +552,9 @@
     function ir(n) {
       n = Math.max(0, Math.min(D.length - 1, n));
       if (forma === "historia" && !porScroll) { const el = diapo(n); if (el) escenario.scrollTo({ top: el.offsetTop - 10, behavior: "smooth" }); }
+      if (n !== estado.actual) { const antes = diapo(estado.actual); if (antes && antes.cerrarZona) antes.cerrarZona(); }
       estado.actual = n; estado.vistas.add(n);
+      raiz.classList.toggle("en-original", D[n]?.tipo === "original");
       escenario.querySelectorAll(".pi-diapo").forEach((el) => { const i = +el.dataset.i; el.classList.toggle("activa", i === n); el.classList.toggle("antes", i < n); });
       puntos.querySelectorAll(".pi-punto").forEach((p) => { const i = +p.dataset.p; p.classList.toggle("activo", i === n); p.classList.toggle("hecho", estado.vistas.has(i) && i !== n); });
       indice.querySelectorAll("button").forEach((b) => b.classList.toggle("activo", +b.dataset.p === n));
@@ -548,6 +584,9 @@
       if (velo.classList.contains("abierta")) { if (e.key === "Escape") cerrarVentana(); return; }
       if (rol === "alumno" || !raiz.isConnected) return;
       if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+      const abierta = diapo(estado.actual);
+      if (e.key === "Escape" && abierta && abierta.cerrarZona) { abierta.cerrarZona(); return; }
+      if (e.key === " " && e.target.closest && e.target.closest(".pi-zona")) return;   // con el teclado, la barra abre la zona elegida
       if (forma === "historia" && ["ArrowDown", "ArrowUp", "PageDown", "PageUp", " "].includes(e.key)) return;   // se baja como una página
       if (["ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); ir(estado.actual + 1); }
       if (["ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); ir(estado.actual - 1); }
@@ -579,7 +618,15 @@
       }, { passive: true });
     }
     ir(Math.min(D.length - 1, Math.max(0, opciones.inicio || 0)));
-    return { ir, estado, resultados, marcar, marcarEnviado, actual: () => estado.actual };
+    /* en vivo, las diapositivas del PowerPoint llegan al celular de una en una (para no gastar datos) */
+    function ponerImagen(i, src) {
+      const el = diapo(i), caja = el && el.querySelector(".pi-hoja-espera");
+      if (!caja || !/^data:image\/(jpeg|png|webp);base64,/.test(src || "")) return;
+      const im = document.createElement("img"); im.alt = D[i].titulo || "Diapositiva"; im.src = src;
+      caja.replaceWith(im);
+    }
+    const faltaImagen = () => { const el = diapo(estado.actual); return !!(el && el.querySelector(".pi-hoja-espera")); };
+    return { ir, estado, resultados, marcar, marcarEnviado, ponerImagen, faltaImagen, actual: () => estado.actual };
   }
 
   const PARTICIPAR = ["votacion", "nube", "escala", "abierta", "dibujo"];
