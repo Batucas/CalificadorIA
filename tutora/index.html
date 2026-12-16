@@ -21,7 +21,7 @@
 </head>
 <body>
 <div id="app"></div>
-<script src="tutora.js?v=2.31.0"></script>
+<script src="tutora.js?v=2.32.0"></script>
 <script>
 "use strict";
 const P = new URLSearchParams(location.search);
@@ -31,11 +31,11 @@ const CODIGO = (P.get("c") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(
 const CLAVE = "micrositio." + CODIGO;   // la misma del micrositio: quien ya se registró allí no vuelve a hacerlo
 const app = document.getElementById("app");
 const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-let yo = null;
+let yo = null, avatar = "amelia";
 try { yo = JSON.parse(localStorage.getItem(CLAVE) || "null"); } catch (e) { yo = null; }
 yo = yo || { token: "", nombre: "", carnet: "", notas: {}, visto: {} };
 const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(yo)); } catch (e) {} };
-const caja = (h) => { app.innerHTML = `<div class="caja"><div class="marca"><img src="img/avatares/amelia/cara.webp" alt="">Amel<span>IA</span></div>${h}</div>`; };
+const caja = (h) => { app.innerHTML = `<div class="caja"><div class="marca"><img src="${TutoraAmelIA.caraDe(avatar)}" alt="">Amel<span>IA</span></div>${h}</div>`; };
 
 async function nube(ruta, datos) {
   const r = await fetch(NUBE + ruta, datos ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(datos) } : {});
@@ -45,7 +45,7 @@ async function nube(ruta, datos) {
 }
 
 function registro(materia, despues) {
-  caja(`<h2>Tutora de ${esc(materia)}</h2><p>Escribe tu nombre y tu carnet para empezar. No necesitas contraseña.</p>
+  caja(`<h2>${TutoraAmelIA.personaDe(avatar).rol} de ${esc(materia)}</h2><p>Escribe tu nombre y tu carnet para empezar. No necesitas contraseña.</p>
     <label>Nombre completo</label><input id="rN" value="${esc(yo.nombre)}" placeholder="Ej.: Ana María Quispe" autocomplete="name">
     <label>Carnet de identidad</label><input id="rC" value="${esc(yo.carnet)}" inputmode="numeric" placeholder="Ej.: 8456123">
     <div id="msg"></div><button class="btn" id="rOk">Entrar ›</button>`);
@@ -64,7 +64,9 @@ async function arrancar() {
   let s;
   try { s = await nube(`/sitio?c=${CODIGO}`); } catch (e) { return caja(`<h2>😕 No se pudo abrir</h2><p>${esc(e.message)}</p>`); }
   const materia = (s.datos && s.datos.materia) || s.titulo || "la materia";
-  document.title = `Tutora AmelIA · ${materia}`;
+  avatar = (s.tutora && s.tutora.avatar) || "amelia";
+  const rol = TutoraAmelIA.personaDe(avatar).rol;
+  document.title = `${rol} AmelIA · ${materia}`;
   if (!s.tutora || !s.tutora.activa) return caja(`<h2>Tutora de ${esc(materia)}</h2><p>La tutora de esta materia todavía no está activa. Consulta con tu docente.</p>`);
   const abrir = () => {
     app.innerHTML = "";

@@ -14,6 +14,14 @@
     amelia: "avatares/amelia/", profesora: "avatares/profesora/", tutor: "avatares/tutor/", buho: "avatares/buho/", sin: null,
   };
   const avatarDe = (op) => { const a = op && op.estado && op.estado.avatar; return a in AVATARES ? a : "amelia"; };
+  /* cada cara tiene su voz (de mujer o de hombre) y se presenta como lo que es; el mismo saludo lo dice la voz natural de
+     la nube (función calificador-sitios): si se cambia aquí, se cambia allá */
+  const ELLA = { hombre: false, rol: "Tutora", a: "a AmelIA", soy: (m) => `Soy AmelIA, tu tutora de ${m}` };
+  const PERSONAS = {
+    tutor: { hombre: true, rol: "Tutor", a: "a tu tutor", soy: (m) => `Soy tu tutor de ${m}` },
+    buho: { hombre: true, rol: "Tutor", a: "al búho sabio", soy: (m) => `Soy el búho sabio, tu tutor de ${m}` },
+  };
+  const personaDe = (a) => PERSONAS[a] || ELLA;
   const caraDe = (a) => IMG + AVATARES[a in AVATARES && a !== "sin" ? a : "amelia"] + "cara.webp";
   const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   /* párrafos y listas con «-» (también listas que siguen a una línea de texto, sin línea en blanco) */
@@ -201,27 +209,28 @@
   }
 
   /* ------------------------------------------------------------ voces */
-  let VOZ_NAV = null;
-  function elegirVoz() {
+  const VOZ_HOMBRE = /[aá]lvaro|\b(jorge|pablo|ra[uú]l|marcelo|gonzalo|diego|carlos|juan|enrique|miguel|andr[eé]s|alonso|tom[aá]s|lorenzo|mateo|javier|emilio|luciano|manuel|alex|rodrigo|v[ií]ctor|mario|roberto|sebasti[aá]n|federico|eddy|reed|rocko|grandpa|abuelo|male|hombre|masculin[oa])\b|es-us-x-es[df]|es-es-x-ee[df]/i;
+  /* la mejor voz en español del equipo para esa cara: {voz, deHombre}. Si el equipo no tiene voz de hombre, devuelve la
+     que haya y quien habla baja el tono */
+  function elegirVoz(hombre) {
     if (!("speechSynthesis" in window)) return null;
     const vs = speechSynthesis.getVoices().filter((v) => /^es([-_]|$)/i.test(v.lang));
     if (!vs.length) return null;
-    const punto = (v) => (/natural|online|neural|wavenet/i.test(v.name) ? 40 : 0) + (/google/i.test(v.name) ? 20 : 0)
+    const punto = (v) => (VOZ_HOMBRE.test(v.name) === !!hombre ? 100 : 0) + (/natural|online|neural|wavenet/i.test(v.name) ? 40 : 0) + (/google/i.test(v.name) ? 20 : 0)
       + (/(bo|419|us|mx|ar|co|pe|cl)$/i.test(v.lang.replace("_", "-")) ? 15 : 0)
-      + (/dalia|elena|helena|sabina|paulina|m[oó]nica|laura|lupe|paloma|camila|valentina|ximena|female|mujer/i.test(v.name) ? 10 : 0)
+      + (!hombre && /dalia|elena|helena|sabina|paulina|m[oó]nica|laura|lupe|paloma|camila|valentina|ximena|female|mujer/i.test(v.name) ? 10 : 0)
       + (v.localService ? 0 : 3);
-    return vs.sort((a, b) => punto(b) - punto(a))[0];
+    const voz = vs.sort((a, b) => punto(b) - punto(a))[0];
+    return { voz, deHombre: VOZ_HOMBRE.test(voz.name) };
   }
-  if ("speechSynthesis" in window) {
-    VOZ_NAV = elegirVoz();
-    speechSynthesis.onvoiceschanged = () => { VOZ_NAV = elegirVoz(); };
-  }
+  if ("speechSynthesis" in window) speechSynthesis.getVoices();   // el navegador las carga de a poco: que estén listas al hablar
 
   /* opciones: { nube, codigo, token(), nombre(), materia, estado: {activa, pausada, voz}, pagina: elemento o null, alSinRegistro() } */
   function montar(op) {
     estilo();
     const clave = "tutora.historial." + (op.codigo || "");
     const claveSonido = "tutora.sonido";
+    const yo = personaDe(avatarDe(op)), materia = op.materia || "la materia";
     let hist = [];
     try { hist = JSON.parse(sessionStorage.getItem(clave) || "[]"); } catch (e) { hist = []; }
     let panel = null, boton = null, ocupado = false, cara = null, escena = null;
@@ -319,9 +328,10 @@
       if (!("speechSynthesis" in window) || !texto) return false;
       callar();
       const u = new SpeechSynthesisUtterance(texto);
-      VOZ_NAV = VOZ_NAV || elegirVoz();
-      if (VOZ_NAV) { u.voice = VOZ_NAV; u.lang = VOZ_NAV.lang; } else u.lang = "es-419";
-      u.rate = 1.02; u.pitch = 1.05;
+      const el = elegirVoz(yo.hombre);
+      if (el) { u.voice = el.voz; u.lang = el.voz.lang; } else u.lang = "es-419";
+      u.rate = yo.hombre ? 0.98 : 1.02;
+      u.pitch = !yo.hombre ? 1.05 : el && el.deHombre ? 0.95 : 0.65;   // sin voz de hombre en el equipo: la que haya, más grave
       let parar = null;
       u.onstart = () => { hablando = true; estado("habla", "Hablando… (toca mi cara para callarme)"); actualizarCtrl(); parar = bocaSimulada(); };
       u.onend = u.onerror = () => { if (parar) parar(); hablando = false; estado(""); actualizarCtrl(); };
@@ -390,8 +400,8 @@
       if (panel) { panel.style.display = "flex"; if (boton) boton.style.display = "none"; panel.querySelector("textarea").focus(); return; }
       panel = document.createElement("div");
       panel.className = "tu-panel" + (op.pagina ? " pagina" : "");
-      panel.innerHTML = `<div class="tu-escena" title="Toca para callarla"><div class="tu-cuerpo"></div><div class="tu-aro"></div>
-          <div class="tu-rotulo"><b>Amel<span>IA</span></b><small>Tutora de ${esc(op.materia || "la materia")}</small><br><span class="tu-estado"></span></div>
+      panel.innerHTML = `<div class="tu-escena" title="Toca para callar la voz"><div class="tu-cuerpo"></div><div class="tu-aro"></div>
+          <div class="tu-rotulo"><b>Amel<span>IA</span></b><small>${yo.rol} de ${esc(materia)}</small><br><span class="tu-estado"></span></div>
           <div class="tu-ctrl"><button data-sonido></button>${op.pagina ? "" : `<button title="Cerrar" data-cerrar>×</button>`}</div></div>
         <div class="tu-chat"><div class="tu-msgs"></div>
         <div class="tu-pie">${RECO ? `<button class="mic" title="Háblale" data-mic>🎤</button>` : ""}<textarea rows="1" placeholder="${RECO ? "Escribe o toca 🎤…" : "Escribe tu pregunta sobre la materia…"}" maxlength="600"></textarea><button data-enviar>Enviar</button></div>
@@ -416,9 +426,9 @@
       env.onclick = enviar;
       if (RECO) panel.querySelector("[data-mic]").onclick = escuchar;
       const nombre = ((op.nombre && op.nombre()) || "").split(" ")[0];
-      const hola = `¡Hola${nombre ? " " + nombre : ""}! Soy AmelIA, tu tutora de ${op.materia || "la materia"}. Pregúntame lo que no entendiste del libro o de las clases y te lo explico paso a paso.`;
+      const hola = `¡Hola${nombre ? " " + nombre : ""}! ${yo.soy(materia)}. Pregúntame lo que no entendiste del libro o de las clases y te lo explico paso a paso.`;
       agregar("ella", formato(hola));
-      if (op.estado && op.estado.pausada) agregar("tuaviso", "⏸️ La tutora está en pausa por ahora (por ejemplo, durante un examen).");
+      if (op.estado && op.estado.pausada) agregar("tuaviso", `⏸️ ${yo.hombre ? "El tutor" : "La tutora"} está en pausa por ahora (por ejemplo, durante un examen).`);
       hist.forEach((h) => { agregar("yo", esc(h.p)); respuestaEn(agregar("ella" + (h.f ? " fuera" : ""), ""), h.r, h.d, null, h.i); });
       if (!hist.length) {
         const sug = agregar("tuaviso", `<div class="tu-sug"><button>Explícame el tema más importante</button><button>Dame un ejemplo con números</button><button>¿Qué error es frecuente?</button></div>`);
@@ -428,7 +438,7 @@
       const claveSaludo = "tutora.saludo." + (op.codigo || "");
       if (!sessionStorage.getItem(claveSaludo) && !(op.estado && op.estado.pausada) && op.token()) {
         sessionStorage.setItem(claveSaludo, "1");
-        decir(`¡Hola${nombre ? " " + nombre : ""}! Soy AmelIA, tu tutora de ${op.materia || "la materia"}. ¿Qué quieres repasar hoy?`, { saludo: true });
+        decir(`¡Hola${nombre ? " " + nombre : ""}! ${yo.soy(materia)}. ¿Qué quieres repasar hoy?`, { saludo: true });
       }
       ta.focus();
     }
@@ -524,11 +534,11 @@
     if (op.pagina) { abrir(); return { abrir }; }
     boton = document.createElement("button");
     boton.className = "tu-boton";
-    boton.innerHTML = `<img src="${caraDe(avatarDe(op))}" alt=""> Pregúntale a AmelIA`;
+    boton.innerHTML = `<img src="${caraDe(avatarDe(op))}" alt=""> Pregúntale ${yo.a}`;
     boton.onclick = abrir;
     document.body.appendChild(boton);
     return { abrir };
   }
 
-  window.TutoraAmelIA = { montar, caraDe };
+  window.TutoraAmelIA = { montar, caraDe, personaDe };
 })();

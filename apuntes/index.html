@@ -53,7 +53,7 @@
 <header><div class="in"><div><small id="sobre">Apuntes de clase</small><h1 id="tit">Cargando…</h1><p id="sub"></p></div></div></header>
 <main id="app"></main>
 <script src="../pizarra/pizarra.js?v=2.13.1"></script>
-<script src="../tutora/tutora.js?v=2.31.0"></script>
+<script src="../tutora/tutora.js?v=2.32.0"></script>
 <script>
 "use strict";
 const P = new URLSearchParams(location.search);
@@ -71,6 +71,7 @@ function apunte(a, i) {
   if ((a.formulas || []).length) partes.push(`<h3>Fórmulas</h3>` + a.formulas.map((f) => `<div class="fx"><b>${esc(f.nombre)}:</b> <code>${esc(f.formula)}</code>${f.explicacion ? `<div>${esc(f.explicacion)}</div>` : ""}</div>`).join(""));
   if ((a.ejemplos || []).length) partes.push(`<h3>Ejemplos</h3>` + a.ejemplos.map((x, k) => `<div class="ej"><b>Ejemplo ${k + 1}.</b> ${esc(x)}</div>`).join(""));
   if ((a.terminos || []).length) partes.push(`<h3>Términos clave</h3><ul>${a.terminos.map((t) => `<li><b>${esc(t.termino)}:</b> ${esc(t.definicion)}</li>`).join("")}</ul>`);
+  if ((a.preguntas || []).length) partes.push(`<h3>Preguntas de la clase</h3>` + a.preguntas.map((q) => `<div class="ej"><b>${esc(q.pregunta)}</b><br>${esc(q.respuesta)}</div>`).join(""));
   const info = seguro(a.infografia), pod = seguro(a.podcast);
   if (info) partes.push(`<h3>🖼️ Infografía</h3><div class="info"><img src="${esc(info)}" alt="Infografía de la clase" loading="lazy"></div>`);
   if (a.esquema) partes.push(`<h3>🧠 Mapa conceptual</h3><div class="mapa" data-mapa="${i}"></div>`);
@@ -143,14 +144,14 @@ async function tutora(codigo, materia) {
   let s;
   try { const r = await fetch(`${NUBE_TUTORA}/sitio?c=${codigo}`); s = await r.json(); if (!r.ok) return; } catch (e) { return; }
   if (!s.tutora || !s.tutora.activa) return;
-  const CLAVE = "micrositio." + codigo;
+  const quien = TutoraAmelIA.personaDe(s.tutora.avatar), CLAVE = "micrositio." + codigo;
   let yo = null;
   try { yo = JSON.parse(localStorage.getItem(CLAVE) || "null"); } catch (e) { yo = null; }
   yo = yo || { token: "", nombre: "", carnet: "", notas: {}, visto: {} };
   const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(yo)); } catch (e) {} };
   const registro = () => {
     const v = document.createElement("div"); v.className = "reg-velo";
-    v.innerHTML = `<div class="reg-caja"><h2>🤖 Pregúntale a AmelIA</h2><p>Tu tutora de ${esc(materia)} te explica lo de estos apuntes. Escribe tu nombre y tu carnet para empezar (sin contraseña).</p>
+    v.innerHTML = `<div class="reg-caja"><h2>🤖 Pregúntale ${quien.a}</h2><p>Tu ${quien.rol.toLowerCase()} de ${esc(materia)} te explica lo de estos apuntes. Escribe tu nombre y tu carnet para empezar (sin contraseña).</p>
       <label>Nombre completo</label><input id="rN" value="${esc(yo.nombre)}" placeholder="Ej.: Ana María Quispe" autocomplete="name">
       <label>Carnet de identidad</label><input id="rC" value="${esc(yo.carnet)}" inputmode="numeric" placeholder="Ej.: 8456123">
       <div class="reg-msg" id="rM"></div><div class="fila"><button class="btn cl" id="rNo">Ahora no</button><button class="btn" id="rOk">Entrar ›</button></div></div>`;
@@ -168,7 +169,7 @@ async function tutora(codigo, materia) {
     };
   };
   const aviso = document.createElement("div"); aviso.className = "tutora-aviso nopdf";
-  aviso.innerHTML = `🤖 <b>¿Algo no quedó claro?</b> Pregúntale a AmelIA, tu tutora de la materia: es el botón redondo de abajo a la derecha.`;
+  aviso.innerHTML = `🤖 <b>¿Algo no quedó claro?</b> Pregúntale ${quien.a}${quien.hombre ? "" : ", tu tutora de la materia"}: es el botón redondo de abajo a la derecha.`;
   app.prepend(aviso);
   TutoraAmelIA.montar({ nube: NUBE_TUTORA, codigo, materia, estado: s.tutora, token: () => yo.token, nombre: () => yo.nombre,
     alSinRegistro: () => { yo.token = ""; guardar(); registro(); } });
