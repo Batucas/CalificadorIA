@@ -1,11 +1,11 @@
 {
-  "version": "2.35.0",
+  "version": "2.36.0",
   "descarga": "https://github.com/Batucas/CalificadorIA/releases/latest/download/Instalar_Calificador_IA.exe",
   "portal": "https://batucas.github.io/CalificadorIA/",
   "novedades": [
-    "Examen en papel con preguntas para desarrollar: AmelIA lee la letra, propone los puntos y tú apruebas",
-    "«¿Tu aula está al día?» y «Novedades de tu materia»: qué cambió, con sus fuentes, solo para ti",
-    "Cómic del tema en el material de estudio, para compartir o imprimir",
-    "El logo y los colores de tu institución en el aula, el micrositio y el material de estudio"
+    "«Material de clase»: crea un cómic, una infografía, un pódcast o material de repaso en cualquier momento del semestre",
+    "Usa un bloque de tu materia, una clase con apuntes o un tema nuevo con tu PDF, Word o PowerPoint",
+    "Compártelo con un enlace o QR, aunque no hayas armado la materia",
+    "Videos ahora está en «Preparar la materia»"
   ]
 }
