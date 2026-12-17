@@ -1,9 +1,11 @@
 {
-  "version": "2.34.1",
+  "version": "2.35.0",
   "descarga": "https://github.com/Batucas/CalificadorIA/releases/latest/download/Instalar_Calificador_IA.exe",
   "portal": "https://batucas.github.io/CalificadorIA/",
   "novedades": [
-    "Guía de uso nueva en PDF, con imágenes y pasos para todas las herramientas de AmelIA",
-    "La pantalla «Guía de uso» explica para qué sirve cada herramienta y la abre al tocarla"
+    "Examen en papel con preguntas para desarrollar: AmelIA lee la letra, propone los puntos y tú apruebas",
+    "«¿Tu aula está al día?» y «Novedades de tu materia»: qué cambió, con sus fuentes, solo para ti",
+    "Cómic del tema en el material de estudio, para compartir o imprimir",
+    "El logo y los colores de tu institución en el aula, el micrositio y el material de estudio"
   ]
 }
