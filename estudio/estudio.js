@@ -1,12 +1,12 @@
 /* «Para estudiar»: lo usan la app (vista previa), el portal (página y micrositio) y los archivos para Moodle.
-   Estudio.crear(caja, material, { cabecera }). No guarda nada ni pone notas. Diseñado por Lic. Salvador Ortega Pardo. */
+   Estudio.crear(caja, material, { cabecera, marca: {nombre, logo, color} }). No guarda nada ni pone notas. Diseñado por Lic. Salvador Ortega Pardo. */
 (function () {
   "use strict";
   const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const COLORES = ["#1d4e89", "#0b7a6b", "#95580a", "#a2334a", "#5b4a9c", "#2b6b2f", "#7a4a2b"];
-  const PIEZAS = [["guia", "Guía de repaso"], ["mapa", "Mapa mental"], ["tarjetas", "Tarjetas"], ["practica", "Práctica"], ["podcast", "Pódcast"], ["infografia", "Infografía"]];
+  const PIEZAS = [["guia", "Guía de repaso"], ["mapa", "Mapa mental"], ["tarjetas", "Tarjetas"], ["practica", "Práctica"], ["comic", "Cómic"], ["podcast", "Pódcast"], ["infografia", "Infografía"]];
   const mezclar = (l) => { const a = [...l]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  const hay = (d, k) => Array.isArray(d[k]) ? d[k].length > 0 : k === "mapa" ? !!(d.mapa && (d.mapa.ramas || []).length) : !!d[k];
+  const hay = (d, k) => Array.isArray(d[k]) ? d[k].length > 0 : k === "comic" ? !!(window.EstudioComic && d.comic && (d.comic.vinetas || []).length) : k === "mapa" ? !!(d.mapa && (d.mapa.ramas || []).length) : !!d[k];
 
   function hojaGuia(g) {
     return `<h2>De qué trata</h2><p>${esc(g.resumen)}</p>
@@ -20,19 +20,35 @@
       p{margin:0 0 6pt}.s{color:#566178}ul{margin:0;padding-left:16pt}li{margin:3pt 0}table{border-collapse:collapse;width:100%}td{padding:5pt 8pt 5pt 0;border-bottom:1px solid #dfe4ef;vertical-align:top}
       td:first-child{font-weight:600;width:30%}small{display:block;color:#566178}tr,.est-ojo{break-inside:avoid}.est-ojo{background:#fff6e5;padding:6pt 8pt}@page{margin:16mm}</style></head>
       <body><p class="s">${esc([d.materia, d.sub].filter(Boolean).join(" · "))}</p><h1>${esc(d.titulo)}</h1>${hojaGuia(d.guia)}</body></html>`;
-  function imprimir(d) {   // en un marco aparte: sale solo la hoja, en cualquier página donde esté
+  const estilos = () => [...document.querySelectorAll('link[rel="stylesheet"]')].map((l) => `<link rel="stylesheet" href="${esc(l.href)}">`).join("") + [...document.querySelectorAll("style")].map((s) => `<style>${s.textContent}</style>`).join("");
+  const htmlComic = (d) => `<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${esc(d.comic.titulo || d.titulo)}</title>${estilos()}
+      <style>@page{margin:12mm}body{margin:0;background:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.cm{grid-template-columns:1fr 1fr;gap:12px;zoom:.74}.cm-v{break-inside:avoid}h1{font-size:20pt;margin:0 0 10pt}</style></head>
+      <body><div class="est"><h1>${esc(d.comic.titulo || d.titulo)}</h1>${EstudioComic.html(d.comic)}</div></body></html>`;
+  function imprimir(d, pagina = htmlImprimir) {   // en un marco aparte: sale solo la hoja, en cualquier página donde esté
     const m = document.createElement("iframe");
     m.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0"; document.body.appendChild(m);
     const doc = m.contentDocument;
-    doc.open(); doc.write(htmlImprimir(d)); doc.close();
-    setTimeout(() => { m.contentWindow.focus(); m.contentWindow.print(); setTimeout(() => m.remove(), 60000); }, 150);
+    doc.open(); doc.write(pagina(d)); doc.close();
+    setTimeout(() => { m.contentWindow.focus(); m.contentWindow.print(); setTimeout(() => m.remove(), 60000); }, pagina === htmlImprimir ? 150 : 600);
+  }
+
+  const segura = (u) => /^(data:image\/png;base64,[A-Za-z0-9+/=]+|https:\/\/)/.test(u || "");
+  /* el color de la institución, si encima se puede leer texto blanco */
+  function tono(c) {
+    if (!/^#[0-9a-fA-F]{6}$/.test(c || "")) return "";
+    let v = [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
+    const luz = (w) => { const [R, G, B] = w.map((x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * R + 0.7152 * G + 0.0722 * B; };
+    while (1.05 / (luz(v) + 0.05) < 4.5) v = v.map((x) => x * 0.92);
+    return `rgb(${v.map(Math.round).join(",")})`;
   }
 
   function crear(caja, d, op = {}) {
+    const marca = op.marca || {}, logo = segura(marca.logo) ? `<span class="est-logo"><img src="${marca.logo}" alt="${esc(marca.nombre || "Logo")}"></span>` : "";
     const P = PIEZAS.filter(([k]) => hay(d, k));
-    caja.innerHTML = `<div class="est ${op.cabecera ? "est-con-cab" : ""}">${op.cabecera ? `<header class="est-cab"><div><p>${esc(["Para estudiar", d.materia, d.sub].filter(Boolean).join(" · "))}</p><h1>${esc(d.titulo)}</h1></div></header>` : ""}
+    caja.innerHTML = `<div class="est ${op.cabecera ? "est-con-cab" : ""}">${op.cabecera ? `<header class="est-cab"><div class="${logo ? "est-conlogo" : ""}"><div><p>${esc(["Para estudiar", d.materia, d.sub].filter(Boolean).join(" · "))}</p><h1>${esc(d.titulo)}</h1></div>${logo}</div></header>` : ""}
       <div class="est-cuerpo"><div class="est-nav" role="tablist"></div><div class="est-panel"></div></div></div>`;
     const raiz = caja.firstElementChild, nav = raiz.querySelector(".est-nav"), panel = raiz.querySelector(".est-panel"), $ = (s) => panel.querySelector(s);
+    if (tono(marca.color)) raiz.style.setProperty("--est-marca", tono(marca.color));
     if (!P.length) { panel.innerHTML = `<p class="est-ayuda">Tu docente todavía no compartió material aquí.</p>`; return; }
     let abiertas = new Set([0]), sel = "c", cola = null, sabidas = 0, orden = null, q = 0, fallos = [];
     const ver = (k) => {
@@ -118,13 +134,17 @@
           $(".est-fb button").focus({ preventScroll: true });
         }; });
       },
+      comic() {
+        panel.innerHTML = `<div class="est-barra"><h2 style="flex:1;min-width:200px">${esc(d.comic.titulo || d.titulo)}</h2><button class="est-b" data-imp>Imprimir o guardar en PDF</button></div>${EstudioComic.html(d.comic)}`;
+        $("[data-imp]").onclick = () => imprimir(d, htmlComic);
+      },
       podcast() { panel.innerHTML = `<div class="est-hoja"><h2>Pódcast</h2><p>Escucha el tema en unos minutos.</p><audio controls preload="none" src="${esc(d.podcast)}"></audio></div>`; },
       infografia() {
         panel.innerHTML = `<div class="est-barra"><a class="est-b" style="text-decoration:none;color:inherit" href="${esc(d.infografia)}" target="_blank" rel="noopener">Abrir en grande</a></div>
           <img class="est-info" src="${esc(d.infografia)}" alt="Infografía: ${esc(d.titulo)}">`;
       },
     };
-    ver(P[0][0]);
+    ver(P.some(([k]) => k === op.abrir) ? op.abrir : P[0][0]);
   }
   window.Estudio = { crear, htmlImprimir, piezas: (d) => PIEZAS.filter(([k]) => hay(d, k)).map(([, n]) => n) };
 })();

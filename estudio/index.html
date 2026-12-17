@@ -6,7 +6,7 @@
 <title>Para estudiar</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="../img/icono.png">
-<link rel="stylesheet" href="estudio.css?v=2.33.0">
+<link rel="stylesheet" href="estudio.css?v=2.35.0">
 <style>
   body { margin: 0; background: #f4f6fb; color: #1b2440; font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; }
   .caja { max-width: 980px; margin: 0 auto; padding: 18px 20px 50px; }
@@ -19,7 +19,8 @@
 </head>
 <body>
 <div id="app"><p class="vacio">Cargando…</p></div>
-<script src="estudio.js?v=2.33.0"></script>
+<script src="comic.js?v=2.35.0"></script>
+<script src="estudio.js?v=2.35.0"></script>
 <script>
 "use strict";
 const P = new URLSearchParams(location.search);
@@ -43,8 +44,7 @@ const enlace = (m) => { const q = new URLSearchParams(P); if (m) q.set("m", m); 
   if (x) {
     document.title = `${x.titulo} · Para estudiar`;
     app.innerHTML = `<div id="est"></div>${pie(L.length > 1)}`;
-    Estudio.crear(document.getElementById("est"), { ...x, podcast: seguro(x.podcast), infografia: seguro(x.infografia) }, { cabecera: true });
-    if (c1) app.querySelector(".est").style.setProperty("--est-marca", c1);
+    Estudio.crear(document.getElementById("est"), { ...x, podcast: seguro(x.podcast), infografia: seguro(x.infografia) }, { cabecera: true, marca: d.institucion });
     return;
   }
   document.title = `Para estudiar · ${d.materia || ""}`;
