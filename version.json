@@ -1,10 +1,10 @@
 {
-  "version": "2.33.0",
+  "version": "2.34.0",
   "descarga": "https://github.com/Batucas/CalificadorIA/releases/latest/download/Instalar_Calificador_IA.exe",
   "portal": "https://batucas.github.io/CalificadorIA/",
   "novedades": [
-    "Material de estudio: guía de repaso, mapa mental, tarjetas y práctica sin nota, hechos con tu materia o con los apuntes de una clase",
-    "Tú lo revisas, lo corriges y eliges qué compartir; nada se comparte hasta que tú lo digas",
-    "Llega a tus estudiantes por un enlace con QR, en tu micrositio, junto a los apuntes o en la copia para Moodle"
+    "AmelIA Premium por 30 días desde la app: pagas con el QR, subes tu comprobante y al aprobarse se activa solo, con 30 créditos para el mes",
+    "Te avisa cuando está por terminar; si renuevas antes no pierdes días, y los créditos que compras aparte no vencen",
+    "Cara nueva de AmelIA en la app, en la tutora de tus estudiantes y en los micrositios"
   ]
 }
