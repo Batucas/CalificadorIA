@@ -1,10 +1,9 @@
 {
-  "version": "2.34.0",
+  "version": "2.34.1",
   "descarga": "https://github.com/Batucas/CalificadorIA/releases/latest/download/Instalar_Calificador_IA.exe",
   "portal": "https://batucas.github.io/CalificadorIA/",
   "novedades": [
-    "AmelIA Premium por 30 días desde la app: pagas con el QR, subes tu comprobante y al aprobarse se activa solo, con 30 créditos para el mes",
-    "Te avisa cuando está por terminar; si renuevas antes no pierdes días, y los créditos que compras aparte no vencen",
-    "Cara nueva de AmelIA en la app, en la tutora de tus estudiantes y en los micrositios"
+    "Guía de uso nueva en PDF, con imágenes y pasos para todas las herramientas de AmelIA",
+    "La pantalla «Guía de uso» explica para qué sirve cada herramienta y la abre al tocarla"
   ]
 }
