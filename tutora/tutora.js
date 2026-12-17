@@ -85,6 +85,8 @@
       @keyframes tuPiensa{50%{box-shadow:inset 0 0 0 3px rgba(124,196,255,.9),inset 0 0 50px rgba(124,196,255,.45)}}
       .tu-rotulo{position:absolute;left:12px;bottom:10px;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.6)}
       .tu-rotulo b{display:block;font-size:17px}.tu-rotulo b span{color:#f2c14e}.tu-rotulo small{font-size:12px;opacity:.9}
+      /* sombra detrás del nombre: se lee también sobre ropa clara */
+      .tu-escena.dibujo .tu-rotulo{isolation:isolate}.tu-escena.dibujo .tu-rotulo::before{content:"";position:absolute;z-index:-1;inset:-26px -60px -24px -24px;background:radial-gradient(ellipse 75% 85% at 22% 70%,rgba(9,24,66,.88) 35%,rgba(9,24,66,0) 100%)}
       .tu-estado{display:inline-block;margin-top:3px;font-size:11.5px;background:rgba(13,27,61,.7);border:1px solid rgba(124,196,255,.5);border-radius:999px;padding:1px 9px}
       .tu-ctrl{position:absolute;top:10px;right:10px;display:flex;gap:6px}
       .tu-ctrl button{background:rgba(13,27,61,.55);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:10px;min-width:34px;height:32px;font-size:16px;cursor:pointer;backdrop-filter:blur(4px)}
