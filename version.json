@@ -1,11 +1,11 @@
 {
-  "version": "2.36.0",
+  "version": "2.37.0",
   "descarga": "https://github.com/Batucas/CalificadorIA/releases/latest/download/Instalar_Calificador_IA.exe",
   "portal": "https://batucas.github.io/CalificadorIA/",
   "novedades": [
-    "«Material de clase»: crea un cómic, una infografía, un pódcast o material de repaso en cualquier momento del semestre",
-    "Usa un bloque de tu materia, una clase con apuntes o un tema nuevo con tu PDF, Word o PowerPoint",
-    "Compártelo con un enlace o QR, aunque no hayas armado la materia",
-    "Videos ahora está en «Preparar la materia»"
+    "«Preguntas de autoría» (opcional): después de calificar, AmelIA propone preguntas para los trabajos con señales de no ser propios",
+    "Avisa cuando varios trabajos tienen el mismo error, y suma estudiantes al azar para que nadie note por qué lo eligieron",
+    "No es un detector de IA: solo lo ves tú y no cambia ninguna nota",
+    "Guía de uso al día"
   ]
 }
