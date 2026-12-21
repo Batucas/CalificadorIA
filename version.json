@@ -1,10 +1,11 @@
 {
-  "version": "2.38.0",
+  "version": "2.38.1",
   "descarga": "https://github.com/Batucas/CalificadorIA/releases/latest/download/Instalar_Calificador_IA.exe",
   "portal": "https://batucas.github.io/CalificadorIA/",
   "novedades": [
-    "Videos: siete estilos nuevos: pizarra con tiza, cuaderno a mano, cómic, neón, pixel retro, línea minimalista y vector plano",
-    "Los estilos no gastan créditos y sirven también para los videos que ya hiciste: cambia el estilo y vuelve a generar",
-    "Guía de uso al día"
+    "Al abrir AmelIA aparece el aviso «Abriendo AmelIA…»: ya se sabe que está cargando",
+    "Si no logra abrir, un mensaje claro dice qué hacer",
+    "La instalación funciona bien con usuarios de Windows que llevan tilde o ñ",
+    "Sigue todo lo de 2.38.0: siete estilos nuevos de video"
   ]
 }
