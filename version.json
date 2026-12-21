@@ -1,10 +1,10 @@
 {
-  "version": "2.39.0",
+  "version": "2.40.0",
   "descarga": "https://github.com/Batucas/CalificadorIA/releases/latest/download/Instalar_Calificador_IA.exe",
   "portal": "https://batucas.github.io/CalificadorIA/",
   "novedades": [
-    "Al abrir AmelIA después de actualizar, una pantalla te cuenta lo nuevo, una sola vez",
-    "Desde ahora, la app te avisa al abrir cuando hay una versión más nueva",
-    "Avisos y promociones de AmelIA con fecha, que se cierran con un clic"
+    "Arma tu materia desde el Excel aprobado, con tus actividades, puntos y criterios",
+    "Decide cuántos puntos vale cada pregunta de tus exámenes",
+    "Tu cuenta más protegida: confirma tu correo con Google"
   ]
 }
