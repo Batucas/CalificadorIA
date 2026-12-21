@@ -1,11 +1,10 @@
 {
-  "version": "2.37.1",
+  "version": "2.38.0",
   "descarga": "https://github.com/Batucas/CalificadorIA/releases/latest/download/Instalar_Calificador_IA.exe",
   "portal": "https://batucas.github.io/CalificadorIA/",
   "novedades": [
-    "Moodle: los videos de cada bloque ahora van en fila y más compactos (hay que volver a generar el aula)",
-    "Examen vigilado: la lista en vivo ya no sube sola mientras la revisas",
-    "Si abres AmelIA sin internet, ves un aviso claro en lugar de un error",
-    "Sigue todo lo de 2.37.0: «Preguntas de autoría» después de calificar"
+    "Videos: siete estilos nuevos: pizarra con tiza, cuaderno a mano, cómic, neón, pixel retro, línea minimalista y vector plano",
+    "Los estilos no gastan créditos y sirven también para los videos que ya hiciste: cambia el estilo y vuelve a generar",
+    "Guía de uso al día"
   ]
 }
