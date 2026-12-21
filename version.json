@@ -1,11 +1,10 @@
 {
-  "version": "2.38.1",
+  "version": "2.39.0",
   "descarga": "https://github.com/Batucas/CalificadorIA/releases/latest/download/Instalar_Calificador_IA.exe",
   "portal": "https://batucas.github.io/CalificadorIA/",
   "novedades": [
-    "Al abrir AmelIA aparece el aviso «Abriendo AmelIA…»: ya se sabe que está cargando",
-    "Si no logra abrir, un mensaje claro dice qué hacer",
-    "La instalación funciona bien con usuarios de Windows que llevan tilde o ñ",
-    "Sigue todo lo de 2.38.0: siete estilos nuevos de video"
+    "Al abrir AmelIA después de actualizar, una pantalla te cuenta lo nuevo, una sola vez",
+    "Desde ahora, la app te avisa al abrir cuando hay una versión más nueva",
+    "Avisos y promociones de AmelIA con fecha, que se cierran con un clic"
   ]
 }
