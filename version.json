@@ -1,10 +1,11 @@
 {
-  "version": "2.40.0",
+  "version": "2.41.0",
   "descarga": "https://github.com/Batucas/CalificadorIA/releases/latest/download/Instalar_Calificador_IA.exe",
   "portal": "https://batucas.github.io/CalificadorIA/",
   "novedades": [
-    "Arma tu materia desde el Excel aprobado, con tus actividades, puntos y criterios",
-    "Decide cuántos puntos vale cada pregunta de tus exámenes",
-    "Tu cuenta más protegida: confirma tu correo con Google"
+    "Armar tu materia gasta mucho menos, con todos los temas y las cuentas revisadas",
+    "Torre con hasta 10 equipos: se ve quién va ganando y puedes quitar participantes",
+    "Laboratorios con QR sin Moodle y con tus documentos",
+    "Hoja de respuestas del examen, aparte y con las copias que necesites"
   ]
 }
