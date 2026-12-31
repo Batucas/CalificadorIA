@@ -53,7 +53,7 @@ function registro(materia, despues) {
     const n = document.getElementById("rN").value.trim(), c = document.getElementById("rC").value.replace(/\D/g, "");
     if (n.length < 3 || c.length < 5) { document.getElementById("msg").textContent = "Escribe tu nombre completo y tu carnet (solo números)."; return; }
     try {
-      const r = await nube("/registro", { c: CODIGO, nombre: n, carnet: c });
+      const r = await nube("/registro", { c: CODIGO, nombre: n, carnet: c, ci: document.getElementById("rC").value.trim() });
       yo = { ...yo, token: r.token, nombre: r.nombre, carnet: r.carnet, notas: r.notas || {} }; guardar(); despues();
     } catch (e) { document.getElementById("msg").textContent = e.message; }
   };

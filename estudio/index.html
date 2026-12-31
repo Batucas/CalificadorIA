@@ -13,6 +13,8 @@
   .cab { background: #1d4e89; color: #fff; } .cab .caja { padding: 20px; } .cab h1 { margin: 0; font-size: clamp(22px, 4vw, 30px); line-height: 1.25; } .cab p { margin: 4px 0 0; opacity: .9; }
   .lista { list-style: none; margin: 0; padding: 0; } .lista a { display: block; background: #fff; border: 1px solid #dfe4ef; border-radius: 14px; padding: 16px 20px; margin-bottom: 10px; color: inherit; text-decoration: none; }
   .lista a:hover { border-color: #1d4e89; } .lista b { display: block; font-size: 18px; line-height: 1.3; } .lista span { color: #566178; font-size: 14px; }
+  .sep { font-size: 17px; margin: 26px 0 10px; }
+  .lista a:focus-visible { outline: 3px solid #1d4e89; outline-offset: 2px; }
   .vacio { text-align: center; color: #566178; padding: 50px 10px; }
   .pie { text-align: center; color: #566178; font-size: 13px; padding: 0 10px 30px; } .pie a { color: #1d4e89; }
 </style>
@@ -20,7 +22,7 @@
 <body>
 <div id="app"><p class="vacio">Cargando…</p></div>
 <script src="comic.js?v=2.35.0"></script>
-<script src="estudio.js?v=2.35.0"></script>
+<script src="estudio.js?v=2.42.0"></script>
 <script>
 "use strict";
 const P = new URLSearchParams(location.search);
@@ -29,7 +31,9 @@ const CODIGO = (P.get("c") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(
 const app = document.getElementById("app");
 const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const seguro = (u) => /^https:\/\/[a-z0-9.-]+\.supabase\.co\//.test(String(u || "")) ? String(u) : "";
-const enlace = (m) => { const q = new URLSearchParams(P); if (m) q.set("m", m); else q.delete("m"); return "?" + q; };
+/* c: materia · b: bloque · m: material · p: qué se abre primero. enlace({}) es todo el material de la materia. */
+const enlace = (o) => { const q = new URLSearchParams(P); for (const k of ["b", "m", "p"]) { q.delete(k); if (o[k]) q.set(k, o[k]); } return "?" + q; };
+const ICONO = { guia: "📘", mapa: "🧠", tarjetas: "🃏", practica: "✏️", comic: "💬", podcast: "🎧", infografia: "🖼️" };
 (async () => {
   let d;
   try {
@@ -40,17 +44,32 @@ const enlace = (m) => { const q = new URLSearchParams(P); if (m) q.set("m", m); 
     d = j.datos || {};
   } catch (e) { app.innerHTML = `<p class="vacio">${esc(e.message)}</p>`; return; }
   const L = d.estudio || [], x = L.find((y) => y.id === P.get("m")), c1 = /^#[0-9a-fA-F]{6}$/.test((d.institucion || {}).color || "") ? d.institucion.color : "";
-  const pie = (otros) => `<p class="pie">${otros ? `<a href="${esc(enlace())}">Todo el material de ${esc(d.materia)}</a> · ` : ""}Hecho con AmelIA${d.docente ? ` por ${esc(d.docente)}` : ""}</p>`;
+  const nB = /^[1-9]\d?$/.test(P.get("b") || "") ? +P.get("b") : 0, bloques = Array.isArray(d.bloques) ? d.bloques : [];
+  const enlacesDe = (n) => (Array.isArray((d.enlaces || {})[n]) ? d.enlaces[n] : []).filter((y) => /^https?:\/\//i.test(y.url || ""));
+  const externo = (y) => `<li><a href="${esc(y.url)}" target="_blank" rel="noopener noreferrer"><b>🔗 ${esc(y.titulo)}</b><span>Se abre en otra página</span></a></li>`;
+  const fila = (y, b) => `<li><a href="${esc(enlace({ b, m: y.id }))}"><b>${esc(y.titulo)}</b><span>${esc([y.sub, Estudio.piezas(y).join(", ")].filter(Boolean).join(" · "))}</span></a></li>`;
+  const pie = (otros) => `<p class="pie">${nB && x ? `<a href="${esc(enlace({ b: nB }))}">← Material extra del bloque ${nB}</a> · ` : ""}${otros ? `<a href="${esc(enlace({}))}">Todo el material de ${esc(d.materia)}</a> · ` : ""}Hecho con AmelIA${d.docente ? ` por ${esc(d.docente)}` : ""}</p>`;
   if (x) {
     document.title = `${x.titulo} · Para estudiar`;
     app.innerHTML = `<div id="est"></div>${pie(L.length > 1)}`;
-    Estudio.crear(document.getElementById("est"), { ...x, podcast: seguro(x.podcast), infografia: seguro(x.infografia) }, { cabecera: true, marca: d.institucion });
+    Estudio.crear(document.getElementById("est"), { ...x, podcast: seguro(x.podcast), infografia: seguro(x.infografia) }, { cabecera: true, marca: d.institucion, abrir: P.get("p") || "" });
     return;
   }
+  if (nB) {   // la tarjeta «Material extra» de cada bloque del aula de Moodle llega aquí
+    const y = L.find((z) => z.id === "b" + nB), suyos = enlacesDe(nB), otros = L.filter((z) => !/^b\d+$/.test(z.id));
+    const piezas = y ? Estudio.lista({ ...y, podcast: seguro(y.podcast), infografia: seguro(y.infografia) }) : [];
+    document.title = `Material extra · Bloque ${nB} · ${d.materia || ""}`;
+    app.innerHTML = `<header class="cab" ${c1 ? `style="background:${c1}"` : ""}><div class="caja"><p>${esc(d.materia)}</p><h1>Bloque ${nB}${bloques[nB - 1] ? `: ${esc(bloques[nB - 1])}` : ""}</h1><p>Material extra</p></div></header><main class="caja">
+      ${piezas.length || suyos.length ? `<ul class="lista">${piezas.map(([k, n]) => `<li><a href="${esc(enlace({ b: nB, m: y.id, p: k }))}"><b>${ICONO[k] || "📄"} ${esc(n)}</b></a></li>`).join("")}${suyos.map(externo).join("")}</ul>`
+        : `<p class="vacio">Tu docente irá agregando material aquí. Vuelve a entrar cuando quieras.</p>`}
+      ${otros.length ? `<h2 class="sep">Para toda la materia</h2><ul class="lista">${otros.map((z) => fila(z, nB)).join("")}</ul>` : ""}</main>${pie(true)}`;
+    return;
+  }
+  const conEnlaces = bloques.map((_, k) => k + 1).filter((n) => enlacesDe(n).length);
   document.title = `Para estudiar · ${d.materia || ""}`;
   app.innerHTML = `<header class="cab" ${c1 ? `style="background:${c1}"` : ""}><div class="caja"><h1>${esc(d.materia)}</h1><p>Material para estudiar</p></div></header><main class="caja">
     ${P.get("m") ? `<p>Ese material ya no está disponible. Esto es lo que hay ahora:</p>` : ""}
-    ${L.length ? `<ul class="lista">${L.map((y) => `<li><a href="${esc(enlace(y.id))}"><b>${esc(y.titulo)}</b><span>${esc([y.sub, Estudio.piezas(y).join(", ")].join(" · "))}</span></a></li>`).join("")}</ul>` : `<p class="vacio">Tu docente todavía no compartió material.</p>`}</main>${pie(false)}`;
+    ${L.length || conEnlaces.length ? `${L.length ? `<ul class="lista">${L.map((y) => fila(y)).join("")}</ul>` : ""}${conEnlaces.map((n) => `<h2 class="sep">Enlaces del bloque ${n}</h2><ul class="lista">${enlacesDe(n).map(externo).join("")}</ul>`).join("")}` : `<p class="vacio">Tu docente todavía no compartió material.</p>`}</main>${pie(false)}`;
 })();
 </script>
 </body>

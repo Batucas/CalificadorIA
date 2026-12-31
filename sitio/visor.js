@@ -31,9 +31,19 @@ const secciones = (b) => SECCIONES_TODAS.filter(([k]) => (k === "libro" ? (b.cap
   : k === "auto" ? (b.autoevaluacion || []).length : k === "videos" ? videosDe(b).length : k === "recursos" ? actividadesDe(b).length : true)
   && (SITIO.mostrar || {})[k] !== false);
 
+/* 2.42.0: si el docente usa su lista, quien no está en ella espera su permiso (lee y practica; sus notas quedan aparte) */
+const saludo = () => String(yo.saludo || yo.nombre || "").split(" ")[0];   // la lista del docente suele empezar por los apellidos
+const espera = () => yo.estado === "pendiente" || yo.estado === "rechazado";
+const avisoEspera = () => !espera() ? "" : `<div class="caja aviso" style="margin-bottom:14px">${yo.estado === "pendiente"
+  ? "<b>⏳ Tu docente debe aceptarte</b><div>Mientras tanto puedes leer y practicar. Tus notas quedan guardadas y tu docente las verá cuando te acepte. Si ya estás en su lista, revisa que tu nombre y tu carnet estén bien escritos.</div>"
+  : "<b>Tu docente no aceptó este registro</b><div>Puedes leer el contenido, pero tus notas no se guardan. Si es un error, háblale a tu docente o revisa tu nombre y tu carnet.</div>"}
+  <button class="btn claro" id="corregirDatos" style="margin-top:10px">Corregir mis datos</button></div>`;
+const activarCorregir = () => { const b = $("#corregirDatos"); if (b) b.onclick = () => registro(inicio); };
+const ponerEstado = (r) => { const e = r.estado || "ok"; const cambio = (yo.estado || "ok") !== e; yo.estado = e; return cambio; };
+
 function enviarNota(actividad, titulo, nota) {
   yo.notas[actividad] = Math.max(nota, yo.notas[actividad] ?? 0); guardar();
-  const intentar = (n) => nube("/nota", { token: yo.token, actividad, titulo, nota }).catch((e) => {
+  const intentar = (n) => nube("/nota", { token: yo.token, actividad, titulo, nota }).then((r) => { if (r.estado) { yo.estado = r.estado; guardar(); } }).catch((e) => {
     if (e.codigo === "sin_registro") { yo.token = ""; guardar(); return; }
     if (n < 5) setTimeout(() => intentar(n + 1), 4000);
   });
@@ -45,6 +55,7 @@ function actividades() {
   const out = [];
   B.forEach((b, i) => {
     if ((b.autoevaluacion || []).length && (SITIO.mostrar || {}).auto !== false) out.push([`auto:${i}`, `${b.icono || "🧠"} Autoevaluación · Bloque ${i + 1}`]);
+    videosDe(b).filter((r) => r.preguntas).forEach((r) => { if (!out.some(([k]) => k === r.preguntas.id)) out.push([r.preguntas.id, `🎬 ${r.titulo}: preguntas · Bloque ${i + 1}`]); });
     (b.recursos || []).filter((r) => r.con_nota).forEach((r) => out.push([`${r.tipo}:${r.id}`, `${{ escape: "🗝️", caso: "🧭" }[r.tipo] || "🖼️"} ${r.titulo} · Bloque ${i + 1}`]));
   });
   return out;
@@ -54,7 +65,7 @@ function actividades() {
 function registro(despues) {
   $("#modal").innerHTML = `<h2>👋 ¡Bienvenido!</h2><p>Escribe tu nombre y tu carnet. Así tu docente ve tus resultados. No necesitas contraseña;
       si entras desde otro celular, usa el mismo carnet y recuperas tus notas.</p>
-    <label>Nombre completo</label><input id="rNombre" value="${esc(yo?.nombre || "")}" placeholder="Ej.: Ana María Quispe" autocomplete="name">
+    <label>Nombre y apellidos</label><input id="rNombre" value="${esc(yo?.nombre || "")}" placeholder="Ej.: Ana María Quispe" autocomplete="name">
     <label>Carnet de identidad</label><input id="rCarnet" value="${esc(yo?.carnet || "")}" inputmode="numeric" placeholder="Ej.: 8456123">
     <div id="rMsg" style="color:var(--mal);min-height:20px;margin-top:8px"></div>
     <div style="display:flex;justify-content:flex-end"><button class="btn" id="rOk">Entrar al curso ›</button></div>`;
@@ -64,8 +75,8 @@ function registro(despues) {
     if (n.length < 3 || c.length < 5) { $("#rMsg").textContent = "Escribe tu nombre completo y tu carnet (solo números)."; return; }
     $("#rOk").disabled = true;
     try {
-      const r = await nube("/registro", { c: CODIGO, nombre: n, carnet: c });
-      yo = { token: r.token, nombre: r.nombre, carnet: r.carnet, notas: r.notas || {}, visto: (yo && yo.carnet === r.carnet && yo.visto) || {} };
+      const r = await nube("/registro", { c: CODIGO, nombre: n, carnet: c, ci: $("#rCarnet").value.trim(), antes: yo && yo.estado === "pendiente" ? yo.token : "" });
+      yo = { token: r.token, saludo: n, nombre: r.nombre, carnet: r.carnet, estado: r.estado || "ok", notas: r.notas || {}, visto: (yo && yo.carnet === r.carnet && yo.visto) || {} };
       guardar(); $("#velo").classList.remove("ver"); despues();
     } catch (e) { $("#rMsg").textContent = e.message; $("#rOk").disabled = false; }
   };
@@ -76,10 +87,10 @@ function inicio() {
   scrollTo(0, 0);
   const clases = window.Estudio && (SITIO.mostrar || {}).estudio !== false ? SITIO.estudio_clases || [] : [];
   const t = avanceTotal(), preguntas = B.reduce((s, b) => s + (b.autoevaluacion || []).length, 0);
-  $("#app").innerHTML = `
+  $("#app").innerHTML = `${avisoEspera()}
     <div class="portada"><div style="position:relative;z-index:1"><div class="sobre">${esc([SITIO.carrera, SITIO.semestre ? `${SITIO.semestre} semestre` : ""].filter(Boolean).join(" · "))}</div>
       <h1>${esc(SITIO.materia)}</h1><p>${rico(SITIO.bienvenida || "")}</p></div>
-      <div class="progreso-total"><span>Hola, <b style="display:inline;font-size:inherit">${esc((yo.nombre || "").split(" ")[0])}</b> · tu avance</span><b>${t}%</b><div class="barra-avance"><i style="width:${t}%"></i></div>
+      <div class="progreso-total"><span>Hola, <b style="display:inline;font-size:inherit">${esc(saludo())}</b> · tu avance</span><b>${t}%</b><div class="barra-avance"><i style="width:${t}%"></i></div>
         <div style="margin-top:12px;font-size:14px;opacity:.9">${B.length} bloques${preguntas ? ` · ${preguntas} preguntas de autoevaluación` : ""}</div></div></div>
     ${(SITIO.avisos || []).length ? `<div class="titulo-seccion"><h2>📣 Avisos</h2></div>${SITIO.avisos.map((a) => `<div class="caja aviso" style="margin-bottom:10px"><h3>${esc(a.titulo)}</h3><div>${rico(a.texto)}</div><small style="color:var(--suave)">${esc(a.fecha || "")}</small></div>`).join("")}` : ""}
     <div class="titulo-seccion"><h2>📚 Bloques de la materia</h2></div>
@@ -91,6 +102,7 @@ function inicio() {
       ${SITIO.presentacion_docente ? `<div class="caja"><h3>👨‍🏫 Tu docente</h3><b>${esc(SITIO.docente)}</b><p style="margin:6px 0 0;color:var(--suave)">${esc(SITIO.presentacion_docente)}</p></div>` : ""}
       ${(SITIO.reglas || []).length ? `<div class="caja"><h3>📋 Reglas de la materia</h3>${SITIO.reglas.map((r) => `<details class="regla"><summary>${esc(r.titulo)}</summary><p style="margin:8px 0 0">${esc(r.texto)}</p></details>`).join("")}</div>` : ""}</div>` : ""}
     <div class="pie">Micrositio creado con AmelIA · ${esc(SITIO.docente || "")}</div>`;
+  activarCorregir();
   $("#app").querySelectorAll("[data-clase]").forEach((b) => b.onclick = () => {
     const x = clases[+b.dataset.clase];
     scrollTo(0, 0);
@@ -161,6 +173,16 @@ function verVideo(r, i) {
     const tarjeta = document.querySelector(`.video-card .mini img[src*="${r.youtube}"]`);
     if (tarjeta && !tarjeta.parentNode.querySelector(".visto")) tarjeta.insertAdjacentHTML("afterend", `<span class="visto">✅ Visto</span>`);
   };
+  if (r.preguntas && window.VideoPreg) {      // se detiene y pregunta: la nota va a la planilla (queda la mejor)
+    const antes = yo.notas[r.preguntas.id];
+    $("#vEstado").textContent = antes != null ? `⭐ Tu mejor nota: ${antes}. Puedes repetirlo.` : "El video se detiene y te pregunta. Tu nota llega a tu docente.";
+    caja.querySelector(".video").outerHTML = `<div id="vPreg"></div>`;
+    window.VideoPreg.crear($("#vPreg"), { ...r.preguntas, youtube: r.youtube }, { mensajeFinal: "Puedes repetirlo: queda tu mejor nota.", alTerminar: (res) => {
+      marcar(); enviarNota(r.preguntas.id, `${r.titulo}: preguntas · Bloque ${i + 1}`, res.nota);
+      $("#vEstado").textContent = `📤 Enviado a tu docente. Tu mejor nota: ${yo.notas[r.preguntas.id]}.`;
+    } });
+    return;
+  }
   if (r.id && yo.notas[r.id] != null) $("#vEstado").textContent = "✅ Ya lo viste. Puedes repasarlo cuantas veces quieras.";
   cargarApiYouTube().then((YT) => new YT.Player("reproductor", {
     videoId: r.youtube, host: "https://www.youtube-nocookie.com",
@@ -247,7 +269,7 @@ function bloque(i, sec) {
         const nota = Math.round(100 * aciertos / Q.length);
         enviarNota(`auto:${i}`, `Autoevaluación · Bloque ${i + 1}`, nota);
         P.innerHTML = `<div class="caja resultado-final"><div>Tu resultado</div><b>${nota}</b><div>${aciertos} de ${Q.length} correctas</div>
-          <div class="sello">📤 Enviado a tu docente como ${esc(yo.nombre)} (CI ${esc(yo.carnet)})</div>
+          <div class="sello">${yo.estado === "rechazado" ? "Esta nota no se guardó: tu docente no aceptó tu registro." : yo.estado === "pendiente" ? "⏳ Guardado: tu docente lo verá cuando te acepte" : `📤 Enviado a tu docente como ${esc(yo.nombre)} (CI ${esc(yo.carnet)})`}</div>
           <p style="color:var(--suave);font-size:14px">Puedes intentarlo otra vez: queda tu mejor nota.</p>
           <div style="margin-top:10px;display:flex;gap:10px;justify-content:center"><button class="btn claro" id="otraVez">Intentar de nuevo</button></div></div>`;
         $("#otraVez").onclick = () => bloque(i, "auto");
@@ -273,12 +295,13 @@ function bloque(i, sec) {
 /* ---------------- mis resultados */
 async function resultados() {
   scrollTo(0, 0);
-  try { const r = await nube(`/mis?token=${encodeURIComponent(yo.token)}`); yo.notas = { ...yo.notas, ...r.notas }; guardar(); } catch (e) { /* sin red: lo guardado */ }
+  try { const r = await nube(`/mis?token=${encodeURIComponent(yo.token)}`); yo.notas = { ...yo.notas, ...r.notas }; ponerEstado(r); guardar(); } catch (e) { /* sin red: lo guardado */ }
   const filas = actividades();
-  $("#app").innerHTML = `<div class="titulo-seccion"><h2>📊 Mis resultados</h2><button class="btn claro" id="cambiar">No soy ${esc((yo.nombre || "").split(" ")[0])}</button></div>
+  $("#app").innerHTML = `${avisoEspera()}<div class="titulo-seccion"><h2>📊 Mis resultados</h2><button class="btn claro" id="cambiar">No soy ${esc(saludo())}</button></div>
     <div class="caja"><p style="margin-top:0">Estudiante: <b>${esc(yo.nombre)}</b> · CI ${esc(yo.carnet)} · Avance del curso: <b>${avanceTotal()}%</b></p>
     <table class="tabla"><tr><th>Actividad</th><th>Mejor nota</th></tr>${filas.map(([k, n]) => `<tr><td>${n}</td><td>${yo.notas[k] == null ? `<span style="color:var(--suave)">pendiente</span>` : `<b>${yo.notas[k]}</b>`}</td></tr>`).join("") || `<tr><td colspan="2" style="color:var(--suave)">Este micrositio todavía no tiene actividades con nota.</td></tr>`}</table>
-    <p style="color:var(--suave);font-size:14px;margin-bottom:0">Tu docente ve estas notas en su planilla de AmelIA.</p></div>`;
+    <p style="color:var(--suave);font-size:14px;margin-bottom:0">${espera() ? "Estas notas todavía no están en la planilla de tu docente." : "Tu docente ve estas notas en su planilla de AmelIA."}</p></div>`;
+  activarCorregir();
   $("#cambiar").onclick = () => { yo = { token: "", nombre: "", carnet: "", notas: {}, visto: {} }; guardar(); registro(inicio); };
 }
 
@@ -297,11 +320,15 @@ async function arrancar() {
   yo.notas = yo.notas || {};
   inicio();
   if (tutora && tutora.activa && window.TutoraAmelIA) {   // tutora de la materia: botón flotante
-    TutoraAmelIA.montar({ nube: NUBE, codigo: CODIGO, materia: SITIO.materia, estado: tutora, token: () => yo.token, nombre: () => yo.nombre,
+    TutoraAmelIA.montar({ nube: NUBE, codigo: CODIGO, materia: SITIO.materia, estado: tutora, token: () => yo.token, nombre: () => yo.saludo || yo.nombre,
       alSinRegistro: () => { yo.token = ""; guardar(); registro(inicio); } });
   }
   if (!yo.token) registro(inicio);
-  else nube(`/mis?token=${encodeURIComponent(yo.token)}`).then((r) => { yo.notas = { ...yo.notas, ...r.notas }; guardar(); }).catch((e) => { if (e.codigo === "sin_registro") { yo.token = ""; guardar(); registro(inicio); } });
+  else nube(`/mis?token=${encodeURIComponent(yo.token)}`).then((r) => {
+    yo.notas = { ...yo.notas, ...r.notas }; yo.nombre = r.nombre || yo.nombre;
+    const cambio = ponerEstado(r); guardar();
+    if (cambio && $("#app .portada")) inicio();
+  }).catch((e) => { if (e.codigo === "sin_registro") { yo.token = ""; guardar(); registro(inicio); } });
 }
 /* 2.27.0: logo y colores de la institución del docente (los elige en Ajustes → Mi institución) */
 function marcaInstitucion(m) {

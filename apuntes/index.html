@@ -97,12 +97,12 @@ async function cargar() {
   const d = j.datos || {}, lista = d.apuntes || [];
   document.title = `Apuntes · ${d.materia || j.titulo}`;
   document.getElementById("tit").textContent = d.materia || j.titulo || "Apuntes de clase";
-  document.getElementById("sub").textContent = [d.docente, `${lista.length} clase${lista.length === 1 ? "" : "s"}`].filter(Boolean).join(" · ");
+  document.getElementById("sub").textContent = [d.docente, lista.length && `${lista.length} clase${lista.length === 1 ? "" : "s"}`].filter(Boolean).join(" · ");
   marcaInstitucion(d.institucion);
   const est = d.estudio || [], aEst = (x) => `../estudio/?${new URLSearchParams({ ...Object.fromEntries(P), m: x.id })}`;
   const deClase = new Set(lista.map((a) => a.id)), sueltos = est.filter((x) => !deClase.has(x.id));
   app.innerHTML = (sueltos.length ? `<nav class="indice"><b>🎓 Para estudiar</b>${sueltos.map((x) => `<a href="${esc(aEst(x))}"><span>${esc(x.sub)}</span>${esc(x.titulo)}</a>`).join("")}</nav>` : "") + (lista.length > 1 ? `<nav class="indice">${lista.map((a, i) => `<a href="#a${i}"><span>${esc(a.fecha)}</span>${esc(a.titulo)}</a>`).join("")}</nav>` : "")
-    + (lista.length ? lista.map(apunte).join("") : sueltos.length ? "" : `<div class="vacio">Todavía no hay apuntes publicados.</div>`)
+    + (lista.length ? lista.map(apunte).join("") : sueltos.length ? "" : `<div class="vacio">Aquí aparecerán los apuntes después de cada clase.</div>`)
     + `<footer>Hecho con <b>Amel<span>IA</span></b></footer>`;
   lista.forEach((a, i) => {
     const caja = app.querySelector(`[data-mapa="${i}"]`);
@@ -167,7 +167,7 @@ async function tutora(codigo, materia) {
       const n = v.querySelector("#rN").value.trim(), c = v.querySelector("#rC").value.replace(/\D/g, "");
       if (n.length < 3 || c.length < 5) { v.querySelector("#rM").textContent = "Escribe tu nombre completo y tu carnet (solo números)."; return; }
       try {
-        const r = await fetch(`${NUBE_TUTORA}/registro`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ c: codigo, nombre: n, carnet: c }) });
+        const r = await fetch(`${NUBE_TUTORA}/registro`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ c: codigo, nombre: n, carnet: c, ci: v.querySelector("#rC").value.trim() }) });
         const j = await r.json().catch(() => ({}));
         if (!r.ok) throw new Error(j.mensaje || "No hay conexión. Intenta de nuevo.");
         yo = { ...yo, token: j.token, nombre: j.nombre, carnet: j.carnet }; guardar(); v.remove();

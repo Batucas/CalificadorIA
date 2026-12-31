@@ -146,5 +146,5 @@
     };
     ver(P.some(([k]) => k === op.abrir) ? op.abrir : P[0][0]);
   }
-  window.Estudio = { crear, htmlImprimir, piezas: (d) => PIEZAS.filter(([k]) => hay(d, k)).map(([, n]) => n) };
+  window.Estudio = { crear, htmlImprimir, lista: (d) => PIEZAS.filter(([k]) => hay(d, k)), piezas: (d) => PIEZAS.filter(([k]) => hay(d, k)).map(([, n]) => n) };
 })();
