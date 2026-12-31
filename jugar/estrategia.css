@@ -1,0 +1,22 @@
+/* AmelIA — juegos de estrategia en vivo, en el celular del estudiante */
+.j-cab { margin: -22px -20px 12px; padding: 12px 18px; border-radius: 18px 18px 0 0; font-weight: 900; font-size: 17px; display: flex; justify-content: space-between; gap: 10px; background: #3b2a9e; }
+.j-estado { background: #0f1440; border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; font-size: 15px; }
+.j-estado:empty, .j-acc:empty { display: none; }
+.j-barra { display: grid; grid-template-columns: 150px 1fr 44px; gap: 8px; align-items: center; font-weight: 700; margin: 4px 0; font-size: 14px; }
+.j-barra span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.j-barra i { display: block; height: 12px; border-radius: 99px; background: rgba(255,255,255,.12); overflow: hidden; } .j-barra i u { display: block; height: 100%; border-radius: 99px; transition: width .5s; } .j-barra b { text-align: right; }
+.j-acc { background: #1f2a6b; border-radius: 14px; padding: 12px; margin-top: 14px; }
+.j-acc h3 { margin: 0 0 8px; font-size: 16px; display: flex; justify-content: space-between; } .j-acc h3 span { color: #fde047; letter-spacing: 1px; }
+.j-botones { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.j-botones button, .j-inv button { border: 0; border-radius: 12px; background: #4f46e5; color: #fff; font: inherit; font-weight: 800; padding: 10px 6px; cursor: pointer; min-height: 58px; }
+.j-botones button small, .j-inv button small { display: block; font-weight: 600; font-size: 12px; opacity: .9; } .j-botones button b { display: block; font-size: 22px; }
+.j-botones button:disabled, .j-inv button:disabled { background: #2b3470; color: #a5b4fc; cursor: default; }
+.j-botones .falta { background: #b45309; } .j-botones .listo { background: #166534; }
+.j-inv { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .j-inv button { text-align: left; padding: 10px 12px; } .j-inv .ancho { grid-column: 1 / -1; text-align: center; min-height: 46px; background: #0f766e; } .j-inv .ancho:disabled { background: #2b3470; }
+.j-hecho { color: #86efac; font-weight: 800; min-height: 20px; margin-top: 8px; font-size: 14px; } .j-hecho.mal { color: #fca5a5; }
+.j-caja { display: flex; justify-content: space-between; gap: 8px; text-align: center; } .j-caja div { flex: 1; } .j-caja b { display: block; font-size: 20px; color: #fde047; } .j-caja span { font-size: 12px; color: var(--suave); }
+.j-creo { margin: 14px 0; } .j-creo b { display: block; margin-bottom: 6px; } .j-creo div { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; }
+.j-creo button { border: 2px solid var(--borde); background: #0f1440; color: #fff; border-radius: 10px; padding: 8px 2px; font: inherit; font-size: 12px; font-weight: 700; min-height: 48px; cursor: pointer; } .j-creo button.sel { background: #fde047; color: #1b1f5e; border-color: #fde047; }
+.j-tema { background: #0f1440; border-left: 6px solid #6366f1; border-radius: 12px; padding: 10px 12px; margin: 10px 0; } .j-tema.ciego { border-color: #ef4444; } .j-tema.domina { border-color: #22c55e; } .j-tema.escondido { border-color: #38bdf8; } .j-tema.repasar { border-color: #f59e0b; }
+.j-tema h3 { margin: 0 0 4px; font-size: 17px; } .j-tema p { margin: 6px 0 0; font-size: 14px; }
+.j-repe { display: inline-block; background: #b45309; border-radius: 99px; padding: 2px 10px; font-size: 13px; font-weight: 700; margin-bottom: 8px; }

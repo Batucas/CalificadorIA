@@ -6,6 +6,7 @@
 <title>Jugar en vivo · Calificador IA</title>
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="juegos.css">
+<link rel="stylesheet" href="estrategia.css">
 <style>
   :root { --fondo: #0b1030; --caja: #151b4d; --borde: #1f2a6b; --texto: #ffffff; --suave: #c7d2fe; --verde: #22c55e; --rojo: #ef4444; }
   * { box-sizing: border-box; }
@@ -82,6 +83,7 @@
 <script src="laberinto.js"></script>
 <script src="plataformas.js"></script>
 <script src="laboratorio.js"></script>
+<script src="estrategia.js"></script>
 <script>
 "use strict";
 const PARAM = new URLSearchParams(location.search);
@@ -131,7 +133,9 @@ function elegir() {
   const caja = $("#caja");
   const conLista = sala.alumnos.length > 0;
   sala.alumnos = sala.alumnos.slice().sort((x, y) => x.nombre.localeCompare(y.nombre, "es", { sensitivity: "base" }));
-  const md = MODOS[sala.modo];
+  const md = MODOS[sala.modo] || ESTRATEGIA[sala.modo];          // estrategia.js: zombis, mi negocio, oleadas y punto ciego
+  const dirigido = DIRIGIDOS.includes(sala.modo) || !!ESTRATEGIA[sala.modo];
+  const jugarVivo = (yo) => (ESTRATEGIA[sala.modo] ? empezarEstrategia : dirigido ? empezarEquipos : empezar)(yo);
   caja.innerHTML = `<div class="marca">${md ? md[0] : sala.juego === "laberinto" ? "🧭 Laberinto del saber" : "🍄 Aventura pixel"}</div>
     <h1>${esc(sala.titulo)}</h1>
     <p>${md ? md[1](sala.n_preguntas)
@@ -144,7 +148,7 @@ function elegir() {
       <label for="apodo">Tu nombre</label><input id="apodo" maxlength="30" placeholder="Nombre y apellido">
       <button class="grande" id="unirme">¡A jugar!</button>`}
     <div id="msg"></div>`;
-  if (previo && previo.terminado && !DIRIGIDOS.includes(sala.modo)) {
+  if (previo && previo.terminado && !dirigido) {
     // ya jugó su partida (laberinto, aventura): no se puede volver a empezar con las vidas llenas
     const r = previo.resultado || {};
     caja.innerHTML = `<div class="marca">${sala.juego === "laberinto" ? "🧭 Laberinto del saber" : "🍄 Aventura pixel"}</div>
@@ -156,7 +160,7 @@ function elegir() {
     return;
   }
   if (previo) {
-    $("#seguir").onclick = () => (DIRIGIDOS.includes(sala.modo) ? empezarEquipos : empezar)(previo);
+    $("#seguir").onclick = () => jugarVivo(previo);
     $("#otro").onclick = (e) => { e.preventDefault(); guardar(`vivo.${codigo}`, null); elegir(); };
     return;
   }
@@ -177,7 +181,7 @@ function elegir() {
     try {
       const r = await nube("/vivo/unirse", conLista ? { codigo, alumno: elegido } : { codigo, apodo: $("#apodo").value });
       const yo = { token: r.token, nombre: r.nombre };
-      guardar(`vivo.${codigo}`, yo); (DIRIGIDOS.includes(sala.modo) ? empezarEquipos : empezar)(yo);
+      guardar(`vivo.${codigo}`, yo); jugarVivo(yo);
     } catch (e) { aviso(e.message); $("#unirme").disabled = false; if (conLista) { try { sala = await nube(`/vivo/sala?codigo=${codigo}`); pintar(); } catch (x) {} } }
   };
 }
