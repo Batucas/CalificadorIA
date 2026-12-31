@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pagos de AmelIA</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#4338ca">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icono-192.png">
+<style>
+  :root { --p: #4338ca; --t: #1e1b3a; --s: #5b5876; --b: #e2e3ef; --f: #f4f5fb; }
+  * { box-sizing: border-box; } body { margin: 0; background: var(--f); color: var(--t); font: 16px/1.45 "Segoe UI", system-ui, Roboto, sans-serif; padding-bottom: 40px; }
+  header { background: var(--p); color: #fff; padding: 18px 16px; position: sticky; top: 0; z-index: 2; display: flex; justify-content: space-between; align-items: center; } header h1 { margin: 0; font-size: 20px; }
+  header button { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.5); border-radius: 10px; padding: 8px 12px; font: inherit; font-size: 14px; }
+  main { max-width: 560px; margin: 0 auto; padding: 14px; } h2 { font-size: 17px; margin: 22px 2px 8px; }
+  .t { background: #fff; border: 1px solid var(--b); border-radius: 16px; padding: 16px; margin-bottom: 12px; } .t.foco { outline: 3px solid var(--p); }
+  .cifras { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .cifras .t { margin: 0; } .cifras b { display: block; font-size: 24px; } .s { color: var(--s); font-size: 14px; }
+  .fila { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; } .monto { font-size: 22px; font-weight: 800; white-space: nowrap; } .nom { font-weight: 700; font-size: 18px; overflow-wrap: anywhere; }
+  .comp { width: 100%; max-height: 360px; object-fit: contain; background: #eceef7; border-radius: 12px; margin: 12px 0; display: block; min-height: 120px; } .comp.gr { max-height: none; }
+  .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .btn { width: 100%; border: 0; border-radius: 12px; padding: 14px; font: inherit; font-weight: 700; min-height: 50px; background: #e9eafb; color: var(--p); }
+  .btn.v { background: #15803d; color: #fff; } .btn.r { background: #fee2e2; color: #b91c1c; } .btn.p { background: var(--p); color: #fff; } .btn:disabled { opacity: .55; }
+  input { width: 100%; font: inherit; padding: 13px; border: 1px solid #b9bbd3; border-radius: 12px; margin: 8px 0 10px; } .chip { display: inline-block; border-radius: 99px; padding: 2px 10px; font-size: 13px; font-weight: 700; background: #ecfdf5; color: #166534; } .chip.r { background: #fee2e2; color: #b91c1c; } .chip.a { background: #fef3c7; color: #92400e; }
+  .linea { padding: 11px 0; border-top: 1px solid var(--b); } .linea:first-child { border: 0; padding-top: 0; } .aviso { background: #fef3c7; border-radius: 12px; padding: 12px; margin-bottom: 12px; } .mal { background: #fee2e2; }
+</style>
+</head>
+<body>
+<header><h1>💳 Pagos de AmelIA</h1><button id="act" hidden>Actualizar</button></header>
+<main id="m"><p class="s">Cargando…</p></main>
+<script>
+"use strict";
+const Q = new URLSearchParams(location.search), $ = (s) => document.querySelector(s), m = $("#m");
+const LOCAL = /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(Q.get("nube") || "") ? Q.get("nube") : "";   // solo pruebas en la misma computadora
+const API = LOCAL ? LOCAL + "/calificador-avisos" : "https://waznmuxboomdezeqvkil.supabase.co/functions/v1/calificador-avisos";
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const K = "amelia.pagos.llave", llave = () => localStorage.getItem(K) || "";
+const bs = (n) => `Bs ${Number(n).toLocaleString("es-BO", { maximumFractionDigits: 2 })}`;
+const hora = (t) => { const d = new Date(t), hoy = new Date().toDateString() === d.toDateString(); return (hoy ? "hoy " : d.toLocaleDateString("es-BO", { day: "numeric", month: "short" }) + " ") + d.toLocaleTimeString("es-BO", { hour: "2-digit", minute: "2-digit" }); };
+let d = null, abierto = {}, foco = +Q.get("p") || 0, pide = null, fotos = {}, msg = "";
+
+async function api(ruta, datos) {
+  let r; try { r = await fetch(API + ruta, { method: datos ? "POST" : "GET", headers: { "x-dispositivo": llave(), ...(datos ? { "Content-Type": "application/json" } : {}) }, body: datos ? JSON.stringify(datos) : undefined }); }
+  catch (e) { throw new Error("No hay conexión. Revisa tu internet."); }
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 401) { localStorage.removeItem(K); d = null; vincula(); }
+  if (!r.ok) throw new Error(j.mensaje || "Algo falló. Intenta de nuevo.");
+  return j;
+}
+function vincula(t) {
+  $("#act").hidden = true;
+  m.innerHTML = `<div class="t"><h2 style="margin-top:0">Vincula este celular</h2>${t ? `<div class="aviso mal">${esc(t)}</div>` : ""}<p>En AmelIA, en tu computadora: <b>Administración → Pagos → Avisos en mi celular</b>. Escanea con la cámara el código QR que aparece.</p><p class="s">Este celular solo podrá ver, aprobar y rechazar pagos.</p></div>`;
+}
+async function entrar(codigo) {
+  history.replaceState(null, "", location.pathname + location.search);       // el código no queda en el historial
+  m.innerHTML = `<div class="t"><h2 style="margin-top:0">¿Vincular este celular?</h2><p>Podrá ver, aprobar y rechazar los pagos de los docentes. Hazlo solo en tu propio celular.</p><button class="btn p" id="si">Sí, vincular</button></div>`;
+  $("#si").onclick = async (e) => {
+    e.target.disabled = true;
+    const ua = navigator.userAgent, nombre = /Android/.test(ua) ? "Celular Android" : /iPhone|iPad/.test(ua) ? "iPhone" : "Computadora";
+    try { localStorage.setItem(K, (await api("/entrar", { codigo, nombre })).llave); await cargar(); } catch (x) { vincula(x.message); }
+  };
+}
+async function cargar() { if (!llave()) return vincula(); try { d = await api("/resumen"); msg = ""; } catch (e) { if (!llave()) return; msg = e.message; } pintar(); }
+const permiso = () => ("Notification" in window ? Notification.permission : "no");
+
+function pintar() {
+  if (!d) { m.innerHTML = `<div class="aviso mal">${esc(msg)}</div><button class="btn p" id="otra">Intentar otra vez</button>`; $("#otra").onclick = cargar; return; }
+  $("#act").hidden = false;
+  if (document.activeElement && document.activeElement.id === "mot" && !msg) return;       // no borra el motivo que se está escribiendo
+  const aviso = d.con_avisos && permiso() === "granted" ? "" : permiso() === "denied" ? `<div class="aviso">Los avisos están bloqueados en este celular. Toca el candado junto a la dirección → Permisos → Notificaciones → Permitir.</div>`
+    : permiso() === "no" ? `<div class="aviso">Este navegador no permite avisos. Abre esta página en Chrome.</div>` : `<div class="t"><b>Recibe un aviso cuando alguien pague</b><p class="s">Tu celular te pedirá permiso.</p><button class="btn p" data-a="avisos">🔔 Activar avisos</button></div>`;
+  m.innerHTML = `${msg ? `<div class="aviso mal">${esc(msg)}</div>` : ""}${aviso}${pide ? `<div class="t"><b>Tenla como una app</b><p class="s">Queda con su ícono en tu pantalla de inicio.</p><button class="btn" data-a="instalar">Instalar</button></div>` : ""}
+    <div class="cifras"><div class="t"><span class="s">Aprobado hoy</span><b>${bs(d.hoy)}</b></div><div class="t"><span class="s">Este mes</span><b>${bs(d.mes)}</b></div></div>
+    <h2>Por revisar (${d.pendientes.length})</h2>
+    ${d.pendientes.map((p) => `<div class="t ${p.id === foco ? "foco" : ""}" id="p${p.id}"><div class="fila"><span class="nom">${esc(p.nombre)}</span><span class="monto">${bs(p.monto_bs)}</span></div>
+      <div>${p.concepto === "premium" ? "⭐ " : ""}${esc(p.que)} <span class="s">· ${hora(p.cuando)}</span></div><div class="s">${esc(p.email)}</div>${p.primero ? `<span class="chip a">Su primer pago</span>` : ""}${p.nota ? `<div class="s">Nota: ${esc(p.nota)}</div>` : ""}
+      ${p.con_comprobante ? `<img class="comp" data-foto="${p.id}" alt="Comprobante de ${esc(p.nombre)}">` : `<div class="aviso">No subió comprobante.</div>`}
+      ${abierto.id === p.id ? (abierto.que === "aprobar" ? `<div class="aviso"><b>¿Ya viste ${bs(p.monto_bs)} en tu banco?</b> AmelIA no puede ver tu cuenta.</div><div class="dos"><button class="btn" data-a="nada">Todavía no</button><button class="btn v" data-a="ok" data-id="${p.id}">Sí, aprobar</button></div>`
+        : `<label for="mot">Motivo (lo verá el docente)</label><input id="mot" maxlength="200" placeholder="Por ejemplo: el monto es distinto"><div class="dos"><button class="btn" data-a="nada">Cancelar</button><button class="btn r" data-a="no" data-id="${p.id}">Rechazar</button></div>`)
+        : `<div class="dos"><button class="btn r" data-a="rechazar" data-id="${p.id}">Rechazar</button><button class="btn v" data-a="aprobar" data-id="${p.id}">Aprobar</button></div>`}</div>`).join("") || `<div class="t s">No hay pagos por revisar. ✔</div>`}
+    ${d.abrieron.length ? `<h2>Abrieron la pantalla de pago hoy</h2><div class="t">${d.abrieron.map((a) => `<div class="linea"><div class="fila"><b>${esc(a.nombre)}</b><span class="s">${hora(a.cuando)}</span></div><span class="s">${esc(a.que)}${a.monto_bs ? ` · ${bs(a.monto_bs)}` : ""} · todavía sin comprobante</span></div>`).join("")}<p class="s">Si tu banco te avisó de un pago y aquí no hay comprobante, puede ser de una de estas personas.</p></div>` : ""}
+    ${d.revisados.length ? `<h2>Últimos revisados</h2><div class="t">${d.revisados.map((p) => `<div class="linea"><div class="fila"><b>${esc(p.nombre)}</b><span>${bs(p.monto_bs)}</span></div><span class="s">${esc(p.que)} · ${hora(p.revisado || p.cuando)}</span> <span class="chip ${p.estado === "aprobada" ? "" : "r"}">${p.estado === "aprobada" ? "Aprobado" : "Rechazado"}</span>${p.motivo ? `<div class="s">${esc(p.motivo)}</div>` : ""}</div>`).join("")}</div>` : ""}
+    <div class="dos">${d.con_avisos ? `<button class="btn" data-a="probar">Probar un aviso</button>` : "<span></span>"}<button class="btn" data-a="salir">Desvincular celular</button></div>`;
+  document.querySelectorAll("[data-foto]").forEach(async (i) => { const id = i.dataset.foto; try { fotos[id] = fotos[id] || URL.createObjectURL(await (await fetch(`${API}/comprobante?id=${id}`, { headers: { "x-dispositivo": llave() } })).blob()); i.src = fotos[id]; } catch (e) { i.alt = "No pude cargar el comprobante."; } i.onclick = () => i.classList.toggle("gr"); });
+  if (foco && $(`#p${foco}`)) { $(`#p${foco}`).scrollIntoView({ block: "center" }); foco = 0; }
+}
+const bin = (t) => Uint8Array.from(atob((t + "=".repeat((4 - t.length % 4) % 4)).replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
+async function activar() {
+  if (await Notification.requestPermission() !== "granted") return;
+  const r = await navigator.serviceWorker.ready, vieja = await r.pushManager.getSubscription(); if (vieja) await vieja.unsubscribe();
+  const s = await r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: bin(d.clave) });
+  await api("/suscribir", { suscripcion: s.toJSON() }); await api("/probar", {});
+}
+m.onclick = async (e) => {
+  const b = e.target.closest("button[data-a]"); if (!b) return; const a = b.dataset.a, id = +b.dataset.id;
+  if (a === "aprobar" || a === "rechazar") { abierto = { id, que: a }; pintar(); if (a === "rechazar") $("#mot").focus(); return; }
+  if (a === "nada") { abierto = {}; b.focus(); return pintar(); }
+  const motivo = a === "no" ? $("#mot").value.trim() : ""; b.disabled = true;
+  try {
+    if (a === "ok") await api("/revision", { id, accion: "aprobar" });
+    else if (a === "no") await api("/revision", { id, accion: "rechazar", motivo });
+    else if (a === "avisos") await activar(); else if (a === "probar") await api("/probar", {});
+    else if (a === "instalar") { const x = pide; pide = null; await x.prompt(); return pintar(); }
+    else if (a === "salir") { if (!confirm("¿Desvincular este celular? Dejará de recibir avisos.")) { b.disabled = false; return; } await api("/salir", {}); localStorage.removeItem(K); return vincula(); }
+    if (a === "ok" || a === "no") abierto = {};
+    b.focus(); await cargar();
+  } catch (x) { if (!llave()) return; msg = x.message; if (/ya fue revisado/.test(msg)) { abierto = {}; const t = msg; await cargar(); msg = t; } pintar(); if (a === "no" && $("#mot")) $("#mot").value = motivo; }
+};
+$("#act").onclick = cargar;
+addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); pide = e; if (d) pintar(); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden && llave() && d) cargar(); });
+if ("serviceWorker" in navigator) { navigator.serviceWorker.register("sw.js").catch(() => {}); navigator.serviceWorker.onmessage = (e) => { if (e.data && e.data.ver) foco = e.data.ver; if (llave()) cargar(); }; }
+const v = /^#v=([\w-]{20,64})$/.exec(location.hash);
+if (v) entrar(v[1]); else cargar();
+setInterval(() => { if (!document.hidden && llave() && d && !abierto.id) cargar(); }, 60000);
+</script>
+</body>
+</html>
