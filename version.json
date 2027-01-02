@@ -1,16 +1,13 @@
 {
-  "version": "2.42.0",
+  "version": "2.42.1",
   "descarga": "https://github.com/Batucas/CalificadorIA/releases/latest/download/Instalar_Calificador_IA.exe",
   "portal": "https://batucas.github.io/CalificadorIA/",
-  "instalador": "https://github.com/Batucas/CalificadorIA/releases/download/v2.42.0/Instalar_Calificador_IA.exe",
-  "sha256": "5f70fd69f6d80d9fed3281030e575cc023234f439d13cb57459616d728ddba6a",
-  "tamano": 168490527,
+  "instalador": "https://github.com/Batucas/CalificadorIA/releases/download/v2.42.1/Instalar_Calificador_IA.exe",
+  "sha256": "030372d533ced7479707ce6541278bc16a6b207e77082dbf7cae09ec44719c7f",
+  "tamano": 168257950,
   "novedades": [
-    "Arreglado: el Proyecto Formativo ya no pierde cambios",
-    "El calificador lee todas las páginas y archivos, también lo escaneado",
-    "Ocho juegos nuevos en vivo: zombis, mi negocio, ¿quién soy?, dibuja y adivina y más",
-    "Veinte estilos de video para que ninguno se parezca a otro",
-    "Cinco diseños para tu aula y tus PowerPoint, y videos que hacen preguntas",
-    "Desde esta versión, AmelIA se actualiza con un botón"
+    "Simulador «Cerveceros del Valle»: crea tus partidas con tu cuenta AmelIA, sin configurar nada",
+    "Avisos más claros al preparar tu aula",
+    "Incluye todo lo de la 2.42.0: ocho juegos en vivo, veinte estilos de video y el calificador que lee todas las páginas"
   ]
 }
